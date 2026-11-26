@@ -188,6 +188,75 @@ sjme_errorCode sjme_nvm_instance_arrayGet(
 	return SJME_ERROR_NONE;
 }
 
+sjme_errorCode sjme_nvm_instance_arrayGetC(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jarray inArray,
+	sjme_attrInValue sjme_nvm_task_commonClassId requireType,
+	sjme_attrInPositive sjme_jint index,
+	sjme_attrOutNotNull sjme_jobject* outValue)
+{
+	sjme_errorCode error;
+	sjme_jclass commonClass;
+	
+	if (inArray == NULL || outValue	== NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Get the common class. */
+	commonClass = NULL;
+	if (sjme_error_is(error = sjme_nvm_task_commonClass(
+		contextThread, requireType, &commonClass, SJME_JNI_TRUE)) ||
+		commonClass == NULL)
+		return sjme_error_default(error);
+	
+	/* Forward call. */
+	return sjme_nvm_instance_arrayGetL(contextThread, inArray,
+		commonClass, index, outValue);
+}
+
+sjme_errorCode sjme_nvm_instance_arrayGetL(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jarray inArray,
+	sjme_attrInNotNull sjme_jclass requireType,
+	sjme_attrInPositive sjme_jint index,
+	sjme_attrOutNotNull sjme_jobject* outValue)
+{
+	sjme_errorCode error;
+	sjme_jclass isClass, componentType;
+	
+	if (inArray == NULL || outValue	== NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Check for valid access, must be an object array. */
+	if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(inArray,
+		SJME_JAVA_TYPE_ID_OBJECT, index, 1)))
+		return sjme_error_default(error);
+	
+	/* What is the object class type? */
+	isClass = sjme_atomic_g(sjme_jclass, &inArray->object.isClass);
+	if (isClass == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* There needs to be a component type for the array. */
+	componentType = sjme_atomic_g(sjme_jclass, &isClass->componentType);
+	if (componentType == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* Type cannot be assigned to this array at all? */
+	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
+		contextThread, requireType, componentType)))
+	{
+		/* Class cast is mapped to array store. */
+		if (error == SJME_ERROR_CLASS_CAST)
+			return SJME_ERROR_ARRAY_STORE;
+		
+		/* Some other error. */
+		return sjme_error_default(error);
+	}
+	
+	/* Otherwise, forward to straight object get. */
+	return sjme_nvm_instance_arrayGetO(inArray, index, outValue);
+}
+
 sjme_errorCode sjme_nvm_instance_arrayGetO(
 	sjme_attrInNotNull sjme_jarray inArray,
 	sjme_attrInPositive sjme_jint index,

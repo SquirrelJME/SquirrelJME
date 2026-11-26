@@ -19,6 +19,7 @@
 #define SJME_C_SQUIRRELJME_INSTANCEINSPECT_H
 
 #include "sjme/nvm/instance.h"
+#include "sjme/nvm/task.h"
 
 /* Anti-C++. */
 #ifdef __cplusplus
@@ -129,6 +130,58 @@ sjme_errorCode sjme_nvm_instance_arrayGet(
 	sjme_attrInValue sjme_basicTypeId requireType,
 	sjme_attrInPositive sjme_jint index,
 	sjme_attrOutNotNull sjme_jvalueTyped* outValue);
+	
+/**
+ * Obtains a single array value, which must be an object type array.
+ * 
+ * @param contextThread The context thread this is in.
+ * @param inArray The array to get a value from.
+ * @param requireType The common type of the object type array.
+ * @param index The index within the array.
+ * @param outValue The resultant value.
+ * @return On any resultant error, if any.
+ * @throws SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS If the index exceeds the
+ * array bounds.
+ * @throws SJME_ERROR_ARRAY_STORE If this array cannot read this value.
+ * @throws SJME_ERROR_CLASS_CAST If this is not an array.
+ * @throws SJME_ERROR_INVALID_ARGUMENT If the required type is not valid.
+ * @throws SJME_ERROR_NULL_ARGUMENTS If the output value is null.
+ * @throws SJME_ERROR_NULL_STACK_POINTER If the array
+ * is @code NULL @endcode.
+ * @since 2026/11/26
+ */
+sjme_errorCode sjme_nvm_instance_arrayGetC(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jarray inArray,
+	sjme_attrInValue sjme_nvm_task_commonClassId requireType,
+	sjme_attrInPositive sjme_jint index,
+	sjme_attrOutNotNull sjme_jobject* outValue);
+	
+/**
+ * Obtains a single array value, which must be an object type array.
+ * 
+ * @param contextThread The context thread this is in.
+ * @param inArray The array to get a value from.
+ * @param requireType The component type of the object type array.
+ * @param index The index within the array.
+ * @param outValue The resultant value.
+ * @return On any resultant error, if any.
+ * @throws SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS If the index exceeds the
+ * array bounds.
+ * @throws SJME_ERROR_ARRAY_STORE If this array cannot read this value.
+ * @throws SJME_ERROR_CLASS_CAST If this is not an array.
+ * @throws SJME_ERROR_INVALID_ARGUMENT If the required type is not valid.
+ * @throws SJME_ERROR_NULL_ARGUMENTS If the output value is null.
+ * @throws SJME_ERROR_NULL_STACK_POINTER If the array
+ * is @code NULL @endcode.
+ * @since 2026/11/26
+ */
+sjme_errorCode sjme_nvm_instance_arrayGetL(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jarray inArray,
+	sjme_attrInNotNull sjme_jclass requireType,
+	sjme_attrInPositive sjme_jint index,
+	sjme_attrOutNotNull sjme_jobject* outValue);
 	
 /**
  * Obtains a single array value.

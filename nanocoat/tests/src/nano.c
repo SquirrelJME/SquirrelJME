@@ -17,6 +17,7 @@
 #include "test.h"
 
 #include "sjme/nvm/cleanup.h"
+#include "sjme/nvm/instanceInspect.h"
 
 typedef struct sjme_test_nano_result
 {
@@ -252,14 +253,15 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(result, strings)
 	sjme_errorCode error;
 	sjme_test_nano_result* result;
 	sjme_jarray strings;
-	sjme_jint len;
+	sjme_jstring string;
+	sjme_jint len, i;
 	sjme_list(sjme_charSeq)* storage;
 	
 	/* The input array cannot be null. */
 	strings = (sjme_jarray)argV[0].v.l;
-	if (!sjme_nvm_isAR(strings, SJME_NVM_STRUCT_ARRAY_INSTANCE) ||
-		strings->e.type != SJME_BASIC_TYPE_ID_OBJECT)
-		return sjme_die("Null string.");
+	if (sjme_error_is(error = sjme_nvm_instance_arrayCheck(strings,
+		SJME_BASIC_TYPE_ID_OBJECT)))
+		return sjme_die("Not an object array (%d).", (int)error);
 	
 	/* Recover result. */
 	result = SJME_F_S(inFrame)->hookData;
@@ -270,16 +272,48 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(result, strings)
 	if (result->captured)
 		return sjme_die("Result already captured.");
 	
+	/* Setup resultant string list. */
+	len = strings->e.length;
+	storage = NULL;
+	if (sjme_error_is(error = sjme_list_alloc(
+		SJME_F_S(inFrame)->allocPool,
+		len, &storage, sjme_charSeq, 0)) || storage == NULL)
+		return sjme_die("Failed to alloc (%d).", (int)error);
+	
+	/* Copy all the string references. */
+	for (i = 0; i < len; i++)
+	{
+		/* Get string value here. */
+		string = NULL;
+		if (sjme_error_is(error = sjme_nvm_instance_arrayGetC(
+			SJME_F_T(inFrame),
+			strings, SJME_NVM_COMMON_STRING, i,
+			SJME_AS_JOBJECTP(&string))))
+			return sjme_die("Could not get value (%d).", (int)error);
+		
+		/* Do not try dupping null string, however it is still valid. */
+		if (string == NULL)
+			continue;
+		
+		/* Copy the seq out. */
+		if (sjme_error_is(error = sjme_charSeq_dup(
+			SJME_F_S(inFrame)->allocPool, &storage->elements[i],
+			sjme_atomic_g(sjme_charSeq, &string->seq))) ||
+			storage->elements[i] == NULL)
+			return sjme_die("Could not dup string (%d).", (int)error);
+	}
+	
 	/* Set test string result. */
 	result->captured = SJME_JNI_TRUE;
 	result->value.t = SJME_JAVA_TYPE_ID_OBJECT;
+	result->strings = storage;
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 	
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 #if 0
-	/* Setup resultant string list. */
-	len = strings->e.length;
-	storage = NULL;
 	if (sjme_error_is(error = ))
 		return sjme_die("Failed to allocate array: %d", error);
 	
@@ -579,6 +613,15 @@ static sjme_errorCode sjme_test_checkAnnotation(
 			if (result->captured &&
 				result->value.t == SJME_JAVA_TYPE_ID_VOID)
 				matched = SJME_JNI_TRUE;
+		}
+		
+		/* Expected strings. */
+		else if (sjme_charSeq_equalsUtfR(value->fieldName->seq,
+			"expectedStrings") &&
+			value->value.array != NULL)
+		{
+			sjme_todo("Impl?");
+			return sjme_error_notImplemented(0);
 		}
 		
 		/* Unknown. */
