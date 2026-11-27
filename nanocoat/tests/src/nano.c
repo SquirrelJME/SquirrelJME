@@ -516,9 +516,11 @@ static sjme_errorCode sjme_test_checkAnnotation(
 	sjme_attrInNotNull sjme_nvm_class_annotation expected,
 	sjme_attrInNotNull sjme_test_nano_result* result)
 {
-	sjme_jint i, n, matched;
+	sjme_jint i, n, j, z, t, matched;
 	sjme_list(sjme_nvm_class_annotationValue)* values;
 	sjme_nvm_class_annotationValue* value;
+	sjme_charSeq sa, sb;
+	const sjme_nvm_class_annotationValue* elemVal;
 	
 	if (expected == NULL || result == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -546,7 +548,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 				0 == memcmp(&value->value.java.v.i,
 					&result->value.v.i,
 					sizeof(result->value.v.i)))
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		else if (sjme_charSeq_equalsUtfR(value->fieldName->seq,
 			"expectedLong") &&
@@ -557,7 +559,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 				0 == memcmp(&value->value.java.v.j,
 					&result->value.v.j,
 					sizeof(result->value.v.j)))
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		else if (sjme_charSeq_equalsUtfR(value->fieldName->seq,
 			"expectedFloat") &&
@@ -568,7 +570,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 				0 == memcmp(&value->value.java.v.f,
 					&result->value.v.f,
 					sizeof(result->value.v.f)))
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		else if (sjme_charSeq_equalsUtfR(value->fieldName->seq,
 			"expectedDouble") &&
@@ -579,7 +581,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 				0 == memcmp(&value->value.java.v.d,
 					&result->value.v.d,
 					sizeof(result->value.v.d)))
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		
 		/* Exception. */
@@ -590,7 +592,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 			/* Is this the same one? */
 			if (sjme_charSeq_equalsR(value->value.string->seq,
 				result->exception))
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		
 		/* String. */
@@ -602,7 +604,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 			if (result->string != NULL &&
 				sjme_charSeq_equalsR(value->value.string->seq,
 				result->string))
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		
 		/* Void, as nothing can directly use void. */
@@ -612,7 +614,7 @@ static sjme_errorCode sjme_test_checkAnnotation(
 		{
 			if (result->captured &&
 				result->value.t == SJME_JAVA_TYPE_ID_VOID)
-				matched = SJME_JNI_TRUE;
+				matched++;
 		}
 		
 		/* Expected strings. */
@@ -620,8 +622,34 @@ static sjme_errorCode sjme_test_checkAnnotation(
 			"expectedStrings") &&
 			value->value.array != NULL)
 		{
-			sjme_todo("Impl?");
-			return sjme_error_notImplemented(0);
+			if (result->captured && result->strings != NULL)
+			{
+				/* Need to count totals. */
+				t = 0;
+				for (j = 0, z = result->strings->length; j < z; j++)
+				{
+					elemVal = &value->value.array->elements[j];
+
+					/* Ignore non-strings. */
+					if (elemVal->tag != 
+						SJME_NVM_CLASS_ANNOTATION_TAG_STRING)
+						continue;
+					
+					/* Get both strings. */
+					/* Note that NULL is valid. */
+					sa = result->strings->elements[j];
+					sb = (elemVal->value.string == NULL ? NULL :
+						elemVal->value.string->seq);
+					
+					/* Hopefully they are the same, or both null. */
+					if (sjme_charSeq_equalsR(sa, sb))
+						t++;
+				}
+				
+				/* Same match count? */
+				if (t == result->strings->length)
+					matched++;
+			}
 		}
 		
 		/* Unknown. */

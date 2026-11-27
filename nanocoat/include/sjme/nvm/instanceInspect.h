@@ -187,9 +187,6 @@ sjme_errorCode sjme_nvm_instance_arrayGetL(
  * Obtains a single array value.
  * 
  * @param inArray The array to get a value from.
- * @param requireType The required basic type of the array, if this is not
- * important this may be @code SJME_NUM_BASIC_TYPE_IDS @endcode
- * or @code SJME_NUM_JAVA_TYPE_IDS @endcode.
  * @param index The index within the array.
  * @param outValue The resultant value.
  * @return On any resultant error, if any.
