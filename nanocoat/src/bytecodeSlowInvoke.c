@@ -177,7 +177,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvokeNative(
 		else if (error == SJME_ERROR_UNKNOWN_MLE_SHELF ||
 			error == SJME_ERROR_UNKNOWN_MLE_FUNCTION)
 		{
-#if defined(SJME_CONFIG_DEBUG_MLE)
+#if defined(SJME_CONFIG_DEBUG)
 			sjme_message("Missing MLE: %s.%s %s",
 				sjme_charSeq_tempUtf(sjme_atomic_g(sjme_nvm_class_info,
 					&invoke->target->inClass)->name->seq),
