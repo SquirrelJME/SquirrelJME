@@ -28,7 +28,7 @@
 .end method
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
+.limit stack 7
 ; Simplest way to test this is via an invokestatic
 	ldc "string0"
 	ldc "string1"

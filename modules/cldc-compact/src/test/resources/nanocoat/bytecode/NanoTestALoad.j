@@ -12,11 +12,34 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "expectedString" "string4"
 	.end .annotation
 .end .annotation_attr
 
-.method public static main([Ljava/lang/String;)V
+; I do wish this was shorter and with line continuations, however
+; unfortunately it has to be this way
+.method public static mip(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 .limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+; Load a specific index
+	aload 4
+	
+; Return that index
+	areturn
+.end method
+
+.method public static main([Ljava/lang/String;)V
+.limit stack 7
+; Simplest way to test this is via an invokestatic
+	ldc "string0"
+	ldc "string1"
+	ldc "string2"
+	ldc "string3"
+	ldc "string4"
+	invokestatic nanocoat/bytecode/NanoTestALoad/mip(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	
+; Give the result
+	invokestatic nano/NanoShelf/result(Ljava/lang/String;)V
+
+; Done
 	return
 .end method
