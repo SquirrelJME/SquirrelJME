@@ -12,11 +12,21 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "expectedString" "string5"
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 7
+.limit locals 300
+; Hopefully this works
+	ldc "string5"
+	astore 300
+	aload 300
+	
+; Give the result
+	invokestatic nano/NanoShelf/result(Ljava/lang/String;)V
+
+; Done
 	return
 .end method
