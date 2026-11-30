@@ -226,9 +226,17 @@ sjme_errorCode sjme_nvm_task_commonClass(
 		case SJME_NVM_COMMON_EXCEPTION_MLE_CALL:
 			commonName = "Lcc/squirreljme/jvm/mle/exceptions/MLECallError;";
 			break;
+			
+		case SJME_NVM_COMMON_EXCEPTION_NEGATIVE_ARRAY_SIZE:
+			commonName = "Ljava/lang/NegativeArraySizeException;";
+			break;
 
 		case SJME_NVM_COMMON_EXCEPTION_NULL_POINTER:
 			commonName = "Ljava/lang/NullPointerException;";
+			break;
+
+		case SJME_NVM_COMMON_EXCEPTION_OOM:
+			commonName = "Ljava/lang/OutOfMemoryError;";
 			break;
 
 		case SJME_NVM_COMMON_JAR_PACKAGE:

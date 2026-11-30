@@ -213,7 +213,7 @@ sjme_errorCode sjme_nvm_instance_objectArrayNewR(
 	sjme_errorCode error;
 	sjme_jclass arrayClass;
 	sjme_jarray result;
-	sjme_jint allocSize;
+	sjme_jint allocSize, backLength;
 	sjme_cchar buf[SJME_NVM_CLASS_NAME_LIMIT];
 	sjme_jint setSize;
 
@@ -237,9 +237,11 @@ sjme_errorCode sjme_nvm_instance_objectArrayNewR(
 		return sjme_error_vmError(contextThread, error);
 
 	/* Determine the base allocation size. */
+	/* Allocating objects at the 32-bit limit would be very dangerous to do */
+	/* for overflows and off-by-ones. */
 	allocSize = sizeof(*result) + 
 		offsetof(sjme_jarrayBase, e) + setSize;
-	if (allocSize <= 0)
+	if (allocSize <= 0 || allocSize >= INT32_MAX)
 		return sjme_error_vmError(contextThread, SJME_ERROR_TOO_LARGE);
 
 	/* Determine array type class name. */

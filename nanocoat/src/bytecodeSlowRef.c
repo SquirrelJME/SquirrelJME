@@ -73,7 +73,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowNewArrayMultiSub(
 	baseArray = NULL;
 	if (sjme_error_is(error = sjme_nvm_instance_objectArrayNew(
 		SJME_F_T(inFrame), &baseArray, componentType, numElem)))
-		return sjme_error_vmError(inFrame, error);
+		return sjme_error_default(error);
 
 	/* Need to allocate a sub-array? */
 	if (left > 1)
@@ -86,7 +86,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowNewArrayMultiSub(
 			memset(&sub, 0, sizeof(sub));
 			if (sjme_error_is(error = sjme_nvm_byteCode_slowNewArrayMultiSub(
 				inFrame, rootComponentType, dims, nextSkip, argV, &sub)))
-				return sjme_error_vmError(inFrame, error);
+				return sjme_error_default(error);
 
 			/* Store into this array. */
 			if (sjme_error_is(error = sjme_nvm_vmField_cisSetS(
@@ -584,7 +584,16 @@ SJME_NVM_BYTECODE_SLOW(NewArray)
 
 	/* Length is not valid. */
 	if (length.v.i < 0)
-		return sjme_error_vmError(inFrame, SJME_ERROR_NEGATIVE_ARRAY_SIZE);
+	{
+		/* Emit exception. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			SJME_ERROR_NEGATIVE_ARRAY_SIZE, NULL, "%" PRId32,
+			length.v.i)))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Do not continue. */
+		goto skip_tossed;
+	}
 
 	/* Map array type. */
 	switch (relRawCode[1])
@@ -630,7 +639,22 @@ SJME_NVM_BYTECODE_SLOW(NewArray)
 	if (sjme_error_is(error = sjme_nvm_instance_objectArrayNewT(
 		SJME_F_T(inFrame), SJME_AS_JARRAYP(&array.v.l), arrayType,
 		length.v.i)))
-		return sjme_error_vmError(inFrame, error);
+	{
+		/* Error is something else? */
+		if (!sjme_error_isOneOf(error,
+			SJME_ERROR_OUT_OF_MEMORY,
+			SJME_ERROR_TOO_LARGE,
+			0))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Emit out of memory. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			SJME_ERROR_OUT_OF_MEMORY, NULL, NULL)))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Do not continue. */
+		goto skip_tossed;
+	}
 
 	/* Push to the stack. */
 	array.t = SJME_JAVA_TYPE_ID_OBJECT;
@@ -638,6 +662,7 @@ SJME_NVM_BYTECODE_SLOW(NewArray)
 		&commit, &array)))
 		return sjme_error_vmError(inFrame, error);
 
+skip_tossed:
 	/* Commit GC. */
 	if (sjme_error_is(error = sjme_nvm_task_frameCommit(inFrame, &commit)))
 		return sjme_error_vmError(inFrame, error);
@@ -692,14 +717,38 @@ SJME_NVM_BYTECODE_SLOW(NewArrayA)
 
 	/* Length is not valid. */
 	if (length.v.i < 0)
-		return sjme_error_vmError(inFrame, SJME_ERROR_NEGATIVE_ARRAY_SIZE);
+	{
+		/* Emit exception. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			SJME_ERROR_NEGATIVE_ARRAY_SIZE, NULL, "%" PRId32,
+			length.v.i)))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Do not continue. */
+		goto skip_tossed;
+	}
 
 	/* Create new array. */
 	memset(&array, 0, sizeof(array));
 	if (sjme_error_is(error = sjme_nvm_instance_objectArrayNew(
 		SJME_F_T(inFrame), SJME_AS_JARRAYP(&array.v.l), componentType,
 		length.v.i)))
-		return sjme_error_vmError(inFrame, error);
+	{
+		/* Error is something else? */
+		if (!sjme_error_isOneOf(error,
+			SJME_ERROR_OUT_OF_MEMORY,
+			SJME_ERROR_TOO_LARGE,
+			0))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Emit out of memory. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			SJME_ERROR_OUT_OF_MEMORY, NULL, NULL)))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Do not continue. */
+		goto skip_tossed;
+	}
 
 	/* Push to the stack. */
 	array.t = SJME_JAVA_TYPE_ID_OBJECT;
@@ -707,6 +756,7 @@ SJME_NVM_BYTECODE_SLOW(NewArrayA)
 		&commit, &array)))
 		return sjme_error_vmError(inFrame, error);
 
+skip_tossed:
 	/* Commit GC. */
 	if (sjme_error_is(error = sjme_nvm_task_frameCommit(inFrame, &commit)))
 		return sjme_error_vmError(inFrame, error);
@@ -774,19 +824,49 @@ SJME_NVM_BYTECODE_SLOW(NewArrayMulti)
 	/* Pop all dimensions at once. */
 	if (sjme_error_is(error = sjme_nvm_task_frameStackPopA(inFrame,
 		NULL, dims, argT, argV)))
-		return sjme_error_vmError(inFrame, SJME_ERROR_CLASS_CHANGED);
+		return sjme_error_vmError(inFrame, error);
+	
+	/* Make sure no dimension is actually negative. */
+	for (i = 0; i < dims; i++)
+		if (argV[i].v.i < 0)
+		{
+			/* Emit exception. */
+			if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+				SJME_ERROR_NEGATIVE_ARRAY_SIZE, NULL, "%" PRId32,
+				argV[i].v.i)))
+				return sjme_error_vmError(inFrame, error);
+			
+			/* Do not continue. */
+			goto skip_tossed;
+		}
 
 	/* Recursively allocate sub-dimensions. */
 	memset(&result, 0, sizeof(result));
 	if (sjme_error_is(error = sjme_nvm_byteCode_slowNewArrayMultiSub(
 		inFrame, rootComponentType, dims, 0, argV, &result)))
-		return sjme_error_vmError(inFrame, error);
+	{
+		/* Error is something else? */
+		if (!sjme_error_isOneOf(error,
+			SJME_ERROR_OUT_OF_MEMORY,
+			SJME_ERROR_TOO_LARGE,
+			0))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Emit out of memory. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			SJME_ERROR_OUT_OF_MEMORY, NULL, NULL)))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Do not continue. */
+		goto skip_tossed;
+	}
 
 	/* Push final result to the stack. */
 	if (sjme_error_is(error = sjme_nvm_task_frameStackPush(
 		inFrame, &commit, &result)))
 		return sjme_error_vmError(inFrame, error);
 	
+skip_tossed:
 	/* Commit GC. */
 	if (sjme_error_is(error = sjme_nvm_task_frameCommit(inFrame, &commit)))
 		return sjme_error_vmError(inFrame, error);

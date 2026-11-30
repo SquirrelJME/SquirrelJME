@@ -395,8 +395,14 @@ typedef enum sjme_nvm_task_commonClassId
 	/** @code cc.squirreljme.jvm.mle.exceptions.MLECallError @endcode . */
 	SJME_NVM_COMMON_EXCEPTION_MLE_CALL,
 	
+	/** @code java.lang.NegativeArraySizeException @endcode . */
+	SJME_NVM_COMMON_EXCEPTION_NEGATIVE_ARRAY_SIZE,
+	
 	/** @code java.lang.NullPointerException @endcode . */
 	SJME_NVM_COMMON_EXCEPTION_NULL_POINTER,
+	
+	/** @code java.lang.OutOfMemoryError @endcode . */
+	SJME_NVM_COMMON_EXCEPTION_OOM,
 
 	/** @code cc.squirreljme.jvm.mle.brackets.JarPackageBracket @endcode . */
 	SJME_NVM_COMMON_JAR_PACKAGE,

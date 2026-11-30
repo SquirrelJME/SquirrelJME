@@ -671,7 +671,7 @@ sjme_errorCode sjme_nvm_vmField_sizeValueSet(
 	sjme_attrInValue sjme_basicTypeId type,
 	sjme_attrInPositive sjme_jint length)
 {
-	sjme_jint result, baseMul;
+	sjme_jint result, baseMul, subOffset;
 	
 	if (outSize == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -686,7 +686,11 @@ sjme_errorCode sjme_nvm_vmField_sizeValueSet(
 		baseMul = sjme_nvm_typeMul[type];
 	
 	/* Calculate the size of all values. */
-	/* Ensure that there is no overflow. */
+	/* Ensure that there is no overflow, the resultant division should be */
+	/* the same as the input among other checks. */
+	/* Note that it is possible for division to overflow/underflow so that */
+	/* the original length is returned, however if this occurs then the */
+	/* modulo would be non-zero. These are very specific numbers. */
 	result = baseMul * length;
 	if (length != 0)
 		if (result <= 0 || (result / baseMul) != length ||
@@ -694,8 +698,11 @@ sjme_errorCode sjme_nvm_vmField_sizeValueSet(
 			return SJME_ERROR_TOO_LARGE;
 	
 	/* Offset up the base size. */
+	/* Prevent allocations up to the 32-bit limit as that can cause */
+	/* potential overflow issues. */
+	subOffset = result;
 	result += offsetof(sjme_nvm_valueSet, values.l[0]);
-	if (result <= 0)
+	if (result <= 0 || result >= INT32_MAX || result < subOffset)
 		return SJME_ERROR_TOO_LARGE;
 	
 	/* Return the resultant size. */

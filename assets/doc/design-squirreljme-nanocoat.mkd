@@ -1,0 +1,42 @@
+# NanoCoat
+
+NanoCoat is implemented in C, generally C89/C99, and is meant to be the primary
+virtual machine for SquirrelJME. It replaces SpringCoat functionally as that
+is written in Java and requires a host virtual machine.
+
+# Error checking and integrity
+
+Everything within NanoCoat is fail fast, and virtually all functions return
+error codes. There are a large number of error codes, generally they exist
+for slight verbosity to determine what is actually going wrong so that
+specific locations can be pinpointed. As all errors must be checked, and
+should be checked, execution should result in termination if an error occurs
+as that would progress up through the entire call graph.
+
+Additionally, _zero_ and _one_ are errors to catch any accidental uses of
+returning boolean values.
+
+# Limits
+
+Generally the following limits exist:
+
+ * All allocations are limited to 2,147,483,647 bytes; however realistically
+   this limit will be lower due to overhead. In general, the maximum
+   allocation size depending on what is being allocated will generally
+   reside within the range of `[2147480000, 2147483647]`.
+
+# Value Sets
+
+Value sets are for storing local variables, stack variables, array values,
+object instance field values, and static class field values. They effectively
+are universal.
+
+## Objects
+
+All objects for the purposes of integrity contain both a check value and the
+actual value of the object. The check value contains the identity hashcode
+of the object, this is not intended to be a perfect integrity check to ensure
+that memory has been corrupted or objects have inappropriately been garbage
+collected. If an object is garbage collected, then the resultant memory
+should no longer be valid and thus the identity hashcode should no longer match
+the check value.
