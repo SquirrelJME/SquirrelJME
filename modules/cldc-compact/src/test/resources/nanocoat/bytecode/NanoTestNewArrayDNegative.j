@@ -1,0 +1,26 @@
+; -*- Mode: Jasmin; indent-tabs-mode: t; tab-width: 4 -*-
+; ---------------------------------------------------------------------------
+; Multi-Phasic Applications: SquirrelJME
+;     Copyright (C) Stephanie Gawroriski <xer@multiphasicapps.net>
+; ---------------------------------------------------------------------------
+; SquirrelJME is under the Mozilla Public License Version 2.0.
+; See license.mkd for licensing and copyright information.
+; ---------------------------------------------------------------------------
+
+.class public nanocoat/bytecode/NanoTestNewArrayDNegative
+.super java/lang/Object
+
+.runtime_visible_annotation
+	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "thrown" "Ljava/lang/NegativeArraySizeException;"
+	.end .annotation
+.end .annotation_attr
+
+.method public static main([Ljava/lang/String;)V
+.limit stack 3
+; This should fail
+	ldc -10
+	newarray double
+	
+	return
+.end method

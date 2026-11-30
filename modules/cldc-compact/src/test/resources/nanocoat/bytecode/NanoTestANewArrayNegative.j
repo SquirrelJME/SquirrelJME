@@ -12,11 +12,15 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "thrown" "Ljava/lang/NegativeArraySizeException;"
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 3
+; Try to make a negative size array
+	ldc -10
+	anewarray java/lang/String
+	
 	return
 .end method

@@ -7,16 +7,20 @@
 ; See license.mkd for licensing and copyright information.
 ; ---------------------------------------------------------------------------
 
-.class public nanocoat/bytecode/NanoTestNewArray
+.class public nanocoat/bytecode/NanoTestNewArraySNegative
 .super java/lang/Object
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "thrown" "Ljava/lang/NegativeArraySizeException;"
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 3
+; This should fail
+	ldc -10
+	newarray short
+	
 	return
 .end method

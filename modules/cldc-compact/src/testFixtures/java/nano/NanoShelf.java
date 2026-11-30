@@ -25,6 +25,7 @@ public final class NanoShelf
 	private NanoShelf()
 	{
 	}
+	
 	/**
 	 * Creates a boolean array.
 	 *
@@ -202,6 +203,42 @@ public final class NanoShelf
 	 */
 	@SquirrelJMENativeApi(min = "0.4.0")
 	public static native void result(double[] __v);
+	
+	/**
+	 * The specified value was the given result.
+	 *
+	 * @param __v The result value.
+	 * @since 2026/11/30
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void result(boolean[] __v);
+	
+	/**
+	 * The specified value was the given result.
+	 *
+	 * @param __v The result value.
+	 * @since 2026/11/30
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void result(byte[] __v);
+	
+	/**
+	 * The specified value was the given result.
+	 *
+	 * @param __v The result value.
+	 * @since 2026/11/30
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void result(short[] __v);
+	
+	/**
+	 * The specified value was the given result.
+	 *
+	 * @param __v The result value.
+	 * @since 2026/11/30
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void result(char[] __v);
 	
 	/**
 	 * The specified value was the given result.
