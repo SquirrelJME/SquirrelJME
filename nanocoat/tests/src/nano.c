@@ -636,9 +636,12 @@ static sjme_errorCode sjme_test_checkAnnotation(
 						continue;
 					
 					/* Get both strings. */
-					/* Note that NULL is valid. */
+					/* Note that NULL is valid, since annotations cannot */
+					/* contain null, "null" is an alias for null. */ 
 					sa = result->strings->elements[j];
-					sb = (elemVal->value.string == NULL ? NULL :
+					sb = (elemVal->value.string == NULL ||
+						sjme_charSeq_equalsUtfR(elemVal->value.string->seq,
+							"null") ? NULL :
 						elemVal->value.string->seq);
 					
 					/* Hopefully they are the same, or both null. */
