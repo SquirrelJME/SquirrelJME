@@ -12,11 +12,23 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .float_kind "expectedFloat" 1234.0F
 	.end .annotation
 .end .annotation_attr
 
+.method public static mip()F
+.limit stack 2
+; Just return the value
+	ldc 1234.0F
+	freturn
+.end method
+
 .method public static main([Ljava/lang/String;)V
 .limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+; Simplest way to test this is with a method call
+	invokestatic nanocoat/bytecode/NanoTestFReturn/mip()F
+
+; Give the returned result
+	invokestatic nano/NanoShelf/result(F)V
 	return
 .end method

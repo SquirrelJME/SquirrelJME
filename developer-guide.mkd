@@ -224,7 +224,7 @@ with Wine using `dlopen` and equivalent:
 > wineg++) and run it through Wine. winegcc will give you a file
 > app.exe.so, which you can run with "wine app.exe.so". It'll also create
 > an app.exe shell script that invokes Wine for you.
-> 
+>
 > The reason why you cannot simply dlopen a Wine DLL and call code from it
 > is that Wine's DLLs depend on having a running wineserver instance to
 > take care of Windows kernel tasks that do not exist on the Linux side,
@@ -232,7 +232,7 @@ with Wine using `dlopen` and equivalent:
 > resolved via PE exports / imports, so when you dlopen crypt32.dll the
 > required user32.dll, advapi32.dll and bcrypt.dll libs won't be loaded
 > and linked.
-> 
+>
 > A winelib-linked program can call link to and call any Linux shared
 > library. If the Wine-dependent functionality is relatively small and you
 > do not with to have all of Wine loaded whenever your program is running,
@@ -300,20 +300,34 @@ double
 ### 3
 
 ```text
+.annotation
+.annotation_attr
+.arr_kind
+.bool_kind
+.byte_kind
 .catch
+.char_kind
 .class
+.doub_kind
+.elem
 .end
 .end field
 .end method
 .field
+.float_kind
 .implements
+.int_kind
 .interface
 .limit
-.limit locals 
+.limit locals
 .limit stack
 .line
+.long_kind
 .method
+.runtime_visible_annotation
+.short_kind
 .source
+.str_kind
 .super
 .throws
 .var
@@ -482,6 +496,7 @@ lconst_0
 lconst_1
 ldc
 ldc_w
+ldc2_w
 ldiv
 lload
 lload_0
@@ -636,7 +651,7 @@ Replace `WHAT` with script names accordingly, along with time adjustments.
 		<string>/Users/squirreljme/</string>
 	<key>RunAtLoad</key>
 		<true/>
-	
+
 	<!-- Do not consume all system resources. -->
 	<key>Nice</key>
 		<integer>19</integer>
@@ -646,7 +661,7 @@ Replace `WHAT` with script names accordingly, along with time adjustments.
 		<true/>
 	<key>LowPriorityBackgroundIO</key>
 		<true/>
-	
+
 	<!-- Adjust the time accordingly. -->
 	<key>StartCalendarInterval</key>
 		<array>
