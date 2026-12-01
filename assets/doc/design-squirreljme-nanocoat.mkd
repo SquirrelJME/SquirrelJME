@@ -40,3 +40,9 @@ that memory has been corrupted or objects have inappropriately been garbage
 collected. If an object is garbage collected, then the resultant memory
 should no longer be valid and thus the identity hashcode should no longer match
 the check value.
+
+# Threads
+
+In NanoCoat all threads are unified, all `VMThreadBracket`s are `Thread`s
+unlike in SpringCoat where they are different due to limitations of
+SpringCoat.

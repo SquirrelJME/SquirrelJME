@@ -67,6 +67,14 @@ struct sjme_jobjectBase
 
 	/** The monitor of monitor counts. */
 	sjme_atomic(sjme_jint) monitorCount;
+	
+	/**
+	 * The owning thread of the monitor, note that this is always recorded
+	 * regardless of the threading model as there is the Java
+	 * method @code Thread.holdsLock() @endcode . As such, even during
+	 * cooperative threading, different thread ownership is handled here.
+	 */
+	sjme_phantom(sjme_nvm_thread) monitorOwner;
 
 	/** The task which owns this object. */
 	sjme_phantom(sjme_nvm_task) phantomTask;
@@ -576,7 +584,7 @@ sjme_errorCode sjme_nvm_instance_fieldAccessStack(
  * @param contextThread The context thread.
  * @param instance The object instance.
  * @return Any resultant error, if any.
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
  * @since 2025/06/22
  */
 sjme_errorCode sjme_nvm_instance_monitorEnter(
@@ -589,11 +597,29 @@ sjme_errorCode sjme_nvm_instance_monitorEnter(
  * @param contextThread The context thread.
  * @param instance The object instance.
  * @return Any resultant error, if any.
- * @throws SJME_ERROR_NOT_LOCK_OWNER ...?
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
+ * @throws SJME_ERROR_NOT_LOCK_OWNER If the context thread does not own the
+ * lock.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
  * @since 2025/06/22
  */
 sjme_errorCode sjme_nvm_instance_monitorExit(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jobject instance);
+	
+/**
+ * Checks if the context thread is the owner of the monitor.
+ * 
+ * @param contextThread The thread this is calling from, generally the thread
+ * will be checking itself if it owns the monitor however it may be any
+ * thread.
+ * @param instance The object instance.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NOT_LOCK_OWNER If the context thread does not own the
+ * lock.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/11/30
+ */
+sjme_errorCode sjme_nvm_instance_monitorIsOwner(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
 	sjme_attrInNotNull sjme_jobject instance);
 	

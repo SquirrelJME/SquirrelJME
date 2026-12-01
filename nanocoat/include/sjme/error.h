@@ -662,8 +662,14 @@ typedef enum sjme_errorCode
 	/** Not a container. */
 	SJME_ERROR_NOT_CONTAINER = -204,
 	
+	/** Force preemption as we could not grab the monitor. */
+	SJME_ERROR_MONITOR_FORCE_PREEMPT = -205,
+	
+	/** Skip as everything is done. */
+	SJME_ERROR_SKIP_DONE = -206,
+	
 	/** The number of error codes. */
-	SJME_NUM_ERROR_CODES = -205,
+	SJME_NUM_ERROR_CODES = -207,
 } sjme_errorCode;
 
 /**

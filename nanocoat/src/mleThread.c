@@ -158,8 +158,16 @@ SJME_NVM_MLE_FUNCTION_DECL(currentExitCode)
 
 SJME_NVM_MLE_FUNCTION_DECL(currentJavaThread)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	
+	/* Native threads are VM threads. */
+	/* currentJavaThread() and currentVMThread() are the same as in */
+	/* NanoCoat threads are unified. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)SJME_F_T(inFrame);
+
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(currentVMThread)
@@ -167,6 +175,8 @@ SJME_NVM_MLE_FUNCTION_DECL(currentVMThread)
 	sjme_errorCode error;
 	
 	/* Native threads are VM threads. */
+	/* currentJavaThread() and currentVMThread() are the same as in */
+	/* NanoCoat threads are unified. */
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
 	argR->v.l = (sjme_jobject)SJME_F_T(inFrame);
 

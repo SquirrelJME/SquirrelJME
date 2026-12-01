@@ -155,6 +155,10 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 
 	/* Used for final field setting. */
 	result->flags |= (targetInfo->bits & SJME_NVM_CLASS_INIT_ANY);
+	
+	/* Synchronized methods need implicit monitors. */
+	if (SJME_NVM_ACC_IS(inMethod->flags, SYNCHRONIZED))
+		result->flags |= SJME_NVM_FRAME_STATE_NEED_SYNC;
 
 	/* Link to parent. */
 	if (inThread->numFrames == 0)

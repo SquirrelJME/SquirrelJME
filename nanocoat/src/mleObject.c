@@ -177,6 +177,43 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 	return SJME_ERROR_NONE;
 }
 
+SJME_NVM_MLE_FUNCTION_DECL(holdsLock)
+{
+	sjme_errorCode error;
+	sjme_nvm_thread thread;
+	sjme_jobject object;
+	
+	/* Grab arguments. */
+	thread = (sjme_nvm_thread)argV[0].v.l;
+	object = argV[1].v.l;
+	
+	/* Check arguments. */
+	if (thread == NULL || object == NULL ||
+		!sjme_nvm_isAR(thread, SJME_NVM_STRUCT_THREAD_INSTANCE) ||
+		!sjme_nvm_isAR(object, SJME_NVM_STRUCT_ANY_OBJECT_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Do we own the monitor or not? */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	if (sjme_error_is(error = sjme_nvm_instance_monitorIsOwner(
+		SJME_F_T(inFrame), object)))
+	{
+		/* Some other error? */
+		if (error != SJME_ERROR_NOT_LOCK_OWNER)
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Does not own it. */
+		argR->v.i = 0;
+	}
+	
+	/* Owns it. */
+	else
+		argR->v.i = 1;
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
 SJME_NVM_MLE_FUNCTION_DECL(identityHashCode)
 {
 	sjme_jobject object;
@@ -184,8 +221,9 @@ SJME_NVM_MLE_FUNCTION_DECL(identityHashCode)
 	/* Grab arguments. */
 	object = argV[0].v.l;
 
-	/* Cannot be null. */
-	if (object == NULL)
+	/* Cannot be null, or an invalid object. */
+	if (object == NULL ||
+		!sjme_nvm_isAR(object, SJME_NVM_STRUCT_ANY_OBJECT_INSTANCE))
 		return SJME_ERROR_MLE_CALL;
 	
 	/* Use the hash that is stored in the object. */
@@ -266,6 +304,9 @@ SJME_NVM_MLE_SHELF_DECLARE(ObjectShelf) =
 	SJME_NVM_MLE_DEFINE(newInstance,
 		SJME_MD(SJME_MD_OBJECT, SJME_MD_CLASS),
 		SJME_MP(SJME_MP_L, SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(holdsLock,
+		SJME_MD(SJME_MD_Z, SJME_MD_THREAD SJME_MD_OBJECT),
+		SJME_MP(SJME_MP_I, SJME_MP_L SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(identityHashCode,
 		SJME_MD(SJME_MD_I, SJME_MD_OBJECT),
 		SJME_MP(SJME_MP_I, SJME_MP_L)),

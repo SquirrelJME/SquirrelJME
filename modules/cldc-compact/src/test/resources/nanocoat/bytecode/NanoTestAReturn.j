@@ -29,6 +29,6 @@
 	invokestatic nanocoat/bytecode/NanoTestAReturn/mip()Ljava/lang/String;
 
 ; Give the returned result
-	invokestatic nano/NanoShelf/result([Ljava/lang/String;)V
+	invokestatic nano/NanoShelf/result(Ljava/lang/String;)V
 	return
 .end method

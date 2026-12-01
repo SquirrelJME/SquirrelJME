@@ -15,6 +15,72 @@
 #include "sjme/debug.h"
 #include "sjme/nvm/boot.h"
 
+typedef struct sjme_nvm_loopTickState
+{
+	/** The current frame index. */
+	sjme_jint frameIndex;
+	
+	/** The remaining ticks. */
+	sjme_jint remaining;
+	
+	/** The toss level. */
+	sjme_jint tossedLevel;
+	
+	/** The current frame. */
+	sjme_nvm_frame currentFrame;
+	
+	/** The current code. */
+	sjme_nvm_class_codeInfo currentCode;
+	
+	/** The raw byte code to execute. */
+	sjme_byteCode* rawCode;
+	
+	/** The pointer to the byte code. */
+	sjme_byteCode* ev;
+	
+	/** The instructor vector to execute. */
+	sjme_byteCode iv;
+	
+	/** The PC change information. */
+	sjme_nvm_byteCode_pcNew pcNew;
+	
+	/** The default PC change to take, if not explicitely set. */
+	sjme_nvm_byteCode_pcNew pcDefault;
+	
+	/** The instruction lookup table used. */
+	const sjme_nvm_byteCode_func (*lut)[SJME_NVM_NUM_JAVA_BYTECODES];
+	
+	/** The instruction function. */
+	sjme_nvm_byteCode_func lutFunc;
+	
+	/** The object that has been tossed. */
+	sjme_jobject tossed;
+	
+	/** Has an exception been handled? */
+	sjme_jboolean handled;
+	
+	/** Is this a callback thread? */
+	sjme_jboolean isCallback;
+	
+	/** The pushed exception and/or return value. */
+	sjme_jvalueTyped push;
+	
+	/** The task this is in. */
+	sjme_nvm_task inTask;
+	
+	/** The state this is in. */
+	sjme_nvm inState;
+	
+	/** The debug state. */
+	sjme_jdwp jdwp;
+	
+	/** The frame commit. */
+	sjme_nvm_frame_gcCommit commit;
+	
+	/** The thread status. */
+	sjme_nvm_thread_statusType status;
+} sjme_nvm_loopTickState;
+
 static sjme_inline void sjme_nvm_loopYield(
 	sjme_attrInNotNull sjme_nvm inState)
 {
@@ -77,6 +143,81 @@ static sjme_thread_result sjme_attrThreadCall sjme_nvm_loop_tickCrash(
 	
 	/* No error generally. */
 	return SJME_THREAD_RESULT(SJME_ERROR_NONE);
+}
+
+static sjme_errorCode sjme_nvm_loop_tickNonFrame(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_nvm_loopTickState* lts,
+	sjme_attrOutNullable sjme_jboolean* isTerminated)
+{
+	sjme_errorCode error;
+	
+	if (inThread == NULL || lts == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Is there a debugger attached? If so we should poll it. */
+	/* Never for callback threads because those will just deadlock. */
+	if (lts->jdwp != NULL && !lts->isCallback)
+		if (sjme_error_is(error = sjme_jdwp_sessionPoll(lts->jdwp)))
+			return sjme_error_default(error);
+		
+	/* If this task is terminating, unwind everything. */
+	if (sjme_atomic_g(sjme_jint, &lts->inTask->terminate) !=
+		SJME_NVM_TERMINATE_NOT)
+	{
+		/* Leave all thread frames. */
+		while (inThread->numFrames > 0)
+			if (sjme_error_is(error = sjme_nvm_task_threadLeave(inThread)))
+				return sjme_error_default(error);
+
+		/* All threads have been cleaned up? */
+		if ((sjme_atomic_ga(sjme_jint, 
+			&lts->inTask->numThreads[SJME_NVM_THREAD_COUNT_AWAIT_CLEANUP],
+			-1) - 1) <= 0)
+		{
+			/* Mark task as terminated to the caller. */
+			if (isTerminated)
+				*isTerminated = SJME_JNI_TRUE;
+
+			/* Flag task as cleaned up. */
+			sjme_atomic_cs(sjme_jint, &lts->inTask->terminate,
+				SJME_NVM_TERMINATE_CLEANUP,
+				SJME_NVM_TERMINATE_COMPLETE);
+
+			/* Reduce the running task count. */
+			/* This might be the final thread so reduce this to zero. */
+			if ((sjme_atomic_ga(sjme_jint, &lts->inState->numRunningTasks,
+				-1) - 1) <= 0)
+			{
+				if (isTerminated)
+					*isTerminated = SJME_JNI_TRUE;
+			}
+		}
+		
+		/* Do not execute actual byte code. */
+		return SJME_ERROR_SKIP_DONE;
+	}
+	
+	/* Thread has entered a sleeping state? */
+	lts->status = sjme_atomic_g(sjme_nvm_thread_statusType,
+		&inThread->status);
+	if (lts->status != SJME_NVM_THREAD_STATUS_RUNNING)
+	{
+		/* This is ignored for callback threads unless they are waiting */
+		/* on a monitor, which would break if it is allowed to run. */
+		/* Explicitly run threads in this case are never truly sleeping. */
+		if (!lts->isCallback || 
+			lts->status == SJME_NVM_THREAD_STATUS_MONITOR_WAIT)
+			return SJME_ERROR_NONE;
+		
+		/* Force to be in the running state. */
+		sjme_atomic_cs(sjme_nvm_thread_statusType, &inThread->status,
+			SJME_NVM_THREAD_STATUS_SLEEPING,
+			SJME_NVM_THREAD_STATUS_RUNNING);
+	}
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 
 sjme_errorCode sjme_nvm_loop_main(
@@ -305,129 +446,68 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 	sjme_attrOutNullable sjme_jboolean* isTerminated)
 {
 	sjme_errorCode error, success;
-	sjme_jint frameIndex, remaining, tossedLevel;
-	sjme_nvm_frame currentFrame;
-	sjme_nvm_class_codeInfo currentCode;
-	sjme_byteCode* rawCode;
-	sjme_byteCode* ev;
-	sjme_byteCode iv;
-	sjme_nvm_byteCode_pcNew pcNew, pcDefault;
-	const sjme_nvm_byteCode_func (*lut)[SJME_NVM_NUM_JAVA_BYTECODES];
-	sjme_nvm_byteCode_func lutFunc;
-	sjme_jobject tossed;
-	sjme_jboolean handled, isCallback;
-	sjme_jvalueTyped push;
-	sjme_nvm_task inTask;
-	sjme_nvm inState;
-	sjme_jdwp jdwp;
-	sjme_nvm_frame_gcCommit commit;
-	sjme_nvm_thread_statusType status;
+	sjme_nvm_loopTickState lts;
 	
 	if (inThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 
 	if ((maxTics < -1 && maxTics != INT32_MIN) || minFrameLevel < -1)
 		return SJME_ERROR_INVALID_ARGUMENT;
+	
+	/* Reset the tick state. */
+	memset(&lts, 0, sizeof(lts));
 
 	/* Set crash context thread. */
 	sjme_debug_crashContext(sjme_nvm_loop_tickCrash, inThread);
 
 	/* The remaining execution count is always at the max tic count. */
-	remaining = (maxTics == INT32_MIN ? -1 : maxTics);
+	lts.remaining = (maxTics == INT32_MIN ? -1 : maxTics);
 
 	/* The error to emit on success, in the event there is another condition */
 	/* such as the frame level being hit. */
 	success = SJME_ERROR_NONE;
 
 	/* Initialized to make the linter not noisy. */
-	currentFrame = NULL;
-	currentCode = NULL;
-	rawCode = NULL;
-	tossed = NULL;
-	tossedLevel = -1;
+	lts.currentFrame = NULL;
+	lts.currentCode = NULL;
+	lts.rawCode = NULL;
+	lts.tossed = NULL;
+	lts.tossedLevel = -1;
 	
 	/* Is this a callback thread? */
-	isCallback = ((sjme_atomic_g(sjme_nvm_thread_startType,
+	lts.isCallback = ((sjme_atomic_g(sjme_nvm_thread_startType,
 		&inThread->start) == SJME_NVM_THREAD_START_CALLBACK));
 	
 	/* Continuous code execution. */
-	inTask = SJME_T_K(inThread);
-	inState = SJME_T_S(inThread);
-	frameIndex = -2;
-	jdwp = inState->jdwp;
-	memset(&pcNew, 0, sizeof(pcNew));
-	while (remaining == -1 || remaining > 0)
+	lts.inTask = SJME_T_K(inThread);
+	lts.inState = SJME_T_S(inThread);
+	lts.frameIndex = -2;
+	lts.jdwp = lts.inState->jdwp;
+	memset(&lts.pcNew, 0, sizeof(lts.pcNew));
+	while (lts.remaining == -1 || lts.remaining > 0)
 	{
-		/* Is there a debugger attached? If so we should poll it. */
-		/* Never for callback threads because those will just deadlock. */
-		if (jdwp != NULL && !isCallback)
-			if (sjme_error_is(error = sjme_jdwp_sessionPoll(jdwp)))
-				return sjme_error_default(error);
-			
-		/* If this task is terminating, unwind everything. */
-		if (sjme_atomic_g(sjme_jint, &inTask->terminate) !=
-			SJME_NVM_TERMINATE_NOT)
+		/* Execute non frame specific actions. */
+		if (sjme_error_is(error = sjme_nvm_loop_tickNonFrame(inThread,
+			&lts, isTerminated)))
 		{
-			/* Leave all thread frames. */
-			while (inThread->numFrames > 0)
-				if (sjme_error_is(error = sjme_nvm_task_threadLeave(inThread)))
-					goto fail_any;
-
-			/* All threads have been cleaned up? */
-			if ((sjme_atomic_ga(sjme_jint, 
-				&inTask->numThreads[SJME_NVM_THREAD_COUNT_AWAIT_CLEANUP],
-				-1) - 1) <= 0)
-			{
-				/* Mark task as terminated to the caller. */
-				if (isTerminated)
-					*isTerminated = SJME_JNI_TRUE;
-
-				/* Flag task as cleaned up. */
-				sjme_atomic_cs(sjme_jint, &inTask->terminate,
-					SJME_NVM_TERMINATE_CLEANUP,
-					SJME_NVM_TERMINATE_COMPLETE);
-
-				/* Reduce the running task count. */
-				/* This might be the final thread so reduce this to zero. */
-				if ((sjme_atomic_ga(sjme_jint, &inState->numRunningTasks,
-					-1) - 1) <= 0)
-				{
-					if (isTerminated)
-						*isTerminated = SJME_JNI_TRUE;
-				}
-			}
+			/* Not skipping because done? */
+			if (error != SJME_ERROR_SKIP_DONE)
+				goto fail_any;
 			
-			/* Do not execute actual byte code. */
+			/* Skip to being done. */
 			goto skip_done;
 		}
 		
-		/* Thread has entered a sleeping state? */
-		status = sjme_atomic_g(sjme_nvm_thread_statusType,
-			&inThread->status);
-		if (status != SJME_NVM_THREAD_STATUS_RUNNING)
-		{
-			/* This is ignored for callback threads unless they are waiting */
-			/* on a monitor, which would break if it is allowed to run. */
-			/* Explicitly run threads in this case are never truly sleeping. */
-			if (!isCallback || status == SJME_NVM_THREAD_STATUS_MONITOR_WAIT)
-				break;
-			
-			/* Force to be in the running state. */
-			sjme_atomic_cs(sjme_nvm_thread_statusType, &inThread->status,
-				SJME_NVM_THREAD_STATUS_SLEEPING,
-				SJME_NVM_THREAD_STATUS_RUNNING);
-		}
-		
 		/* Tick down. */
-		if (remaining > 0)
-			remaining--;
+		if (lts.remaining > 0)
+			lts.remaining--;
 		
 		/* Get current top-most frame, if it changed. */
-		if (frameIndex != (inThread->numFrames - 1))
+		if (lts.frameIndex != (inThread->numFrames - 1))
 		{
 			/* Are there any actual frames left? */
-			frameIndex = (inThread->numFrames - 1);
-			if (frameIndex < 0 && minFrameLevel >= 0)
+			lts.frameIndex = (inThread->numFrames - 1);
+			if (lts.frameIndex < 0 && minFrameLevel >= 0)
 			{
 				/* If we are expecting a minimum frame, once all the frames */
 				/* are gone then the frame level is gone. */
@@ -441,14 +521,14 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 				break;
 			}
 			
-			currentFrame = inThread->frames->elements[frameIndex];
-			currentCode = currentFrame->inCode;
-			rawCode = currentCode->rawCode;
+			lts.currentFrame = inThread->frames->elements[lts.frameIndex];
+			lts.currentCode = lts.currentFrame->inCode;
+			lts.rawCode = lts.currentCode->rawCode;
 		}
 
 		/* Thread is below the desired thread level? */
-		if (minFrameLevel >= 0 && (currentFrame == NULL ||
-			currentFrame->index < minFrameLevel))
+		if (minFrameLevel >= 0 && (lts.currentFrame == NULL ||
+			lts.currentFrame->index < minFrameLevel))
 		{
 			/* Successful, but we still want the number of remaining tics */
 			/* as that could be used for counting/throttling. */
@@ -459,61 +539,61 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 		/* If the frame is waiting for a condition to be met, then */
 		/* everything else must not be done until that is actually met. */
 		/* This will force sleep until such is met. */
-		if (sjme_noLint(currentFrame)->condition.function != NULL)
+		if (sjme_noLint(lts.currentFrame)->condition.function != NULL)
 		{
 			sjme_todo("Impl?");
 			return sjme_error_notImplemented(0);
 		}
 
 		/* Read instruction vector. */
-		ev = &rawCode[currentFrame->pc];
-		iv = *ev;
+		lts.ev = &lts.rawCode[lts.currentFrame->pc];
+		lts.iv = *lts.ev;
 
 		/* Pre-determine default instruction offset. */
-		pcDefault.type = SJME_NVM_BYTECODE_PC_DEFAULT;
-		pcDefault.adjust = sjme_nvm_byteCode_lengths[iv];
-		pcDefault.popFrame = SJME_JNI_FALSE;
+		lts.pcDefault.type = SJME_NVM_BYTECODE_PC_DEFAULT;
+		lts.pcDefault.adjust = sjme_nvm_byteCode_lengths[lts.iv];
+		lts.pcDefault.popFrame = SJME_JNI_FALSE;
 
 		/* Default PC adjustment must be calculated? */
-		if (pcDefault.adjust < SJME_NVM_BYTECODE_LENGTH_NO_DEFAULT_5)
+		if (lts.pcDefault.adjust < SJME_NVM_BYTECODE_LENGTH_NO_DEFAULT_5)
 			if (sjme_error_is(error = sjme_nvm_byteCode_calcLength(
-				currentFrame, iv, ev, &pcDefault)))
+				lts.currentFrame, lts.iv, lts.ev, &lts.pcDefault)))
 				goto fail_any;
 
 		/* The instruction length cannot run past the end of the code. */
-		if (sjme_noLint(currentFrame)->pc + pcDefault.adjust >
-			currentFrame->inCode->rawCodeLen)
+		if (sjme_noLint(lts.currentFrame)->pc + lts.pcDefault.adjust >
+			lts.currentFrame->inCode->rawCodeLen)
 		{
 			error = SJME_ERROR_INVALID_INSTRUCTION;
 			goto fail_any;
 		}
 
 		/* Which LUT table to use? */
-		lut = sjme_nvm_byteCodeLutTable(iv);
-		if (lut == NULL)
+		lts.lut = sjme_nvm_byteCodeLutTable(lts.iv);
+		if (lts.lut == NULL)
 		{
 			error = SJME_ERROR_INVALID_INSTRUCTION;
 			goto fail_any;
 		}
 
 		/* The instruction should be valid for the LUT. */
-		lutFunc = (*lut)[iv];
-		if (lutFunc == NULL)
+		lts.lutFunc = (*lts.lut)[lts.iv];
+		if (lts.lutFunc == NULL)
 		{
 			error = SJME_ERROR_INVALID_INSTRUCTION;
 			goto fail_any;
 		}
 		
 		/* Store last PC and IV, for trace purposes. */
-		currentFrame->lastPc = sjme_noLint(currentFrame)->pc;
-		currentFrame->lastIv = iv;
+		lts.currentFrame->lastPc = sjme_noLint(lts.currentFrame)->pc;
+		lts.currentFrame->lastIv = lts.iv;
 
 		/* Do not handle the instruction if there is an exception waiting. */
 		/* But as long as we are still below the toss level. */
-		tossed = sjme_atomic_g(sjme_jobject, &inThread->tossed);
-		tossedLevel = sjme_atomic_g(sjme_jint, &inThread->tossedLevel);
-		if (tossed != NULL && (tossedLevel < 0 ||
-			inThread->numFrames < tossedLevel))
+		lts.tossed = sjme_atomic_g(sjme_jobject, &inThread->tossed);
+		lts.tossedLevel = sjme_atomic_g(sjme_jint, &inThread->tossedLevel);
+		if (lts.tossed != NULL && (lts.tossedLevel < 0 ||
+			inThread->numFrames < lts.tossedLevel))
 			goto skip_thrown;
 
 #if defined(SJME_CONFIG_DEBUG_BYTECODES)
@@ -526,23 +606,24 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 #endif
 
 		/* Execute handler. */
-		memmove(&pcNew, &pcDefault, sizeof(pcNew));
-		if (sjme_error_is(error = lutFunc(currentFrame, iv, ev, &pcNew)))
+		memmove(&lts.pcNew, &lts.pcDefault, sizeof(lts.pcNew));
+		if (sjme_error_is(error = lts.lutFunc(lts.currentFrame, lts.iv, 
+			lts.ev, &lts.pcNew)))
 			goto fail_any;
 		
 		/* Has an exception been thrown? */
-		tossed = sjme_atomic_g(sjme_jobject, &inThread->tossed);
-		tossedLevel = sjme_atomic_g(sjme_jint, &inThread->tossedLevel);
+		lts.tossed = sjme_atomic_g(sjme_jobject, &inThread->tossed);
+		lts.tossedLevel = sjme_atomic_g(sjme_jint, &inThread->tossedLevel);
 
 		/* If recycling, we can skip handling exceptions here. */
-		if (pcNew.type == SJME_NVM_BYTECODE_PC_RECYCLE)
+		if (lts.pcNew.type == SJME_NVM_BYTECODE_PC_RECYCLE)
 			continue;
 		
 skip_thrown:
 		/* Are we handling an exception, and we are running below any */
 		/* implicit initialization frames? */
-		if (tossed != NULL && (tossedLevel >= 0 &&
-			inThread->numFrames <= tossedLevel))
+		if (lts.tossed != NULL && (lts.tossedLevel >= 0 &&
+			inThread->numFrames <= lts.tossedLevel))
 		{
 			/* We are finished running the constructor, so set the toss */
 			/* level to a very high amount so any sub-calls are not done */
@@ -550,45 +631,46 @@ skip_thrown:
 			sjme_atomic_s(sjme_jint, &inThread->tossedLevel, INT32_MAX);
 			
 			/* Find exception handler to jump to. */
-			handled = SJME_JNI_FALSE;
+			lts.handled = SJME_JNI_FALSE;
 			if (sjme_error_is(error = sjme_nvm_task_frameHandler(
-				currentFrame, tossed, &handled, &pcNew)))
+				lts.currentFrame, lts.tossed, &lts.handled, &lts.pcNew)))
 				goto fail_any;
 
 			/* If handled, we need to prepare for the handler. */
-			if (handled)
+			if (lts.handled)
 			{
 				/* No longer handle the exception. */
 				if (!sjme_atomic_cs(sjme_jobject, &inThread->tossed,
-					tossed, NULL))
+					lts.tossed, NULL))
 					goto fail_any;
 
 				/* Clear the tossed level. */
 				sjme_atomic_s(sjme_jint, &inThread->tossedLevel, -1);
 
 				/* Clear the stack. */
-				memset(&commit, 0, sizeof(commit));
+				memset(&lts.commit, 0, sizeof(lts.commit));
 				if (sjme_error_is(error = sjme_nvm_task_frameStackClear(
-					currentFrame, &commit)))
+					lts.currentFrame, &lts.commit)))
 					goto fail_any;
 
 				/* Push the exception to the stack. */
-				memset(&push, 0, sizeof(push));
-				push.t = SJME_JAVA_TYPE_ID_OBJECT;
-				push.v.l = tossed;
+				memset(&lts.push, 0, sizeof(lts.push));
+				lts.push.t = SJME_JAVA_TYPE_ID_OBJECT;
+				lts.push.v.l = lts.tossed;
 				if (sjme_error_is(error = sjme_nvm_task_frameStackPush(
-					currentFrame, &commit, &push)))
+					lts.currentFrame, &lts.commit, &lts.push)))
 					goto fail_any;
 
 				/* Lower the count as it is now on the stack and now gone */
 				/* from tossed. */
-				if (sjme_error_is(error = sjme_nvm_instance_countDown(tossed)))
+				if (sjme_error_is(error = sjme_nvm_instance_countDown(
+					lts.tossed)))
 					goto fail_any;
 				
 				/* Commit GC. */
 				if (sjme_error_is(error = sjme_nvm_task_frameCommit(
-					currentFrame, &commit)))
-					return sjme_error_vmError(currentFrame, error);
+					lts.currentFrame, &lts.commit)))
+					return sjme_error_vmError(lts.currentFrame, error);
 			}
 
 			/* If not handled, pop the frame so we put the exception onto */
@@ -597,11 +679,12 @@ skip_thrown:
 			{
 				/* If there is an uncaught exception in a static initializer */
 				/* then we need to set an actual linkage error here. */
-				if (SJME_NVM_FRAME_STATE_IS(currentFrame->flags, INIT_STATIC))
+				if (SJME_NVM_FRAME_STATE_IS(lts.currentFrame->flags, 
+					INIT_STATIC))
 				{
 					/* Mark the class as bad. */
 					sjme_atomic_cs(sjme_jint, 
-						&currentFrame->inClass->error,
+						&lts.currentFrame->inClass->error,
 						SJME_ERROR_NONE,
 						sjme_error_default(SJME_ERROR_LINKAGE_ERROR));
 					
@@ -609,24 +692,24 @@ skip_thrown:
 					if (sjme_error_is(error = sjme_nvm_task_threadEmit(
 						inThread,
 						SJME_NVM_COMMON_EXCEPTION_LINKAGE_ERROR,
-						SJME_AS_JTHROWABLE(tossed),
+						SJME_AS_JTHROWABLE(lts.tossed),
 						"Uncaught in <clinit>.")))
 						goto fail_any;
 				}
 				
 				/* Leave the frame. */
-				pcNew.popFrame = SJME_JNI_TRUE;
+				lts.pcNew.popFrame = SJME_JNI_TRUE;
 			}
 		}
 		
 		/* If recycling, do not commit to actually making progress. This is */
 		/* here in the event we entered a default constructor for an */
 		/* implicit exception, and it has to initialize a class. */
-		if (pcNew.type == SJME_NVM_BYTECODE_PC_RECYCLE)
+		if (lts.pcNew.type == SJME_NVM_BYTECODE_PC_RECYCLE)
 			continue;
 
 		/* Popping the current frame? */
-		if (pcNew.popFrame)
+		if (lts.pcNew.popFrame)
 		{
 			/* Pop the stack frame. */
 			if (sjme_error_is(error = sjme_nvm_task_threadLeave(inThread)))
@@ -637,26 +720,26 @@ skip_thrown:
 		}
 
 		/* Set new PC address, in non-exception cases. */
-		if (pcNew.type == SJME_NVM_BYTECODE_PC_DEFAULT)
+		if (lts.pcNew.type == SJME_NVM_BYTECODE_PC_DEFAULT)
 		{
 			/* Default adjust can never go negative. */
-			if (pcNew.adjust <= 0)
+			if (lts.pcNew.adjust <= 0)
 			{
 				error = SJME_ERROR_INVALID_PC_ADJUST;
 				goto fail_any;
 			}
 
 			/* Adjustment is valid. */
-			sjme_noLint(currentFrame)->pc += pcNew.adjust;
+			sjme_noLint(lts.currentFrame)->pc += lts.pcNew.adjust;
 		}
-		else if (pcNew.type == SJME_NVM_BYTECODE_PC_RELATIVE)
-			sjme_noLint(currentFrame)->pc += pcNew.adjust;
+		else if (lts.pcNew.type == SJME_NVM_BYTECODE_PC_RELATIVE)
+			sjme_noLint(lts.currentFrame)->pc += lts.pcNew.adjust;
 		else
-			sjme_noLint(currentFrame)->pc = pcNew.adjust;
+			sjme_noLint(lts.currentFrame)->pc = lts.pcNew.adjust;
 		
 		/* PC address is not valid. */
-		if (currentFrame->pc < 0 ||
-			currentFrame->pc > sjme_noLint(currentCode)->rawCodeLen)
+		if (lts.currentFrame->pc < 0 ||
+			lts.currentFrame->pc > sjme_noLint(lts.currentCode)->rawCodeLen)
 		{
 			error = SJME_ERROR_INVALID_CODE_ADDRESS;
 			goto fail_any;
@@ -669,7 +752,7 @@ skip_done:
 	
 	/* Give remaining, if requested. */
 	if (ticRemainder != NULL)
-		*ticRemainder = remaining;
+		*ticRemainder = lts.remaining;
 	return success;
 	
 fail_any:

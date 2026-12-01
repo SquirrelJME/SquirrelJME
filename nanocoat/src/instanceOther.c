@@ -148,6 +148,7 @@ sjme_errorCode sjme_nvm_instance_monitorEnter(
 	sjme_attrInNotNull sjme_jobject instance)
 {
 	sjme_errorCode error;
+	sjme_jboolean a, b;
 	
 	if (contextThread == NULL || instance == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -157,12 +158,26 @@ sjme_errorCode sjme_nvm_instance_monitorEnter(
 	if (sjme_error_is(error = sjme_thread_spinLockGrab(
 		&instance->common.lock)))
 		return sjme_error_vmError(contextThread, error);
-
-	/* Count up the monitor since we do have the lock. */
-	sjme_atomic_ga(sjme_jint, &instance->monitorCount, 1);
-
-	/* Success! */
-	return SJME_ERROR_NONE;
+	
+	/* We can always count up with cooperative threading as everything is */
+	/* on the same thread, so we must also be able to own the lock. */
+	a = sjme_atomic_cs(sjme_nvm_thread, &instance->monitorOwner,
+		NULL, contextThread);
+	b = a || sjme_atomic_cs(sjme_nvm_thread, &instance->monitorOwner,
+		contextThread, contextThread);
+	if (a || b)
+	{
+		/* We do own the lock, either from NULL or staying the same. */
+		sjme_atomic_ga(sjme_jint, &instance->monitorCount, 1);
+		
+		/* Success! */
+		return SJME_ERROR_NONE;
+	}
+	
+	/* We do not own the lock here, so we need to fall out and effectively */
+	/* put this task to sleep as for this condition to be met we must be */
+	/* running cooperatively. */
+	return SJME_ERROR_MONITOR_FORCE_PREEMPT;
 }
 
 sjme_errorCode sjme_nvm_instance_monitorExit(
@@ -170,6 +185,7 @@ sjme_errorCode sjme_nvm_instance_monitorExit(
 	sjme_attrInNotNull sjme_jobject instance)
 {
 	sjme_errorCode error;
+	sjme_jint old;
 	
 	if (contextThread == NULL || instance == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -178,15 +194,44 @@ sjme_errorCode sjme_nvm_instance_monitorExit(
 	if (sjme_atomic_g(sjme_jint, &instance->monitorCount) < 0)
 		return SJME_ERROR_NOT_LOCK_OWNER;
 	
+	/* We do not own this lock? */
+	if (contextThread != sjme_atomic_g(sjme_nvm_thread,
+		&instance->monitorOwner))
+		return SJME_ERROR_NOT_LOCK_OWNER;
+
+	/* We did a successful release, so count the locks down. */
+	old = sjme_atomic_ga(sjme_jint, &instance->monitorCount, -1);
+	
+	/* If we were on the last lock, then stop owning it. */
+	if (old == 1)
+		sjme_atomic_cs(sjme_nvm_thread, &instance->monitorOwner,
+			contextThread, NULL);
+	
 	/* Release the lock on the object. */
 	/* Spinlock performs light/heavy locking. */
 	if (sjme_error_is(error = sjme_thread_spinLockRelease(
 		&instance->common.lock, NULL)))
 		return sjme_error_vmError(contextThread, error);
 
-	/* We did a successful release, so count the locks down. */
-	sjme_atomic_ga(sjme_jint, &instance->monitorCount, -1);
-
 	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+sjme_errorCode sjme_nvm_instance_monitorIsOwner(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jobject instance)
+{
+	if (contextThread == NULL || instance == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* There are no monitor locks on this instance? */
+	/* Then it is not possible for anyone to own this. */
+	if (sjme_atomic_g(sjme_jint, &instance->monitorCount) < 0)
+		return SJME_ERROR_NOT_LOCK_OWNER;
+	
+	/* Only if the context thread matches, do we own the lock. */
+	if (contextThread != sjme_atomic_g(sjme_nvm_thread,
+		&instance->monitorOwner))
+		return SJME_ERROR_NOT_LOCK_OWNER;
 	return SJME_ERROR_NONE;
 }

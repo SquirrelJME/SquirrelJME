@@ -239,6 +239,9 @@ typedef enum sjme_nvm_frame_stateFlags
 
 	/** Exit synchronization was performed. */
 	SJME_NVM_FRAME_STATE_SYNC_EXIT = INT8_C(0x8),
+	
+	/** Needs synchronization to occur. */
+	SJME_NVM_FRAME_STATE_NEED_SYNC = INT8_C(0x10),
 } sjme_nvm_frame_stateFlags;
 
 /**
