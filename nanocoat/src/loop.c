@@ -79,6 +79,9 @@ typedef struct sjme_nvm_loopTickState
 	
 	/** The thread status. */
 	sjme_nvm_thread_statusType status;
+	
+	/** Force sleep to occur? */
+	sjme_jboolean forceSleep;
 } sjme_nvm_loopTickState;
 
 static sjme_inline void sjme_nvm_loopYield(
@@ -143,6 +146,19 @@ static sjme_thread_result sjme_attrThreadCall sjme_nvm_loop_tickCrash(
 	
 	/* No error generally. */
 	return SJME_THREAD_RESULT(SJME_ERROR_NONE);
+}
+
+static sjme_errorCode sjme_nvm_loop_tickCheckSync(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_nvm_loopTickState* lts)
+{
+	sjme_errorCode error;
+	
+	if (inThread == NULL || lts == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
 }
 
 static sjme_errorCode sjme_nvm_loop_tickNonFrame(
@@ -447,6 +463,7 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 {
 	sjme_errorCode error, success;
 	sjme_nvm_loopTickState lts;
+	sjme_nvm_frame_conditionFunc conditionFunc;
 	
 	if (inThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -535,11 +552,41 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 			success = SJME_ERROR_MINIMUM_FRAME_LEVEL;
 			goto skip_done;
 		}
+		
+		/* Reset force sleep */
+		lts.forceSleep = SJME_JNI_FALSE;
 
 		/* If the frame is waiting for a condition to be met, then */
 		/* everything else must not be done until that is actually met. */
 		/* This will force sleep until such is met. */
-		if (sjme_noLint(lts.currentFrame)->condition.function != NULL)
+		conditionFunc = sjme_noLint(lts.currentFrame)->condition.function;
+		if (conditionFunc != NULL)
+			if (sjme_error_is(error = conditionFunc(lts.currentFrame,
+				0, NULL)))
+			{
+				/* Some other error? Fail. */
+				if (error != SJME_ERROR_NOT_MATCHED)
+					goto fail_any;
+				
+				/* Force sleep. */
+				lts.forceSleep = SJME_JNI_TRUE;
+			}
+		
+		/* Need to handle synchronized methods? */
+		if (SJME_NVM_FLAG_IS(lts.currentFrame->flags, FRAME_STATE_NEED_SYNC))
+			if (sjme_error_is(error = sjme_nvm_loop_tickCheckSync(
+				inThread, &lts)))
+			{
+				/* Some other error? Fail. */
+				if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
+					goto fail_any;
+				
+				/* Force sleep. */
+				lts.forceSleep = SJME_JNI_TRUE;
+			}
+		
+		/* Forcing sleep to occur? */
+		if (lts.forceSleep)
 		{
 			sjme_todo("Impl?");
 			return sjme_error_notImplemented(0);

@@ -97,6 +97,17 @@ SJME_LIST_DECLARE(sjme_nvm_class_exceptionHandler, 0);
  */
 #define SJME_NVM_ACC_IS(bits, acc) \
 	(((bits) & ((sjme_jint)SJME_TOKEN_PASTE_PP(SJME_NVM_ACC_, acc))) != 0)
+	
+/**
+ * Checks if the given generic flag is set.
+ * 
+ * @param bits The flag bits to check.
+ * @param flag The flag to check.
+ * @return If the flag is set.
+ * @since 2026/12/01
+ */
+#define SJME_NVM_FLAG_IS(bits, flag) \
+	(((bits) & ((sjme_jint)SJME_TOKEN_PASTE_PP(SJME_NVM_, flag))) != 0)
 
 /**
  * Access flags.
