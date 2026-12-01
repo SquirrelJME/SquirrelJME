@@ -9,6 +9,7 @@
 
 package cc.squirreljme.vm;
 
+import cc.squirreljme.jvm.mle.exceptions.MLECallError;
 import cc.squirreljme.jvm.suite.SuiteUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,7 +62,7 @@ public class JarClassLibrary
 		catch (IOException e)
 		{
 			/* {@squirreljme.error AK01 Could not read contents. (Jar Path)} */
-			throw new RuntimeException("AK01 " + this.path, e);
+			throw new MLECallError("AK01 " + this.path, e);
 		}
 	}
 	

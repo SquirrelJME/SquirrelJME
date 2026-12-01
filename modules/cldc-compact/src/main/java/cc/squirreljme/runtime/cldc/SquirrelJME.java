@@ -31,15 +31,15 @@ public final class SquirrelJME
 	
 	/** The release version of SquirrelJME. */
 	public static final byte RELEASE_VERSION =
-		0;
+		1;
 	
 	/** The version of this SquirrelJME runtime. */
 	public static final String RUNTIME_VERSION =
-		"0.3.0";
+		"0.3.1";
 	
 	/** The microedition platform. */
 	public static final String MICROEDITION_PLATFORM =
-		"SquirrelJME/0.3.0";
+		"SquirrelJME/0.3.1";
 	
 	/** The cached API version. */
 	private static volatile SuiteVersion _API_VERSION;

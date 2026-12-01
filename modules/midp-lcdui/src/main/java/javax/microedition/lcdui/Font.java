@@ -257,7 +257,7 @@ public final class Font
 		/* {@squirreljme.error EB1t Invalid font style specified.
 		(The style)} */
 		if (__style != Font.STYLE_PLAIN && (__style & ~(Font.STYLE_UNDERLINED |
-			Font.STYLE_BOLD)) != 0)
+			Font.STYLE_BOLD | Font.STYLE_ITALIC)) != 0)
 			throw new IllegalArgumentException(String.format("EB1t %d",
 				__style));
 		

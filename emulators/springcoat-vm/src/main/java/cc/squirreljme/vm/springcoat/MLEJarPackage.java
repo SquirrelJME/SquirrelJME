@@ -187,8 +187,7 @@ public enum MLEJarPackage
 			// Could not read it
 			catch (IOException e)
 			{
-				throw new SpringVirtualMachineException(
-					"Failed to read resource", e);
+				throw new SpringMLECallError(e.getMessage(), e);
 			}
 		}
 	},

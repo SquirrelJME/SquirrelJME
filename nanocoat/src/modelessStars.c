@@ -7,8 +7,8 @@
 // See license.mkd for licensing and copyright information.
 // -------------------------------------------------------------------------*/
 
-#include <sjme/util.h>
 
+#include "sjme/util.h"
 #include "sjme/nvm/modelessStars.h"
 
 #if !defined(SJME_CONFIG_DISABLE_MODELESS_STARS)

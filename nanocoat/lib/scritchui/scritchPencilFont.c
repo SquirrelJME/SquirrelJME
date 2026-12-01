@@ -12,17 +12,19 @@
 #include "lib/scritchui/scritchuiPencilFontPseudo.h"
 #include "lib/scritchui/scritchuiTypes.h"
 #include "lib/scritchui/scritchuiStatePencil.h"
+#include "lib/scritchui/core/coreSerial.h"
 #include "sjme/debug.h"
 #include "sjme/fixed.h"
 #include "sjme/util.h"
-
-#include <lib/scritchui/core/coreSerial.h>
 
 /** Use a better barcode-like scaling algorithm I thought of. */
 #define SJME_CONFIG_SCRITCHUI_FONT_BARCODE
 
 /** The size to grow the font list by. */
 #define SJME_FONT_LIST_GROW 16
+
+/** Pseudo Italic shift size. */
+#define SJME_FONT_PSEUDO_ITALIC 4
 
 /** Horizontal scaler for font values. */
 #define sjme_scritchui_fontScaleH(inFont, inParams, value) \
@@ -605,6 +607,7 @@ static sjme_errorCode sjme_scritchui_fontPixelCharWidth(
 {
 	sjme_errorCode error;
 	sjme_jint result;
+	sjme_scritchui_pencilFontStyle modStyle;
 	
 	if (inFont == NULL || outWidth == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -642,6 +645,29 @@ static sjme_errorCode sjme_scritchui_fontPixelCharWidth(
 		NULL, inCodepoint, &result)) || result < 0)
 		return sjme_error_default(error);
 	
+	/* Note that if we are drawing an italic font, we need to make a little */
+	/* bit more room for the glyphs so that the slanted text is still */
+	/* visible, but also looks decent enough. */
+	if (inParams != NULL)
+	{
+		/* Determine if this is even applicable. */
+		/* Never modify symbol codepoints, those look very horrible. */
+		if (inCodepoint == 0 || inCodepoint == 0xFFFD ||
+			(inCodepoint >= 0x2300 && inCodepoint <= 0x26FF))
+			modStyle = 0;
+		else
+			modStyle = (((inFont->id.param.style ^ inParams->style) &
+				inParams->style) & SJME_SCRITCHUI_PENCIL_FONT_STYLE_ALL);
+		
+		/* Bold just gets a single pixel increase. */
+		if ((modStyle & SJME_SCRITCHUI_PENCIL_FONT_STYLE_BOLD) != 0)
+			result += 1;
+		
+		/* Italic is always a specific size. */
+		if ((modStyle & SJME_SCRITCHUI_PENCIL_FONT_STYLE_ITALIC) != 0)
+			result += (SJME_FONT_PSEUDO_ITALIC - 1);
+	}
+	
 	/* Success! */
 	*outWidth = sjme_scritchui_fontScaleH(inFont, inParams, result);
 	return SJME_ERROR_NONE;
@@ -663,13 +689,15 @@ static sjme_errorCode sjme_scritchui_renderBitmapScaled(
 	sjme_jubyte* src;
 	sjme_jubyte* sp;
 	sjme_jubyte* dp;
-	sjme_jint dy, th, minScanLen, syInt;
-	sjme_fixed sy, fraction, ifraction;
+	sjme_jint dy, th, minScanLen, syInt, baseline;
+	sjme_fixed sy, fraction, iFraction, italShift;
+	sjme_scritchui_pencilFontStyle modStyle;
+	sjme_jubyte lim, sh;
 #if defined(SJME_CONFIG_SCRITCHUI_FONT_BARCODE)
 	sjme_jint dx, syIntLast;
 	sjme_jubyte* bar;
 	sjme_jubyte* sup;
-	sjme_jubyte orig, diff, cmp, lim;
+	sjme_jubyte orig, diff, cmp;
 #endif
 	
 	if (inFont == NULL || inParams == NULL)
@@ -684,6 +712,24 @@ static sjme_errorCode sjme_scritchui_renderBitmapScaled(
 		inFont->apiInThread->metricPixelSize == NULL ||
 		inFont->impl->renderBitmap == NULL)
 		return sjme_error_fatal(SJME_ERROR_ILLEGAL_STATE);
+	
+	/* Note that not all fonts support bold, italic, or underline; thus */
+	/* we will need to handle these differences virtually in the scaled */
+	/* drawer. We only want to draw the parameters we want, but we need */
+	/* to know which parameters the font does not have. */
+	/* Never modify symbol codepoints, those look very horrible. */
+	if (inCodepoint == 0 || inCodepoint == 0xFFFD ||
+		(inCodepoint >= 0x2300 && inCodepoint <= 0x26FF))
+		modStyle = 0;
+	else
+		modStyle = (((inFont->id.param.style ^ inParams->style) &
+			inParams->style) & SJME_SCRITCHUI_PENCIL_FONT_STYLE_ALL);
+	
+	/* The scaled baseline is needed for underline. */
+	baseline = 0;
+	if (sjme_error_is(error = inFont->apiInThread->metricPixelBaseline(
+		inFont, inParams, &baseline)))
+		return sjme_error_default(error);
 	
 	/* Need the original character width. */
 	cw = 0;
@@ -701,6 +747,8 @@ static sjme_errorCode sjme_scritchui_renderBitmapScaled(
 	scanLen = sjme_scritchui_pencilFontScanLen(cw);
 	
 	/* We do not want to write over other rows. */
+	/* However, it is possible for the destination buffer scan length to */
+	/* be larger than the source. */
 	if (bufScanLen < scanLen)
 		minScanLen = bufScanLen;
 	else
@@ -745,10 +793,13 @@ static sjme_errorCode sjme_scritchui_renderBitmapScaled(
 	
 	/* Calculate the font fraction. */
 	fraction = sjme_fixed_fraction(th, ch);
-	ifraction = sjme_fixed_fraction(ch, th);
+	iFraction = sjme_fixed_fraction(ch, th);
+	
+	/* Italic shift is always by a fixed amount of pixels. */
+	italShift = sjme_fixed_fraction(SJME_FONT_PSEUDO_ITALIC, ch);
 	
 	/* Copy rows, for every change in dy we grab from the source. */
-	for (dy = 0, sy = 0; dy < th && dy < bufHeight; dy++, sy += ifraction)
+	for (dy = 0, sy = 0; dy < th && dy < bufHeight; dy++, sy += iFraction)
 	{
 		/* Normalize sy. */
 		syInt = sjme_fixed_int(sjme_fixed_floor(sy));
@@ -810,6 +861,40 @@ static sjme_errorCode sjme_scritchui_renderBitmapScaled(
 		/* Copy entire scanline over (nearest scaling). */
 		memmove(dp, sp, minScanLen);
 #endif
+		
+		/* If drawing a pseudo bold font, then duplicate the pixels. */
+		if ((modStyle & SJME_SCRITCHUI_PENCIL_FONT_STYLE_BOLD) != 0)
+			for (dx = 0; dx < bufScanLen; dx++)
+			{
+				/* If we just kept things aligned to bytes by just shifting */
+				/* this would be easy, but it would look very bad. */
+				lim = (((dx + 1) < bufScanLen) ? dp[dx + 1] : 0);
+				
+				/* Smear everything over by one bit. */
+				dp[dx] |= ((dp[dx] << 1)) | ((lim << 1) & 0x80);
+			}
+		
+		/* If drawing italic, shift all the pixels over based on the line. */
+		if ((modStyle & SJME_SCRITCHUI_PENCIL_FONT_STYLE_ITALIC) != 0)
+		{
+			/* How much to shift by? */
+			sh = SJME_FONT_PSEUDO_ITALIC - (sjme_jubyte)sjme_fixed_int(
+				sjme_fixed_mul(sy, italShift));
+			for (dx = bufScanLen - 1; dx >= 0; dx--)
+			{
+				/* Get the pixels to the left. */
+				lim = (dx > 0 ? dp[dx - 1] : 0);
+				
+				/* Move these pixels to the right, which is a left shift. */
+				dp[dx] = (dp[dx] << sh) | (lim >> (8 - sh));
+			}
+		}
+		
+		/* For underlined fonts, draw a solid line at the baseline level. */
+		if ((modStyle & SJME_SCRITCHUI_PENCIL_FONT_STYLE_UNDERLINED) != 0)
+			if ((syInt + origOffY) == baseline)
+				for (dx = 0; dx < bufScanLen; dx++)
+					dp[dx] |= 0xFF;
 	}
 	
 	/* X-axis is unchanged. */
@@ -858,6 +943,7 @@ static sjme_errorCode sjme_scritchui_fontRenderBitmap(
 {
 	sjme_errorCode error;
 	sjme_jint ch;
+	sjme_scritchui_pencilFontStyle modStyle;
 	
 	if (inFont == NULL || buf == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -890,8 +976,15 @@ static sjme_errorCode sjme_scritchui_fontRenderBitmap(
 		inFont, inParams, inCodepoint, &ch)))
 		return sjme_error_default(error);
 	
+	/* Does the font not natively support this style? */
+	modStyle = (((inFont->id.param.style ^ inParams->style) &
+		inParams->style) & SJME_SCRITCHUI_PENCIL_FONT_STYLE_ALL);
+	
 	/* If scaling is needed, use the barcode font scaling algorithm I wrote. */
-	if (ch != inFont->id.param.pixelSize)
+	/* Additionally, if we are drawing a font with a style it does not */
+	/* natively support. */
+	if (ch != inFont->id.param.pixelSize ||
+		modStyle != 0)
 		return sjme_scritchui_renderBitmapScaled(inFont, inParams,
 			inCodepoint, buf, bufOff, bufScanLen, bufHeight, outOffX, outOffY);
 	
