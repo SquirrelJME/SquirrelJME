@@ -26,6 +26,11 @@
 /** Pseudo Italic shift size. */
 #define SJME_FONT_PSEUDO_ITALIC 4
 
+/** These codepoints are not scaled. */
+#define sjme_scritchui_noScaleChar(inCodepoint) \
+	((inCodepoint) == 0 || (inCodepoint) == 0xFFFD || \
+		((inCodepoint) >= 0x2300 && (inCodepoint) <= 0x26FF))
+
 /** Horizontal scaler for font values. */
 #define sjme_scritchui_fontScaleH(inFont, inParams, value) \
 	(value)
@@ -652,8 +657,7 @@ static sjme_errorCode sjme_scritchui_fontPixelCharWidth(
 	{
 		/* Determine if this is even applicable. */
 		/* Never modify symbol codepoints, those look very horrible. */
-		if (inCodepoint == 0 || inCodepoint == 0xFFFD ||
-			(inCodepoint >= 0x2300 && inCodepoint <= 0x26FF))
+		if (sjme_scritchui_noScaleChar(inCodepoint))
 			modStyle = 0;
 		else
 			modStyle = (((inFont->id.param.style ^ inParams->style) &
@@ -718,8 +722,7 @@ static sjme_errorCode sjme_scritchui_renderBitmapScaled(
 	/* drawer. We only want to draw the parameters we want, but we need */
 	/* to know which parameters the font does not have. */
 	/* Never modify symbol codepoints, those look very horrible. */
-	if (inCodepoint == 0 || inCodepoint == 0xFFFD ||
-		(inCodepoint >= 0x2300 && inCodepoint <= 0x26FF))
+	if (sjme_scritchui_noScaleChar(inCodepoint))
 		modStyle = 0;
 	else
 		modStyle = (((inFont->id.param.style ^ inParams->style) &
