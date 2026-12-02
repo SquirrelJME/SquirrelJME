@@ -177,6 +177,12 @@ sjme_errorCode sjme_nvm_instance_monitorEnter(
 	/* We do not own the lock here, so we need to fall out and effectively */
 	/* put this task to sleep as for this condition to be met we must be */
 	/* running cooperatively. */
+	/* We do need to release the lock, as we did actually grab it. */
+	if (sjme_error_is(error = sjme_thread_spinLockRelease(
+		&instance->common.lock, NULL)))
+		return sjme_error_vmError(contextThread, error);
+	
+	/* Indicate that we force preempt. */
 	return SJME_ERROR_MONITOR_FORCE_PREEMPT;
 }
 

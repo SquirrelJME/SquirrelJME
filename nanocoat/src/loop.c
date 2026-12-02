@@ -157,8 +157,21 @@ static sjme_errorCode sjme_nvm_loop_tickCheckSync(
 	if (inThread == NULL || lts == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	/* Need to enter the monitor? */
+	if (!SJME_NVM_FLAG_IS(lts->currentFrame->flags,
+		FRAME_STATE_SYNC_ENTER))
+	{
+		/* Note that if this force preempts, then this will return that. */
+		if (sjme_error_is(error = sjme_nvm_instance_monitorEnter(
+			inThread, lts->currentFrame->instance)))
+			return sjme_error_default(error);
+		
+		/* Enter synchronization happened, so do not have it happen again. */
+		lts->currentFrame->flags |= SJME_NVM_FRAME_STATE_SYNC_ENTER;
+	}
+	
+	/* Do nothing otherwise. */
+	return SJME_ERROR_NONE;
 }
 
 static sjme_errorCode sjme_nvm_loop_tickNonFrame(
@@ -222,11 +235,11 @@ static sjme_errorCode sjme_nvm_loop_tickNonFrame(
 		/* This is ignored for callback threads unless they are waiting */
 		/* on a monitor, which would break if it is allowed to run. */
 		/* Explicitly run threads in this case are never truly sleeping. */
-		if (!lts->isCallback || 
+		if (lts->isCallback && 
 			lts->status == SJME_NVM_THREAD_STATUS_MONITOR_WAIT)
 			return SJME_ERROR_NONE;
 		
-		/* Force to be in the running state. */
+		/* Force to be in the running state, if transitioning from sleep. */
 		sjme_atomic_cs(sjme_nvm_thread_statusType, &inThread->status,
 			SJME_NVM_THREAD_STATUS_SLEEPING,
 			SJME_NVM_THREAD_STATUS_RUNNING);
@@ -447,7 +460,11 @@ sjme_errorCode sjme_nvm_loop_tick(
 		if (sjme_error_is(error = sjme_nvm_loop_tickThread(
 			runThread, remaining, -1,
 			&remaining, isTerminated)))
-			return sjme_error_vmError(runThread, error);
+		{
+			/* Forced monitor preemption is valid. */
+			if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
+				return sjme_error_vmError(runThread, error);
+		}
 	}
 
 	/* Success! */
@@ -588,8 +605,22 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 		/* Forcing sleep to occur? */
 		if (lts.forceSleep)
 		{
-			sjme_todo("Impl?");
-			return sjme_error_notImplemented(0);
+			/* Set the thread state to be waiting on a monitor. */
+			sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+				SJME_NVM_THREAD_STATUS_MONITOR_WAIT);
+			
+			/* Schedule out the thread, via yield. */
+			if (sjme_error_is(error = sjme_nvm_task_taskScheduleOut(
+				lts.inState, inThread, 0)))
+				return sjme_error_default(error);
+			
+			/* Forced sleep threads are penalized in their scheduling. */
+			sjme_atomic_ga(sjme_jint, &inThread->scheduleBonus,
+				-sjme_atomic_g(sjme_jint, &inThread->priority));
+			
+			/* We can no longer execute this thread. */
+			success = SJME_ERROR_MONITOR_FORCE_PREEMPT;
+			goto skip_done;
 		}
 
 		/* Read instruction vector. */
@@ -758,6 +789,25 @@ skip_thrown:
 		/* Popping the current frame? */
 		if (lts.pcNew.popFrame)
 		{
+			/* Need to exit the monitor? */
+			if (SJME_NVM_FLAG_IS(lts.currentFrame->flags,
+				FRAME_STATE_NEED_SYNC))
+			{
+				/* Not exited yet? */
+				if (!SJME_NVM_FLAG_IS(lts.currentFrame->flags,
+					FRAME_STATE_SYNC_EXIT))
+				{
+					/* Exit the monitor. */
+					if (sjme_error_is(error = sjme_nvm_instance_monitorExit(
+						inThread, lts.currentFrame->instance)))
+						goto fail_any;
+					
+					/* Set as exited. */
+					lts.currentFrame->flags |= SJME_NVM_FRAME_STATE_SYNC_EXIT;
+				}
+			}
+			
+			
 			/* Pop the stack frame. */
 			if (sjme_error_is(error = sjme_nvm_task_threadLeave(inThread)))
 				goto fail_any;

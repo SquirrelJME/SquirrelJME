@@ -584,6 +584,9 @@ sjme_errorCode sjme_nvm_instance_fieldAccessStack(
  * @param contextThread The context thread.
  * @param instance The object instance.
  * @return Any resultant error, if any.
+ * @throws SJME_ERROR_MONITOR_FORCE_PREEMPT If this instance was locked
+ * however the monitor could not be obtained, this will happen in cooperatively
+ * threaded modes.
  * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
  * @since 2025/06/22
  */

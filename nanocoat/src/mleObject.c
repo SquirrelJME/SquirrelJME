@@ -210,6 +210,12 @@ SJME_NVM_MLE_FUNCTION_DECL(holdsLock)
 	else
 		argR->v.i = 1;
 	
+#if defined(SJME_CONFIG_DEBUG)
+	sjme_message("LOCK OWNER(%p, %p): %d (actual %p)",
+		thread, object, (int)argR->v.i,
+		sjme_atomic_g(sjme_nvm_thread, &object->monitorOwner));
+#endif
+	
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
