@@ -82,6 +82,9 @@ typedef struct sjme_nvm_loopTickState
 	
 	/** Force sleep to occur? */
 	sjme_jboolean forceSleep;
+	
+	/** Force exception check or pop. */
+	sjme_jboolean forceCheckPop;
 } sjme_nvm_loopTickState;
 
 static sjme_inline void sjme_nvm_loopYield(
@@ -622,6 +625,20 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 			success = SJME_ERROR_MONITOR_FORCE_PREEMPT;
 			goto skip_done;
 		}
+		
+		/* The frame was marked as a check pop and we are entering it again, */
+		/* so we have to handle the exception or pop the frame as athrow */
+		/* will just fail again. */
+		lts.forceCheckPop = SJME_JNI_FALSE;
+		if (SJME_NVM_FLAG_IS(lts.currentFrame->flags,
+			FRAME_STATE_FORCE_CHECK_OR_POP))
+		{
+			/* Force a check or pop. */
+			lts.forceCheckPop = SJME_JNI_TRUE;
+			
+			/* Go directly to that. */
+			goto skip_checkPop;
+		}
 
 		/* Read instruction vector. */
 		lts.ev = &lts.rawCode[lts.currentFrame->pc];
@@ -689,19 +706,34 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 			lts.ev, &lts.pcNew)))
 			goto fail_any;
 		
-		/* Has an exception been thrown? */
+		/* Has an exception been thrown by the instruction? */
 		lts.tossed = sjme_atomic_g(sjme_jobject, &inThread->tossed);
 		lts.tossedLevel = sjme_atomic_g(sjme_jint, &inThread->tossedLevel);
+		
+		/* If athrow failed, likely due to a null object, we need to force */
+		/* the frame to check itself. */
+		if (lts.pcNew.type == SJME_NVM_BYTECODE_PC_THROW_FAIL)
+		{
+			/* Set force pop. */
+			lts.currentFrame->flags |= SJME_NVM_FRAME_STATE_FORCE_CHECK_OR_POP;
+			
+			/* Change to a recycle so that any constructor runs. */
+			lts.pcNew.type = SJME_NVM_BYTECODE_PC_RECYCLE;
+		}
 
 		/* If recycling, we can skip handling exceptions here. */
 		if (lts.pcNew.type == SJME_NVM_BYTECODE_PC_RECYCLE)
 			continue;
 		
+skip_checkPop:
 skip_thrown:
 		/* Are we handling an exception, and we are running below any */
 		/* implicit initialization frames? */
-		if (lts.tossed != NULL && (lts.tossedLevel >= 0 &&
-			inThread->numFrames <= lts.tossedLevel))
+		/* This always happens if we are in a forced check or pop as */
+		/* otherwise we will end up in a stuck athrow forever. */
+		if ((lts.tossed != NULL && (lts.tossedLevel >= 0 &&
+			inThread->numFrames <= lts.tossedLevel)) ||
+			lts.forceCheckPop)
 		{
 			/* We are finished running the constructor, so set the toss */
 			/* level to a very high amount so any sub-calls are not done */

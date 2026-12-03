@@ -12,11 +12,37 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .int_kind "expectedInteger" 9
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 7
+; Grab something that is not null
+	iconst_1
+	invokestatic nano/NanoShelf/makeArrayString(I)[Ljava/lang/String;
+	
+; Is this actually null?
+	ifnull aMatched
+	ldc 1
+	goto aSkip
+aMatched:
+	ldc 2
+aSkip:
+
+; Grab something that is actually null
+	invokestatic nano/NanoShelf/makeArrayNull()[Ljava/lang/String;
+	
+; Is this actually null?
+	ifnull bMatched
+	ldc 4
+	goto bSkip
+bMatched:
+	ldc 8
+bSkip:
+	
+; Add the two numbers
+	iadd
+	invokestatic nano/NanoShelf/result(I)V
 	return
 .end method

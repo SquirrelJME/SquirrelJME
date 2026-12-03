@@ -12,11 +12,37 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .int_kind "expectedInteger" 6
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+; Two numbers that meet the condition
+	ldc 41
+	ldc 42
+	
+; Perform the check
+	if_icmplt aMatched
+	ldc 1
+	goto aSkip
+aMatched:
+	ldc 2
+aSkip:
+
+; Two numbers that do not
+	ldc 128
+	ldc -128
+	
+; Perform the check
+	if_icmplt bMatched
+	ldc 4
+	goto bSkip
+bMatched:
+	ldc 8
+bSkip:
+	
+; Add the two numbers
+	iadd
+	invokestatic nano/NanoShelf/result(I)V
 	return
 .end method

@@ -242,6 +242,9 @@ typedef enum sjme_nvm_frame_stateFlags
 	
 	/** Needs synchronization to occur. */
 	SJME_NVM_FRAME_STATE_NEED_SYNC = INT8_C(0x10),
+	
+	/** Force exception check or pop when ready. */
+	SJME_NVM_FRAME_STATE_FORCE_CHECK_OR_POP = INT8_C(0x20),
 } sjme_nvm_frame_stateFlags;
 
 /**

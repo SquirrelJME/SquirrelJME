@@ -122,7 +122,7 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(stringInit, chars)
 	/* The array must be valid. */
 	if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(array,
 		SJME_BASIC_TYPE_ID_CHARACTER, off, len)))
-		return sjme_error_mleCall(inFrame, error);
+		goto fail_checkBound;
 
 	/* Lock the string. */
 	if (sjme_error_is(error = sjme_thread_spinLockGrab(
@@ -156,14 +156,23 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(stringInit, chars)
 
 	/* Success! */
 	return SJME_ERROR_NONE;
-
+	
 fail_hasSeq:
-	sjme_thread_spinLockRelease(&string->object.common.lock, NULL);
-	return SJME_ERROR_MLE_CALL;
-
 fail_initSeq:
 fail_collided:
 	sjme_thread_spinLockRelease(&string->object.common.lock, NULL);
+	
+fail_checkBound:
+	/* Only map to MLE for these specific cases. */
+	if (sjme_error_isOneOf(error,
+		SJME_ERROR_ARRAY_STORE,
+		SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS,
+		SJME_ERROR_STRING_INDEX_OUT_OF_BOUNDS,
+		SJME_ERROR_CLASS_CAST,
+		0))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Some other error? */
 	return sjme_error_vmError(inFrame, error);
 }
 
@@ -206,7 +215,7 @@ SJME_NVM_MLE_FUNCTION_DECL(stringLength)
 	result = -1;
 	if (sjme_error_is(error = sjme_charSeq_length(seq, &result)) ||
 		result < 0)
-		return sjme_error_mask(error, SJME_ERROR_MLE_CALL);
+		return sjme_error_vmError(inFrame, error);
 	
 	/* This is a simple value copy operation. */
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
@@ -236,21 +245,23 @@ SJME_NVM_MLE_FUNCTION_DECL(stringToChar)
 	if (!sjme_nvm_isAR(source, SJME_NVM_STRUCT_STRING_INSTANCE))
 		return SJME_ERROR_MLE_CALL;
 	
-	/* The destination array must be a char array and be in bounds. */
-	if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(dest, 
-		SJME_BASIC_TYPE_ID_CHARACTER, destOff, len)))
-		return sjme_error_mleCall(inFrame, error);
-
 	/* Has the sequence ever been initialized? */
 	seq = sjme_atomic_g(sjme_charSeq, &source->seq);
 	if (seq == NULL)
 		return SJME_ERROR_MLE_CALL;
 	
+	/* The destination array must be a char array and be in bounds. */
+	/* In SpringCoat, this is: source.toString().getChars( */
+	/* sourceOff, sourceOff + len, dest.array(), destOff); */
+	if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(dest, 
+		SJME_BASIC_TYPE_ID_CHARACTER, destOff, len)))
+		goto fail_arrayCheck;
+	
 	/* The sequence length needs to be calculated possibly. */
 	seqLen = -1;
 	if (sjme_error_is(error = sjme_charSeq_length(seq, &seqLen)) ||
 		seqLen < 0)
-		return sjme_error_mleCall(inFrame, error);
+		goto fail_strLen;
 
 	/* Check bounds. */
 	if (sourceOff < 0 || destOff < 0 || len < 0 || seqLen < 0 ||
@@ -266,6 +277,20 @@ SJME_NVM_MLE_FUNCTION_DECL(stringToChar)
 
 	/* Void return. */
 	return SJME_ERROR_NONE;
+	
+fail_strLen:
+fail_arrayCheck:
+	/* Only map to MLE for these specific cases. */
+	if (sjme_error_isOneOf(error,
+		SJME_ERROR_ARRAY_STORE,
+		SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS,
+		SJME_ERROR_STRING_INDEX_OUT_OF_BOUNDS,
+		SJME_ERROR_CLASS_CAST,
+		0))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Some other error? */
+	return sjme_error_vmError(inFrame, error);
 }
 
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringValueOf, chars)
@@ -286,25 +311,37 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(stringValueOf, chars)
 	/* Must be an actual array. */
 	if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(
 		array, SJME_BASIC_TYPE_ID_CHARACTER, off, len)))
-		return sjme_error_mleCall(inFrame, error);
+		goto fail_arrayCheck;
 	
 	/* Wrap a wide sequence. */
 	memset(&seq, 0, sizeof(seq));
 	if (sjme_error_is(error = sjme_charSeq_newWideStatic(&seq,
 		&array->e.values.c[off], 0, len)))
-		return sjme_error_mask(error, SJME_ERROR_MLE_CALL);
+		return sjme_error_vmError(inFrame, error);
 
 	/* Obtain string value from the sequence. */
 	result = NULL;
 	if (sjme_error_is(error = sjme_nvm_task_threadStringValueOfCS(
 		SJME_F_T(inFrame), &result, intern, NULL, &seq)) ||
 		result == NULL)
-		return sjme_error_mask(error, SJME_ERROR_MLE_CALL);
+		return sjme_error_vmError(inFrame, error);
 
 	/* Success! */
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
 	argR->v.l = (sjme_jobject)result;
 	return SJME_ERROR_NONE;
+	
+fail_arrayCheck:
+	/* Only map to MLE for these specific cases. */
+	if (sjme_error_isOneOf(error,
+		SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS,
+		SJME_ERROR_STRING_INDEX_OUT_OF_BOUNDS,
+		SJME_ERROR_NULL_STACK_POINTER,
+		0))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Some other error? */
+	return sjme_error_vmError(inFrame, error);
 }
 
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringValueOf, string)

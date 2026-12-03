@@ -61,6 +61,8 @@ static const sjme_joptarg_helpParam sjme_joptarg_helpParams[] =
 		"Libraries to include in the library path, not the classpath."},
 	{"-Xlp",
 		"Low power mode, sleep instead of yield."},
+	{"-XnoClean",
+		"Do not garbage collect objects or cleanup memory."},
 	{"-Xrom:<path>",
 		"The ROM to use."},
 	{"-Xscritchui:<ui>",
@@ -68,7 +70,7 @@ static const sjme_joptarg_helpParam sjme_joptarg_helpParams[] =
 	{"-Xsnapshot:<path-to-nps>",
 		"Write a VisualVM snapshot (.nps) to the given path."},
 	{"-XstartOnFirstThread",
-		"Ignored."},
+		"Ignored, ScritchUI always starts on the first thread."},
 	{"-Xthread:<single|coop|shared|multi|smt|noht>",
 		"The threading model to use."},
 	{"-Xtrace:<flag|...>",
@@ -1187,6 +1189,13 @@ sjme_errorCode sjme_nvm_parseCommandLine(
 			"-Xlp"))
 		{
 			outParam->lowPower = SJME_JNI_TRUE;
+		}
+		
+		/* -XnoClean */
+		else if (sjme_charSeq_equalsUtfR(&argSeq,
+			"-XnoClean"))
+		{
+			outParam->noCleaning = SJME_JNI_TRUE;
 		}
 		
 		/* -Xclock:(infinite|0|1-2147483647) */

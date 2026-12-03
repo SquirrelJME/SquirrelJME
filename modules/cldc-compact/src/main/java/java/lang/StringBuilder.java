@@ -105,12 +105,27 @@ public final class StringBuilder
 		if (__cs == null)
 			throw new NullPointerException("NARG");
 		
-		// Initialize buffer with the default and the input sequence length
-		this._buffer = new char[StringBuilder._DEFAULT_CAPACITY +
-			__cs.length()];
+		// Limit the string builder to the string length or the capacity
+		int at = __cs.length();
+		int limit = Math.max(at, StringBuilder._DEFAULT_CAPACITY);
+		char[] buffer =  new char[limit];
 		
-		// Just append the sequence since the code is the same
-		this.append(__cs);
+		// If this is a string, get the characters directly
+		if (__cs instanceof String)
+		{
+			((String)__cs).getChars(0, at, buffer, 0);
+		}
+		
+		// Otherwise, Load the character sequence into the buffer
+		else
+		{
+			for (int i = 0; i < at; i++)
+				buffer[i] = __cs.charAt(i);
+		}
+		
+		// Use this buffer and the full string
+		this._buffer = buffer;
+		this._at = at;
 	}
 	
 	/**
@@ -1017,20 +1032,25 @@ public final class StringBuilder
 		int nextAt = at + __l;
 		if (buffer == null || nextAt > limit)
 		{
+			// If the new capacity overflows, then completely out of memory
+			int newCapacity = nextAt + StringBuilder._DEFAULT_CAPACITY;
+			if (newCapacity < 0)
+				throw new OutOfMemoryError();
+			
 			// Setup copy with the new capacity
-			int newCapacity = Math.max(StringBuilder._DEFAULT_CAPACITY,
-				nextAt + StringBuilder._DEFAULT_CAPACITY);
 			char[] replacement = new char[newCapacity];
 			
 			// Grab all the characters from the old buffer
 			if (buffer != null)
 			{
-				// Copy over
+				// Copy over, only up the number of valid characters since we
+				// do not care about everything following this
 				ObjectShelf.arrayCopy(buffer, 0,
-					replacement, 0, limit);
+					replacement, 0, at);
 				
-				// Erase the old buffer (security?)
-				ObjectShelf.arrayFill(buffer, 0, buffer.length, '\0');
+				// Erase the old buffer (for security purposes?)
+				ObjectShelf.arrayFill(buffer, 0, buffer.length, 
+					'\0');
 			}
 			
 			// From now on only use the replacement buffer

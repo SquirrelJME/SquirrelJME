@@ -939,9 +939,12 @@ typedef enum sjme_nvm_byteCode_pcNewType
 
 	/** Recycle the current operation, do nothing yet! */
 	SJME_NVM_BYTECODE_PC_RECYCLE = 3,
+	
+	/** Throwing an object has thrown an unintended object. */
+	SJME_NVM_BYTECODE_PC_THROW_FAIL = 4,
 
 	/** The number of types. */
-	SJME_NVM_BYTECODE_NUM_PC_NEW_TYPE = 4,
+	SJME_NVM_BYTECODE_NUM_PC_NEW_TYPE = 5,
 } sjme_nvm_byteCode_pcNewType;
 
 struct sjme_nvm_byteCode_pcNew

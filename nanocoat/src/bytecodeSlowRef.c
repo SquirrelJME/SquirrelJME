@@ -1037,6 +1037,10 @@ SJME_NVM_BYTECODE_SLOW(Throw)
 		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
 			SJME_ERROR_NULL_STACK_POINTER, NULL, NULL, NULL)))
 			return sjme_error_vmError(inFrame, error);
+		
+		/* Note that because athrow does not normally default flow in any */
+		/* condition, a throw fail is needed here. */
+		pcNew->type = SJME_NVM_BYTECODE_PC_THROW_FAIL;
 	
 		/* Leave early. */
 		goto skip_tossed;

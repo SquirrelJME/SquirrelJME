@@ -92,8 +92,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvokeNotStatic(
 	/* Cannot be null. */
 	invoke->instance = invoke->argV[0].v.l;
 	if (invoke->instance == NULL)
-		return sjme_error_vmError(invoke->inFrame,
-			SJME_ERROR_NULL_STACK_POINTER);
+		return SJME_ERROR_NULL_STACK_POINTER;
 
 	/* Must be the same or a compatible class as the call site. */
 	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
@@ -102,9 +101,10 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvokeNotStatic(
 			&invoke->methodId->member.inClass),
 		SJME_O_C(invoke->instance))))
 	{
+		/* Map class cast to changed class. */
 		if (error == SJME_ERROR_CLASS_CAST)
-			return sjme_error_vmError(invoke->inFrame,
-				SJME_ERROR_CLASS_CHANGED);
+			return SJME_ERROR_CLASS_CHANGED;
+		
 		return sjme_error_default(error);
 	}
 
@@ -241,8 +241,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvokeNormal(
 
 	/* Cannot be native. */
 	if (SJME_NVM_ACC_IS(invoke->target->flags, NATIVE))
-		return sjme_error_vmError(invoke->inFrame,
-			SJME_ERROR_PURE_VIRTUAL_CALL);
+		return SJME_ERROR_PURE_VIRTUAL_CALL;
 	
 	/* Recover the class. */
 	isClass = NULL;
@@ -266,7 +265,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvokeNormal(
 		invoke->methodId,
 		invoke->callType,
 		invoke->argC, invoke->argV)) || invoke->newFrame == NULL)
-		return sjme_error_vmError(invoke->inFrame, error);
+		return sjme_error_default(error);
 
 	/* Success! */
 	return SJME_ERROR_NONE;
@@ -289,8 +288,9 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvoke(
 		return SJME_ERROR_NULL_ARGUMENTS;
 
 	/* Proxy calls always need an instance. */
+	/* This emits a null pointer exception. */
 	if (callType == SJME_NVM_CALL_PROXY && instance == NULL)
-		return SJME_ERROR_NULL_ARGUMENTS;
+		return SJME_ERROR_NULL_STACK_POINTER;
 	
 	/* Copy state. */
 	memset(&invoke, 0, sizeof(invoke));
@@ -304,8 +304,7 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvoke(
 	/* Check access for calling this method. */
 	if (sjme_error_is(error = sjme_nvm_access_checkFToM(
 		inFrame, methodId)))
-		return sjme_error_vmError(inFrame,
-			sjme_error_defaultOr(error, SJME_ERROR_CLASS_CHANGED));
+		return sjme_error_defaultOr(error, SJME_ERROR_CLASS_CHANGED);
 
 	/* Get the non-virtual target info. */
 	/* Note that proxies are always virtual. */
@@ -316,13 +315,13 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvoke(
 
 	/* Call target information is missing? */
 	if (invoke.target == NULL)
-		return sjme_error_vmError(inFrame, SJME_ERROR_CLASS_CHANGED);
+		return SJME_ERROR_CLASS_CHANGED;
 
 	/* Static-ness is wrong? */
 	invoke.isStatic = SJME_NVM_ACC_IS(invoke.target->flags, STATIC);
 	if (invoke.isStatic && instanceType != SJME_NVM_CLASS_MEMBER_STATIC &&
 		callType != SJME_NVM_CALL_NON_VIRTUAL)
-		return sjme_error_vmError(inFrame, SJME_ERROR_CLASS_CHANGED);
+		return SJME_ERROR_CLASS_CHANGED;
 	
 	/* Allocate pushed arguments. */
 	invoke.argC = invoke.target->argC + (!invoke.isStatic ? 1 : 0);
@@ -368,11 +367,11 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvoke(
 		/* Forward proxy call. */
 		if (sjme_error_is(error = invoke.isClass->proxyHandler(inFrame, commit,
 			instance, methodId, &invoke.mleArgR, invoke.argC, invoke.argV)))
-			return sjme_error_vmError(inFrame, error);
+			return sjme_error_default(error);
 
 		/* Wrong return type? */
 		if (invoke.mleArgR.t != invoke.target->argR)
-			return sjme_error_vmError(inFrame, SJME_ERROR_INVALID_METHOD_TYPE);
+			return SJME_ERROR_INVALID_METHOD_TYPE;
 
 		/* Push the value to the stack. */
 		if (invoke.mleArgR.t != SJME_JAVA_TYPE_ID_VOID)
@@ -677,8 +676,25 @@ SJME_NVM_BYTECODE_SLOW(InvokeStatic)
 		&commit, NULL,
 		SJME_NVM_CLASS_MEMBER_STATIC,
 		SJME_NVM_CALL_NON_VIRTUAL, target)))
-		return sjme_error_vmError(inFrame, error);
+	{
+		/* Some other error? */
+		if (!sjme_error_isOneOf(error,
+			SJME_ERROR_CLASS_CHANGED,
+			SJME_ERROR_MLE_CALL,
+			SJME_ERROR_NULL_STACK_POINTER,
+			0))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Emit exception. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			error, NULL, NULL, NULL)))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Skip. */
+		goto skip_tossed;
+	}
 	
+skip_tossed:
 	/* Commit GC. */
 	if (sjme_error_is(error = sjme_nvm_task_frameCommit(inFrame, &commit)))
 		return sjme_error_vmError(inFrame, error);
