@@ -12,11 +12,17 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "thrown" "Ljava/util/EmptyStackException;"
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
-	return
+.limit stack 7
+; This exception is not thrown by any instructions
+	new java/util/EmptyStackException
+	dup
+	invokenonvirtual java/util/EmptyStackException/<init>()V
+	
+; Throw it
+	athrow
 .end method

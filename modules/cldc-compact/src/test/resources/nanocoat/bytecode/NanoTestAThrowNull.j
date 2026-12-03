@@ -18,6 +18,9 @@
 
 .method public static main([Ljava/lang/String;)V
 .limit stack 2
-	invokestatic nano/NanoShelf/todo()V
-	return
+; Make a null object
+	aconst_null
+	
+; Then throw that
+	athrow
 .end method

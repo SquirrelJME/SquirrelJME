@@ -12,11 +12,20 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .int_kind "expectedInteger" 5
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 5
+; Grab an array
+	iconst_5
+	invokestatic nano/NanoShelf/makeArrayString(I)[Ljava/lang/String;
+	
+; Try getting the length of it
+	arraylength
+	
+; Should be what we requested
+	invokestatic nano/NanoShelf/result(I)V
 	return
 .end method

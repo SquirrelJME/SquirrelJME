@@ -17,7 +17,13 @@
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 5
+; Grab a null array
+	invokestatic nano/NanoShelf/makeArrayNull()[Ljava/lang/String;
+	
+; Try exiting the monitor on it
+	monitorexit
+
+; This should never be hit
 	return
 .end method

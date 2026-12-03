@@ -12,11 +12,18 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .str_kind "thrown" "Ljava/lang/NullPointerException;"
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 5
+; Grab a null array
+	invokestatic nano/NanoShelf/makeArrayNull()[Ljava/lang/String;
+	
+; Try getting the length of it
+	arraylength
+	
+; Should never be hit
 	return
 .end method
