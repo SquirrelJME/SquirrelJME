@@ -1032,7 +1032,15 @@ SJME_NVM_BYTECODE_SLOW(Throw)
 
 	/* Cannot be null. */
 	if (toss.v.l == NULL)
-		return sjme_error_vmError(inFrame, SJME_ERROR_NULL_STACK_POINTER);
+	{
+		/* Emit exception. */
+		if (sjme_error_is(error = sjme_nvm_task_frameEmitE(inFrame,
+			SJME_ERROR_NULL_STACK_POINTER, NULL, NULL, NULL)))
+			return sjme_error_vmError(inFrame, error);
+	
+		/* Leave early. */
+		goto skip_tossed;
+	}
 
 	/* Set thrown exception. */
 	if (!sjme_atomic_cs(sjme_jobject, &SJME_F_T(inFrame)->tossed,
@@ -1047,6 +1055,7 @@ SJME_NVM_BYTECODE_SLOW(Throw)
 	if (sjme_error_is(error = sjme_nvm_instance_countUp(toss.v.l)))
 		return sjme_error_vmError(inFrame, error);
 
+skip_tossed:
 	/* Commit GC. */
 	if (sjme_error_is(error = sjme_nvm_task_frameCommit(inFrame, &commit)))
 		return sjme_error_vmError(inFrame, error);
