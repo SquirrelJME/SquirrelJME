@@ -23,6 +23,7 @@ squirreljme_multilib_add_static_library(AncientBuildContraptionDevice
 	doja_g.c
 	eclipse.c
 	emulator.c
+	gterm.c
 	jadtool.c
 	jar.c
 	jar2prc.c
@@ -63,7 +64,8 @@ target_include_directories(AppAncientBuildContraptionDevice PUBLIC
 # Link against the base libraries
 squirreljme_link_libraries_required(AppAncientBuildContraptionDevice PUBLIC
 	BaseStatic
-	CoreStatic)
+	CoreStatic
+	AncientBuildContraptionDevice)
 
 # Name it something easier to use
 squirreljme_target_binary_name(AppAncientBuildContraptionDevice

@@ -13,7 +13,7 @@
 
 #define sjme_atomic_type sjme_nvm_snapshot
 #define sjme_atomic_refs 1
-#include "sjme/atomicTemplate.h" /* NOLINT */
+#include "sjme/atomicTemplateC.h" /* NOLINT */
 
 /*--------------------------------------------------------------------------*/
 

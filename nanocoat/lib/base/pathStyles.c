@@ -391,6 +391,7 @@ const sjme_path_style sjme_path_styles[SJME_NUM_PATH_STYLES] =
 		sjme_sm(.requireAbsolute, SJME_JNI_TRUE),
 		sjme_sm(.dot, sjme_fs(-1, "", -1, "")),
 		sjme_sm(.dotDot, sjme_fs(-1, "", -1, "")),
+		sjme_sm(.nameCompare, strcmp),
 	},
 	
 	/** @link SJME_PATH_STYLE_POSIX @endlink . */
@@ -405,6 +406,7 @@ const sjme_path_style sjme_path_styles[SJME_NUM_PATH_STYLES] =
 		sjme_sm(.requireAbsolute, SJME_JNI_FALSE),
 		sjme_sm(.dot, sjme_fs(1, ".", 2, "./")),
 		sjme_sm(.dotDot, sjme_fs(2, "..", 3, "../")),
+		sjme_sm(.nameCompare, strcmp),
 	},
 	
 	/** @link SJME_PATH_STYLE_DOS @endlink . */
@@ -419,6 +421,7 @@ const sjme_path_style sjme_path_styles[SJME_NUM_PATH_STYLES] =
 		sjme_sm(.requireAbsolute, SJME_JNI_FALSE),
 		sjme_sm(.dot, sjme_fs(1, ".", 2, ".\\")),
 		sjme_sm(.dotDot, sjme_fs(2, "..", 3, "..\\")),
+		sjme_sm(.nameCompare, strcasecmp),
 	},
 	
 	/** @link SJME_PATH_STYLE_VFAT @endlink . */
@@ -433,6 +436,7 @@ const sjme_path_style sjme_path_styles[SJME_NUM_PATH_STYLES] =
 		sjme_sm(.requireAbsolute, SJME_JNI_FALSE),
 		sjme_sm(.dot, sjme_fs(1, ".", 2, ".\\")),
 		sjme_sm(.dotDot, sjme_fs(2, "..", 3, "..\\")),
+		sjme_sm(.nameCompare, strcasecmp),
 	},
 	
 	/** @link SJME_PATH_STYLE_WINDOWS @endlink . */
@@ -447,6 +451,7 @@ const sjme_path_style sjme_path_styles[SJME_NUM_PATH_STYLES] =
 		sjme_sm(.requireAbsolute, SJME_JNI_FALSE),
 		sjme_sm(.dot, sjme_fs(1, ".", 2, ".\\")),
 		sjme_sm(.dotDot, sjme_fs(2, "..", 3, "..\\")),
+		sjme_sm(.nameCompare, strcasecmp),
 	},
 
 	/** @link SJME_PATH_STYLE_VFAT_EMBEDDED @endlink . */
@@ -461,5 +466,6 @@ const sjme_path_style sjme_path_styles[SJME_NUM_PATH_STYLES] =
 		sjme_sm(.requireAbsolute, SJME_JNI_FALSE),
 		sjme_sm(.dot, sjme_fs(1, ".", 2, "./")),
 		sjme_sm(.dotDot, sjme_fs(2, "..", 3, "../")),
+		sjme_sm(.nameCompare, strcmp),
 	},
 };

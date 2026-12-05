@@ -13,11 +13,20 @@
 
 int main(int argc, char** argv)
 {
+	sjme_errorCode error;
 	const sjme_nal* nal;
 	
 	/* Always use the default NAL. */
 	nal = &sjme_nal_default;
-
-	sjme_todo("Impl?");
-	return EXIT_FAILURE;
+	
+	/* Forward to the main dispatcher. */
+	if (sjme_error_is(error = sjme_abcd_main(nal,
+		(sjme_jint)argc, (sjme_lpcstr*)argv)))
+	{
+		sjme_emitB("Command failed: %d", (int)error);
+		return EXIT_FAILURE;
+	}
+	
+	/* Success! */
+	return EXIT_SUCCESS;
 }

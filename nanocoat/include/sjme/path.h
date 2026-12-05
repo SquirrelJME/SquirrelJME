@@ -119,6 +119,16 @@ typedef enum sjme_path_styleType
 	/** The number of path styles. */
 	SJME_NUM_PATH_STYLES,
 } sjme_path_styleType;
+	
+/**
+ * The function called for comparing path names.
+ * 
+ * @param a The first name.
+ * @param b The second name.
+ * @return The resultant comparison.
+ * @since 2026/12/05
+ */
+typedef int (*sjme_path_nameCompareFunc)(sjme_lpcstr a, sjme_lpcstr b);
 
 struct sjme_path_style
 {
@@ -161,6 +171,9 @@ struct sjme_path_style
 
 	/** Parent directory dot style. */
 	sjme_path_styleSub dotDot[2];
+	
+	/** Name comparison function. */
+	sjme_path_nameCompareFunc nameCompare;
 };
 
 /**

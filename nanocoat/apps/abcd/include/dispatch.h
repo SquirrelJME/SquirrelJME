@@ -39,9 +39,10 @@ extern "C"
  * @param nal The native abstraction layer to use.
  * @param argc Main argument count.
  * @param argv Main arguments passed.
+ * @return Any resultant error, if any.
  * @since 2026/02/22
  */
-typedef int (*sjme_dispatch_mainFunc)(
+typedef sjme_errorCode (*sjme_dispatch_mainFunc)(
 	sjme_attrInNotNull const sjme_nal* nal,
 	sjme_attrInPositive sjme_jint argc,
 	sjme_attrInNotNull const sjme_lpcstr* argv);
@@ -49,9 +50,10 @@ typedef int (*sjme_dispatch_mainFunc)(
 /**
  * Prints help.
  * 
+ * @param nal The native abstraction layer used, for outputting text.
  * @since 2026/02/22
  */
-typedef void (*sjme_dispatch_helpFunc)(void);
+typedef sjme_errorCode (*sjme_dispatch_helpFunc)(const sjme_nal* nal);
 
 /**
  * Dispatch information.
@@ -86,7 +88,7 @@ typedef struct sjme_dispatch_info
  * @since 2025/08/01
  */
 #define sjme_abcd_command_main_declare(command) \
-	int sjme_abcd_command_main(command)(const sjme_nal* nal, \
+	sjme_errorCode sjme_abcd_command_main(command)(const sjme_nal* nal, \
 		sjme_jint argc, const sjme_lpcstr* argv)
 	
 /**
@@ -105,7 +107,7 @@ typedef struct sjme_dispatch_info
  * @since 2025/08/01
  */
 #define sjme_abcd_command_help_declare(command) \
-	void sjme_abcd_command_help(command)(void)
+	sjme_errorCode sjme_abcd_command_help(command)(const sjme_nal* nal)
 
 /**
  * Declares the prototypes for a command.
@@ -127,6 +129,7 @@ sjme_abcd_command_declare(doja);
 sjme_abcd_command_declare(doja_g);
 sjme_abcd_command_declare(eclipse);
 sjme_abcd_command_declare(emulator);
+sjme_abcd_command_declare(gterm);
 sjme_abcd_command_declare(iconv);
 sjme_abcd_command_declare(jadtool);
 sjme_abcd_command_declare(jar);
@@ -146,6 +149,21 @@ sjme_abcd_command_declare(wscompile);
 sjme_abcd_command_declare(zip);
 	
 #pragma endregion(commands)
+	
+/**
+ * Dispatches and executes the given command.
+ * 
+ * @param nal The native abstraction layer to use.
+ * @param argc The argument count.
+ * @param argv The passed arguments, the first argument may be an actual
+ * supported command.
+ * @return Any resultant error, if any.
+ * @since 2026/12/05
+ */
+sjme_errorCode sjme_abcd_main(
+	sjme_attrInNotNull const sjme_nal* nal, 
+	sjme_attrInPositive sjme_jint argc,
+	sjme_attrInNotNull sjme_lpcstr* argv);
 	
 /*--------------------------------------------------------------------------*/
 
