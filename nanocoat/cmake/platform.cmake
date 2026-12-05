@@ -188,6 +188,10 @@ if(NOT SQUIRRELJME_IS_LIBRETRO)
 	# ScritchUI: Win32
 	set(SQUIRRELJME_ENABLE_GUI_WIN32_DEFAULT
 		"${SQUIRRELJME_ON_IF_WIN32}")
+
+	# NPS Snapshots
+	set(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS_DEFAULT
+		TRUE)
 else()
 	# Disable all applications by default
 	set(SQUIRRELJME_ENABLE_APP_DEFAULTS FALSE)
@@ -197,6 +201,10 @@ else()
 
 	# ScritchUI: Win32
 	set(SQUIRRELJME_ENABLE_GUI_WIN32_DEFAULT FALSE)
+
+	# NPS Snapshots
+	set(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS_DEFAULT
+		FALSE)
 endif()
 
 # Application: ABCD
@@ -270,6 +278,10 @@ squirreljme_define_option(SQUIRRELJME_ENABLE_AUDIO_WINMM
 # ScritchUI Implementations
 squirreljme_define_option(SQUIRRELJME_ENABLE_GUI_WIN32
 	"Enable ScritchUI: Win32")
+
+# Debugging Aids
+squirreljme_define_option(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS
+	"Enable NPS Snapshots")
 
 # Dynamic libraries are not supported
 if(NOT SQUIRRELJME_ENABLE_DYLIB)

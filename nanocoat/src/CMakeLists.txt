@@ -74,6 +74,7 @@ squirreljme_multilib_add_library(Core
 	romMeepSwm.c
 	romSuite.c
 	romSuiteZip.c
+	snapshot.c
 	stackMap.c
 	stringPool.c
 	task.c
@@ -102,4 +103,9 @@ squirreljme_multilib_link_libraries_required(Core PUBLIC
 squirreljme_multilib_export(Core)
 squirreljme_multilib_install(Core)
 
+# Enable NPS snapshots?
+if(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	squirreljme_multilib_compile_definitions(Core PUBLIC
+		SQUIRRELJME_ENABLE_NPS_SNAPSHOTS=1)
+endif()
 

@@ -17,6 +17,8 @@
 #ifndef SJME_C_NVM_H
 #define SJME_C_NVM_H
 
+#include "snapshot.h"
+
 #include "sjme/closeable.h"
 #include "sjme/config.h"
 #include "sjme/closeable.h"
@@ -496,6 +498,9 @@ typedef struct sjme_nvm_stateGlobals
 	 * related details.
 	 */
 	sjme_atomic(sjme_nvm_rom_swmManager) swmManager;
+	
+	/** Current snapshot state. */
+	sjme_atomic(sjme_nvm_snapshotP) snapshot;
 } sjme_nvm_stateGlobals;
 	
 struct sjme_nvm_stateBase
