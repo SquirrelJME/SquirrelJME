@@ -20,6 +20,9 @@
 /** The number of threads to clump together when scheduling. */
 #define SJME_MAX_THREAD_CLUMP 16
 
+/** The number of nanoseconds per millisecond. */
+#define SJME_NVM_SCHEDULE_NANOS_PER_MILLI INT32_C(1000000)
+
 static sjme_errorCode sjme_nvm_task_taskScheduleMove(
 	sjme_attrInNotNull sjme_nvm inState,
 	sjme_attrInNotNull sjme_nvm_thread inThread,
@@ -48,7 +51,7 @@ static sjme_errorCode sjme_nvm_task_taskScheduleMove(
 
 	/* No change in schedule state? */
 	wasMode = sjme_atomic_g(sjme_nvm_threadScheduleMode,
-		&inThread->scheduleMode);
+		&inThread->schedule.mode);
 	if (wasMode == modeTo)
 		return SJME_ERROR_NONE;
 
@@ -69,7 +72,7 @@ static sjme_errorCode sjme_nvm_task_taskScheduleMove(
 			{
 				/* Set the schedule to undefined as it is not in one. */
 				sjme_atomic_s(sjme_nvm_threadScheduleMode,
-					&inThread->scheduleMode,
+					&inThread->schedule.mode,
 					SJME_NVM_THREAD_UNDEFINED_SCHEDULE);
 				fromOrder->elements[i] = NULL;
 
@@ -102,7 +105,7 @@ static sjme_errorCode sjme_nvm_task_taskScheduleMove(
 
 	/* Mark the thread as being scheduled in the given target. */
 	sjme_atomic_s(sjme_nvm_threadScheduleMode,
-		&inThread->scheduleMode, modeTo);
+		&inThread->schedule.mode, modeTo);
 
 	/* Success! */
 skip_noPlace:
@@ -129,7 +132,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleDelete(
 		return SJME_ERROR_NONE;
 
 	/* Ignore if already deleted. */
-	if (sjme_atomic_g(sjme_nvm_threadScheduleMode, &inThread->scheduleMode) ==
+	if (sjme_atomic_g(sjme_nvm_threadScheduleMode, &inThread->schedule.mode) ==
 		SJME_NVM_THREAD_NUM_SCHEDULE_MODE)
 		return SJME_ERROR_NONE;
 
@@ -183,7 +186,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleIn(
 		return SJME_ERROR_NONE;
 
 	/* Ignore if already scheduled. */
-	if (sjme_atomic_g(sjme_nvm_threadScheduleMode, &inThread->scheduleMode) ==
+	if (sjme_atomic_g(sjme_nvm_threadScheduleMode, &inThread->schedule.mode) ==
 			SJME_NVM_THREAD_SCHEDULED)
 		return SJME_ERROR_NONE;
 
@@ -316,7 +319,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
 			{
 				/* We will be checking our own bonus much. */
 				checkBonus = sjme_atomic_g(sjme_jint,
-					&checkThread->scheduleBonus);
+					&checkThread->schedule.bonus);
 					
 				/* Go through every clumped thread. */
 				for (j = 0; j < SJME_MAX_THREAD_CLUMP; j++)
@@ -329,7 +332,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
 					/* Let a thread that has been waiting longer run */
 					/* first. */
 					if (checkBonus <= sjme_atomic_g(sjme_jint,
-						&clumpThread->scheduleBonus))
+						&clumpThread->schedule.bonus))
 						continue;
 					
 					/* The thread in the future clump run will never */
@@ -337,7 +340,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
 					/* be done now otherwise a very unlucky low */
 					/* priority thread will never run. */
 					sjme_atomic_ga(sjme_jint,
-						&clumpThread->scheduleBonus,
+						&clumpThread->schedule.bonus,
 						sjme_atomic_g(sjme_jint,
 							&clumpThread->priority));
 							
@@ -365,9 +368,9 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
 		/* multiple threads can be run, they are lower priority. */
 		if (nextThread == NULL || (nextThread != NULL &&
 			sjme_atomic_g(sjme_jint,
-				&clumpThread->scheduleBonus) > 
+				&clumpThread->schedule.bonus) > 
 			sjme_atomic_g(sjme_jint,
-				&nextThread->scheduleBonus)))
+				&nextThread->schedule.bonus)))
 			nextThread = clumpThread;
 	}
 
@@ -388,7 +391,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
 		/* bit more fair as lower priority threads get their bonus */
 		/* accumulated slower versus a higher priority thread which can */
 		/* easily get back in. */
-		sjme_atomic_s(sjme_jint, &nextThread->scheduleBonus,
+		sjme_atomic_s(sjme_jint, &nextThread->schedule.bonus,
 			-sjme_atomic_g(sjme_jint, &nextThread->priority));
 		
 		/* Then every thread that could have run, which is not this thread */
@@ -405,7 +408,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
 			
 			/* This thread gets its priority as a bonus. */
 			sjme_atomic_ga(sjme_jint,
-				&clumpThread->scheduleBonus,
+				&clumpThread->schedule.bonus,
 				sjme_atomic_g(sjme_jint,
 					&clumpThread->priority));
 		}
@@ -432,16 +435,49 @@ fail_checkRunning:
 sjme_errorCode sjme_nvm_task_taskScheduleOut(
 	sjme_attrInNotNull sjme_nvm inState,
 	sjme_attrInNotNull sjme_nvm_thread inThread,
-	sjme_attrInPositive sjme_jint msResting)
+	sjme_attrInNullable sjme_jobject monitorWait,
+	sjme_attrInPositive sjme_jint msResting,
+	sjme_attrInPositive sjme_jint nsResting)
 {
 	sjme_errorCode error;
 	sjme_nvm_threadSchedule* schedule;
 	
 	if (inState == NULL || inThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
-
-	if (msResting < 0)
+	
+	if (msResting < 0 || nsResting < 0 ||
+		nsResting >= SJME_NVM_SCHEDULE_NANOS_PER_MILLI)
 		return SJME_ERROR_INVALID_ARGUMENT;
+	
+	/* Set explicit running status depending on if a monitor and/or sleep */
+	/* time were specified. */
+	if (monitorWait != NULL)
+		sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+			SJME_NVM_THREAD_STATUS_MONITOR_WAIT);
+	else if (msResting > 0 || nsResting > 0)
+		sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+			SJME_NVM_THREAD_STATUS_SLEEPING);
+	
+	/* If waiting on a monitor, indicate that. */
+	if (monitorWait != NULL)
+	{
+		/* Must always transition from NULL. */
+		if (!sjme_atomic_cs(sjme_jobject, &inThread->schedule.monitorWait,
+			NULL, monitorWait))
+		{
+			/* However, it is still valid to wait on the same monitor. */
+			if (!sjme_atomic_cs(sjme_jobject, &inThread->schedule.monitorWait,
+				monitorWait, monitorWait))
+				return SJME_ERROR_DOUBLE_MONITOR_WAIT;
+		}
+		
+		/* Count up reference only if we went from NULL to this monitor. */
+		else
+		{
+			if (sjme_error_is(error = sjme_nvm_instance_countUp(monitorWait)))
+				return sjme_error_default(error);
+		}
+	}
 
 	/* No effect in multi-threading. */
 	if (SJME_T_S(inThread)->threadModel == SJME_NVM_MLE_THREAD_MULTI)
@@ -453,7 +489,7 @@ sjme_errorCode sjme_nvm_task_taskScheduleOut(
 		return SJME_ERROR_NONE;
 
 	/* Ignore if already unscheduled. */
-	if (sjme_atomic_g(sjme_nvm_threadScheduleMode, &inThread->scheduleMode) ==
+	if (sjme_atomic_g(sjme_nvm_threadScheduleMode, &inThread->schedule.mode) ==
 			SJME_NVM_THREAD_UNSCHEDULED)
 		return SJME_ERROR_NONE;
 
@@ -468,6 +504,14 @@ sjme_errorCode sjme_nvm_task_taskScheduleOut(
 		SJME_NVM_THREAD_UNSCHEDULED,
 		SJME_JNI_TRUE)))
 		goto fail_move;
+	
+	/* If the thread was running, transition it to the "niced" state as it */
+	/* is not sleeping or waiting on an actual monitor. */
+	/* Note that, it will become "niced" only in coop threading modes and */
+	/* when no monitor or sleep time was passed. */
+	sjme_atomic_cs(sjme_nvm_thread_statusType, &inThread->status,
+		SJME_NVM_THREAD_STATUS_RUNNING,
+		SJME_NVM_THREAD_STATUS_RUNNING_NICED);
 
 	/* Unlock schedule. */
 	if (sjme_error_is(error = sjme_thread_spinLockRelease(
@@ -487,9 +531,11 @@ sjme_errorCode sjme_nvm_task_taskScheduleYes(
 	sjme_attrInNotNull sjme_nvm_thread inThread,
 	sjme_attrOutNotNull sjme_jboolean* isRunning)
 {
+	sjme_errorCode error;
 	sjme_nvm_thread_startType start;
 	sjme_nvm_task inTask;
 	sjme_jint left;
+	sjme_jobject monitorWait;
 	
 	if (inState == NULL || inThread == NULL || isRunning == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -497,6 +543,23 @@ sjme_errorCode sjme_nvm_task_taskScheduleYes(
 	/* Explicitly scheduled threads can never be scheduled. */
 	if ((inThread->flags & SJME_NVM_THREAD_IS_EXPLICIT) != 0)
 		goto skip_not;
+	
+	/* Is this waiting on a monitor to clear? */
+	monitorWait = sjme_atomic_g(sjme_jobject, &inThread->schedule.monitorWait);
+	if (monitorWait != NULL)
+	{
+		/* Could we potentially enter this monitor? */
+		if (sjme_error_is(error = sjme_nvm_instance_monitorEnterable(
+			inThread, monitorWait)))
+		{
+			/* Some other errors? */
+			if (error != SJME_ERROR_NOT_LOCK_OWNER)
+				return sjme_error_default(error);
+			
+			/* No, so do not even bother scheduling. */
+			goto skip_not;
+		}
+	}
 	
 	/* If this is a callback thread, only consider if it has at least */
 	/* one actively running frame. */

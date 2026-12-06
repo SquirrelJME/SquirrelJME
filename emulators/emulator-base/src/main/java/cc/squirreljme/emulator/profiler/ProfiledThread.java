@@ -36,8 +36,6 @@ public final class ProfiledThread
 	private final Deque<ProfiledFrame> _stack =
 		new LinkedList<>();
 	
-	/** A reference to the current thread for time tracking. */
-	
 	/** Grand invocation total. */
 	long _invtotal;
 	

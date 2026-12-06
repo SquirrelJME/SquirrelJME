@@ -156,6 +156,8 @@ public enum JDWPHostCommandSetThreadReference
 					
 						// Running state, assuming anything else is running
 					case ThreadStatusType.RUNNING:
+					case ThreadStatusType.RUNNING_EXPLICIT:
+					case ThreadStatusType.RUNNING_NICED:
 					default:
 						rv.writeInt(1);
 						break;

@@ -1331,7 +1331,9 @@ sjme_errorCode sjme_nvm_parseCommandLine(
 		else if (sjme_charSeq_startsWithUtfR(&argSeq,
 			"-Xsnapshot:"))
 		{
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 			sjme_todo("Impl? %s", argv[argAt]);
+#endif
 		}
 		
 		/* -Xthread:(single|coop|shared|multi|smt|noht) */

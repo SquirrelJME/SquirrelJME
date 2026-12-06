@@ -452,7 +452,8 @@ SJME_NVM_MLE_FUNCTION_DECL(waitForUpdate)
 		
 		/* Schedule out this thread. */
 		if (sjme_error_is(error =
-			sjme_nvm_task_taskScheduleOut(inState, SJME_F_T(inFrame), ms)))
+			sjme_nvm_task_taskScheduleOut(inState, SJME_F_T(inFrame),
+				NULL, ms, 0)))
 			return sjme_error_default(error);
 
 		/* Because we just scheduled out this, this call cannot complete. */

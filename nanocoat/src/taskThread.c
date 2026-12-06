@@ -843,8 +843,13 @@ sjme_errorCode sjme_nvm_task_threadStart(
 		return SJME_ERROR_INVALID_THREAD_STATE;
 
 	/* Set to be in the run state. */
-	sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
-		SJME_NVM_THREAD_STATUS_RUNNING);
+	/* or if cooperatively threaded, niced. */
+	if (SJME_T_S(inThread)->threadModel == SJME_NVM_MLE_THREAD_MULTI)
+		sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+			SJME_NVM_THREAD_STATUS_RUNNING);
+	else
+		sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+			SJME_NVM_THREAD_STATUS_RUNNING_NICED);
 
 	/* Schedule the thread for execution. */
 	if (sjme_error_is(error = sjme_nvm_task_taskScheduleIn(

@@ -182,8 +182,33 @@ sjme_errorCode sjme_nvm_instance_monitorEnter(
 		&instance->common.lock, NULL)))
 		return sjme_error_vmError(contextThread, error);
 	
+	/* Schedule out this thread as it cannot run anymore. */
+	if (sjme_error_is(error = sjme_nvm_task_taskScheduleOut(
+		SJME_T_S(contextThread), contextThread, instance,
+		0, 0)))
+		return sjme_error_vmError(contextThread, error);
+	
 	/* Indicate that we force preempt. */
 	return SJME_ERROR_MONITOR_FORCE_PREEMPT;
+}
+
+sjme_errorCode sjme_nvm_instance_monitorEnterable(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jobject instance)
+{
+	if (contextThread == NULL || instance == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* There are no monitor locks on this instance? */
+	/* Anyone can grab it then. */
+	if (sjme_atomic_g(sjme_jint, &instance->monitorCount) < 0)
+		return SJME_ERROR_NONE;
+	
+	/* Only if the context thread matches, do we own the lock. */
+	if (contextThread != sjme_atomic_g(sjme_nvm_thread,
+		&instance->monitorOwner))
+		return SJME_ERROR_NOT_LOCK_OWNER;
+	return SJME_ERROR_NONE;
 }
 
 sjme_errorCode sjme_nvm_instance_monitorExit(

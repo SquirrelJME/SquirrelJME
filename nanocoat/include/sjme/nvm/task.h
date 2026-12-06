@@ -131,8 +131,14 @@ typedef enum sjme_nvm_thread_statusType
 	/** Waiting on a monitor. */
 	SJME_NVM_THREAD_STATUS_MONITOR_WAIT = 2,
 	
+	/** Running explicitly. */
+	SJME_NVM_THREAD_STATUS_RUNNING_EXPLICIT = 3,
+	
+	/** Thread is running, awaiting execution in cooperative threading. */
+	SJME_NVM_THREAD_STATUS_RUNNING_NICED = 4,
+	
 	/** The number of thread statuses. */
-	SJME_NVM_THREAD_NUM_STATUS_TYPES
+	SJME_NVM_THREAD_NUM_STATUS_TYPES = 5,
 } sjme_nvm_thread_statusType;
 
 #define sjme_atomic_type sjme_nvm_thread_statusType
@@ -777,6 +783,36 @@ typedef enum sjme_nvm_thread_flags
 	
 /** The priority all threads start with. */
 #define SJME_NVM_THREAD_NORM_PRIORITY INT32_C(5)
+	
+/**
+ * The schedule state of a thread.
+ * 
+ * @since 2026/12/06
+ */
+typedef struct sjme_nvm_thread_scheduleState
+{
+	/** The @link sjme_nvm_threadScheduleMode @endlink of this thread? */
+	sjme_atomic(sjme_nvm_threadScheduleMode) mode;
+	
+	/**
+	 * The bonus to scheduling if this thread is not sleeping and is ready to
+	 * run. This gets @c priority added to it when the thread can run but
+	 * is unable to run because a higher priority thread is running. This is
+	 * so that 
+	 */
+	sjme_atomic(sjme_jint) bonus;
+	
+	/** Waiting on this specific monitor. */
+	sjme_atomic(sjme_jobject) monitorWait;
+	
+#if !defined(SJME_CONFIG_HAS_NO_JLONG_ATOMIC)
+	/** Awakens at this specific nanotime, yield is @c INT64_MIN . */
+	sjme_atomic(sjme_jlongNative) awakeNanos;
+#else
+	/** Awakens at this specific nanotime, yield is @c INT64_MIN . */
+	sjme_jlong awakeNanos;
+#endif
+} sjme_nvm_thread_scheduleState;
 
 struct sjme_nvm_threadBase
 {
@@ -815,9 +851,9 @@ struct sjme_nvm_threadBase
 	
 	/** The stack frames. */
 	sjme_list(sjme_nvm_frame)* frames;
-
-	/** The @link sjme_nvm_threadScheduleMode @endlink of this thread? */
-	sjme_atomic(sjme_nvm_threadScheduleMode) scheduleMode;
+	
+	/** The schedular state. */
+	sjme_nvm_thread_scheduleState schedule;
 
 	/** The value returned from a thread. */
 	sjme_jvalueTyped returned;
@@ -840,13 +876,8 @@ struct sjme_nvm_threadBase
 	/** The current thread priority. */
 	sjme_atomic(sjme_jint) priority;
 	
-	/**
-	 * The bonus to scheduling if this thread is not sleeping and is ready to
-	 * run. This gets @c priority added to it when the thread can run but
-	 * is unable to run because a higher priority thread is running. This is
-	 * so that 
-	 */
-	sjme_atomic(sjme_jint) scheduleBonus;
+	/** Thread snapshot state. */
+	sjme_atomic(sjme_nvm_snapshot_threadP)* snapshot;
 };
 
 /**
@@ -1369,17 +1400,23 @@ sjme_errorCode sjme_nvm_task_taskScheduleNext(
  * 
  * @param inState The virtual machine state.
  * @param inThread The thread to un-schedule.
+ * @param monitorWait If this is scheduling out because of a monitor then
+ * this will be non-null.
  * @param msResting The time to spend resting at the minimum, if zero then
  * this is just a yield and the thread will wake back up as soon as possible.
+ * @param nsResting The time to spend resting at the minimum in nanoseconds,
+ * if this and @c msResting are zero this is a yield.
  * @return Any resultant error, if any.
  * @throws SJME_ERROR_INVALID_ARGUMENT ...?
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
  * @since 2025/06/29
  */
 sjme_errorCode sjme_nvm_task_taskScheduleOut(
 	sjme_attrInNotNull sjme_nvm inState,
 	sjme_attrInNotNull sjme_nvm_thread inThread,
-	sjme_attrInPositive sjme_jint msResting);
+	sjme_attrInNullable sjme_jobject monitorWait,
+	sjme_attrInPositive sjme_jint msResting,
+	sjme_attrInPositive sjme_jint nsResting);
 
 /**
  * Determines if the given thread can be scheduled.

@@ -62,6 +62,9 @@ typedef struct sjme_nvm_loopTickState
 	/** Is this a callback thread? */
 	sjme_jboolean isCallback;
 	
+	/** Is this an explicit thread? */
+	sjme_jboolean isExplicit;
+	
 	/** The pushed exception and/or return value. */
 	sjme_jvalueTyped push;
 	
@@ -164,13 +167,15 @@ static sjme_errorCode sjme_nvm_loop_tickCheckSync(
 	if (!SJME_NVM_FLAG_IS(lts->currentFrame->flags,
 		FRAME_STATE_SYNC_ENTER))
 	{
+		/* Enter synchronization happened, so do not have it happen again. */
+		/* Note that if we fail to grab the monitor, then the thread will */
+		/* start waiting on that monitor. */
+		lts->currentFrame->flags |= SJME_NVM_FRAME_STATE_SYNC_ENTER;
+		
 		/* Note that if this force preempts, then this will return that. */
 		if (sjme_error_is(error = sjme_nvm_instance_monitorEnter(
 			inThread, lts->currentFrame->instance)))
 			return sjme_error_default(error);
-		
-		/* Enter synchronization happened, so do not have it happen again. */
-		lts->currentFrame->flags |= SJME_NVM_FRAME_STATE_SYNC_ENTER;
 	}
 	
 	/* Do nothing otherwise. */
@@ -230,25 +235,95 @@ static sjme_errorCode sjme_nvm_loop_tickNonFrame(
 		return SJME_ERROR_SKIP_DONE;
 	}
 	
-	/* Thread has entered a sleeping state? */
-	lts->status = sjme_atomic_g(sjme_nvm_thread_statusType,
-		&inThread->status);
-	if (lts->status != SJME_NVM_THREAD_STATUS_RUNNING)
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+static sjme_errorCode sjme_nvm_loop_tickForceSleep(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_nvm_loopTickState* lts)
+{
+	sjme_errorCode error;
+	sjme_nvm_frame_conditionFunc conditionFunc;
+	sjme_jobject monitorWait;
+	
+	if (inThread == NULL || lts == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Reset force sleep */
+	lts->forceSleep = SJME_JNI_FALSE;
+	
+	/* Are we waiting on a monitor? */
+	monitorWait = sjme_atomic_g(sjme_jobject, &inThread->schedule.monitorWait);
+	if (monitorWait != NULL)
 	{
-		/* This is ignored for callback threads unless they are waiting */
-		/* on a monitor, which would break if it is allowed to run. */
-		/* Explicitly run threads in this case are never truly sleeping. */
-		if (lts->isCallback && 
-			lts->status == SJME_NVM_THREAD_STATUS_MONITOR_WAIT)
-			return SJME_ERROR_NONE;
+		/* Try to enter the monitor, if this fails, then we preempt again. */
+		if (sjme_error_is(error = sjme_nvm_instance_monitorEnter(
+			inThread, monitorWait)))
+			return sjme_error_default(error);
 		
-		/* Force to be in the running state, if transitioning from sleep. */
-		sjme_atomic_cs(sjme_nvm_thread_statusType, &inThread->status,
-			SJME_NVM_THREAD_STATUS_SLEEPING,
-			SJME_NVM_THREAD_STATUS_RUNNING);
+		/* We grabbed the monitor so clear it. */
+		sjme_atomic_cs(sjme_jobject, &inThread->schedule.monitorWait,
+			monitorWait, NULL);
+		
+		/* Count it down. */
+		if (sjme_error_is(error = sjme_nvm_instance_countDown(monitorWait)))
+			return sjme_error_default(error);
+	}
+
+	/* If the frame is waiting for a condition to be met, then */
+	/* everything else must not be done until that is actually met. */
+	/* This will force sleep until such is met. */
+	conditionFunc = sjme_noLint(lts->currentFrame)->condition.function;
+	if (conditionFunc != NULL)
+		if (sjme_error_is(error = conditionFunc(lts->currentFrame,
+			0, NULL)))
+		{
+			/* Some other error? Fail. */
+			if (error != SJME_ERROR_NOT_MATCHED)
+				return sjme_error_default(error);
+			
+			/* Force sleep. */
+			lts->forceSleep = SJME_JNI_TRUE;
+			
+			/* Schedule out the thread, via yield. */
+			if (sjme_error_is(error = sjme_nvm_task_taskScheduleOut(
+				lts->inState, inThread, NULL, 0, 0)))
+				return sjme_error_default(error);
+		}
+	
+	/* Need to handle synchronized methods? */
+	/* Note that if a condition failed, we do not check this yet. */
+	if (!lts->forceSleep &&
+		SJME_NVM_FLAG_IS(lts->currentFrame->flags, FRAME_STATE_NEED_SYNC))
+		if (sjme_error_is(error = sjme_nvm_loop_tickCheckSync(
+			inThread, lts)))
+		{
+			/* Some other error? Fail. */
+			if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
+				return sjme_error_default(error);
+			
+			/* Force sleep. */
+			lts->forceSleep = SJME_JNI_TRUE;
+			
+			/* Schedule out the thread, via monitor yield. */
+			if (sjme_error_is(error = sjme_nvm_task_taskScheduleOut(
+				lts->inState, inThread, lts->currentFrame->instance,
+				0, 0)))
+				return sjme_error_default(error);
+		}
+	
+	/* Was sleep forced? */
+	if (lts->forceSleep)
+	{
+		/* Forced sleep threads are penalized in their scheduling. */
+		sjme_atomic_ga(sjme_jint, &inThread->schedule.bonus,
+			-sjme_atomic_g(sjme_jint, &inThread->priority));
+		
+		return SJME_ERROR_MONITOR_FORCE_PREEMPT;
 	}
 	
-	/* Success! */
+	/* Otherwise, thread can run normally. */
 	return SJME_ERROR_NONE;
 }
 
@@ -390,7 +465,7 @@ sjme_errorCode sjme_nvm_loop_tickExplicit(
 skip_captureReturn:
 	/* Force thread to be in the sleeping state. */
 	sjme_atomic_cs(sjme_nvm_thread_statusType, &inThread->status,
-		SJME_NVM_THREAD_STATUS_RUNNING,
+		SJME_NVM_THREAD_STATUS_RUNNING_EXPLICIT,
 		SJME_NVM_THREAD_STATUS_SLEEPING);
 	
 	/* Capture the return value? */
@@ -483,7 +558,6 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 {
 	sjme_errorCode error, success;
 	sjme_nvm_loopTickState lts;
-	sjme_nvm_frame_conditionFunc conditionFunc;
 	
 	if (inThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -514,6 +588,7 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 	/* Is this a callback thread? */
 	lts.isCallback = ((sjme_atomic_g(sjme_nvm_thread_startType,
 		&inThread->start) == SJME_NVM_THREAD_START_CALLBACK));
+	lts.isExplicit = ((inThread->flags & SJME_NVM_THREAD_IS_EXPLICIT) == 0);
 	
 	/* Continuous code execution. */
 	lts.inTask = SJME_T_K(inThread);
@@ -573,58 +648,26 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 			goto skip_done;
 		}
 		
-		/* Reset force sleep */
-		lts.forceSleep = SJME_JNI_FALSE;
-
-		/* If the frame is waiting for a condition to be met, then */
-		/* everything else must not be done until that is actually met. */
-		/* This will force sleep until such is met. */
-		conditionFunc = sjme_noLint(lts.currentFrame)->condition.function;
-		if (conditionFunc != NULL)
-			if (sjme_error_is(error = conditionFunc(lts.currentFrame,
-				0, NULL)))
-			{
-				/* Some other error? Fail. */
-				if (error != SJME_ERROR_NOT_MATCHED)
-					goto fail_any;
-				
-				/* Force sleep. */
-				lts.forceSleep = SJME_JNI_TRUE;
-			}
-		
-		/* Need to handle synchronized methods? */
-		if (SJME_NVM_FLAG_IS(lts.currentFrame->flags, FRAME_STATE_NEED_SYNC))
-			if (sjme_error_is(error = sjme_nvm_loop_tickCheckSync(
-				inThread, &lts)))
-			{
-				/* Some other error? Fail. */
-				if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
-					goto fail_any;
-				
-				/* Force sleep. */
-				lts.forceSleep = SJME_JNI_TRUE;
-			}
-		
-		/* Forcing sleep to occur? */
-		if (lts.forceSleep)
+		/* Determine if the thread should be forcibly slept. */
+		if (sjme_error_is(error = sjme_nvm_loop_tickForceSleep(inThread,
+			&lts)))
 		{
-			/* Set the thread state to be waiting on a monitor. */
-			sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
-				SJME_NVM_THREAD_STATUS_MONITOR_WAIT);
+			/* Some other error? */
+			if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
+				goto fail_any;
 			
-			/* Schedule out the thread, via yield. */
-			if (sjme_error_is(error = sjme_nvm_task_taskScheduleOut(
-				lts.inState, inThread, 0)))
-				return sjme_error_default(error);
-			
-			/* Forced sleep threads are penalized in their scheduling. */
-			sjme_atomic_ga(sjme_jint, &inThread->scheduleBonus,
-				-sjme_atomic_g(sjme_jint, &inThread->priority));
-			
-			/* We can no longer execute this thread. */
-			success = SJME_ERROR_MONITOR_FORCE_PREEMPT;
+			/* We cannot execute here. */
+			success = error;
 			goto skip_done;
 		}
+		
+		/* Thread is actually running, so set the running state. */
+		if (lts.isExplicit)
+			sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+				SJME_NVM_THREAD_STATUS_RUNNING_EXPLICIT);
+		else
+			sjme_atomic_s(sjme_nvm_thread_statusType, &inThread->status,
+				SJME_NVM_THREAD_STATUS_RUNNING);
 		
 		/* The frame was marked as a check pop and we are entering it again, */
 		/* so we have to handle the exception or pop the frame as athrow */

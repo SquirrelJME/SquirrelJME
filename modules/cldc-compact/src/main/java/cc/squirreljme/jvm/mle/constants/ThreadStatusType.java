@@ -33,4 +33,14 @@ public interface ThreadStatusType
 	@SquirrelJMENativeApi(min = "0.4.0")
 	byte MONITOR_WAIT =
 		2;
+	
+	/** Explicit run. */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	byte RUNNING_EXPLICIT =
+		3;
+	
+	/** Thread is running, awaiting execution in cooperative threading. */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	byte RUNNING_NICED =
+		4;
 }

@@ -489,7 +489,13 @@ SJME_NVM_BYTECODE_SLOW(Monitor)
 	{
 		if (sjme_error_is(error = sjme_nvm_instance_monitorEnter(
 			SJME_F_T(inFrame), instance.v.l)))
-			return sjme_error_vmError(inFrame, error);
+		{
+			/* Do not consider preempt an error, so that we can skip this */
+			/* instruction and not get forever stuck on it. Note that on */
+			/* the next execution cycle, a failed monitor will block. */
+			if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
+				return sjme_error_vmError(inFrame, error);
+		}
 	}
 	else
 	{

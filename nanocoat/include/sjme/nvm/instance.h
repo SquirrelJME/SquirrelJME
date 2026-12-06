@@ -572,6 +572,25 @@ sjme_errorCode sjme_nvm_instance_fieldAccessStack(
 sjme_errorCode sjme_nvm_instance_monitorEnter(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
 	sjme_attrInNotNull sjme_jobject instance);
+	
+/**
+ * Determines if a monitor is enterable by the current thread, without
+ * actually entering it.
+ * 
+ * This is similar to @code sjme_nvm_instance_monitorIsOwner() @endcode except
+ * that if noone owns the monitor, success is returned.
+ * 
+ * @param contextThread The context thread.
+ * @param instance The object instance.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NOT_LOCK_OWNER If the monitor cannot be entered because
+ * another thread owns it.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/06
+ */
+sjme_errorCode sjme_nvm_instance_monitorEnterable(
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jobject instance);
 
 /**
  * Exits the object's monitor.
@@ -590,6 +609,9 @@ sjme_errorCode sjme_nvm_instance_monitorExit(
 	
 /**
  * Checks if the context thread is the owner of the monitor.
+ * 
+ * This is similar to @code sjme_nvm_instance_monitorEnterable() @endcode
+ * except that if noone owns the monitor, failure is returned.
  * 
  * @param contextThread The thread this is calling from, generally the thread
  * will be checking itself if it owns the monitor however it may be any
