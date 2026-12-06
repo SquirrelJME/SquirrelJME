@@ -465,6 +465,8 @@ sjme_errorCode sjme_nvm_task_stackTraceStep(
 	sjme_attrInValue sjme_jint atPc,
 	sjme_attrInValue sjme_byteCode atIv)
 {
+		sjme_nvm_class_info info;
+	
 	if (traceState == NULL || atClass == NULL || atCode == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
@@ -476,9 +478,25 @@ sjme_errorCode sjme_nvm_task_stackTraceStep(
 	/* | IN java.lang.Class (Class.java) */
 	traceState->nowClass = atClass;
 	if (traceState->nowClass != traceState->lastClass)
-		sjme_emitB(" | IN %s (%s)",
-			sjme_charSeq_tempUtf(traceState->nowClass->fieldName),
-				"<UNKNOWN>");
+	{
+		/* Is there class info for this class? */
+		info = sjme_atomic_g(sjme_nvm_class_info,
+			&traceState->nowClass->info);
+		if (info != NULL)
+		{
+			if (info->sourceFile != NULL)
+				sjme_emitB(" | IN %s (%s)",
+					sjme_charSeq_tempUtf(info->runtimeName->seq),
+					info->sourceFile);
+			else
+				sjme_emitB(" | IN %s",
+					sjme_charSeq_tempUtf(info->runtimeName->seq));
+		}
+		
+		/* A purely virtualized class. */
+		else
+			sjme_emitB(" | IN <VIRTUAL CLASS>");
+	}
 
 	/* Print method trace. */
 	/*  |- .whatever:(Lboop;)V @0h (:181 INVOKEINTERFACE@15) */
@@ -491,13 +509,13 @@ sjme_errorCode sjme_nvm_task_stackTraceStep(
 			traceState->pc < traceState->nowCode->rawCodeLen ?
 			traceState->nowCode->rawCode[traceState->pc] & 0xFF : -1));
 	if (traceState->nowCode == NULL || traceState->nowMethod == NULL)
-		sjme_emitB(" | PURE VIRTUAL");
+		sjme_emitB(" | <PURE VIRTUAL>");
 	else
-		sjme_emitB(" | .%s:%s @%xh (:%d #%s@%d)",
+		sjme_emitB(" | .%s:%s @%xh (:%d %s@%d)",
 			sjme_charSeq_tempUtf(traceState->nowMethod->name->seq),
 			sjme_charSeq_tempUtf(traceState->nowMethod->type->seq),
 			traceState->pc,
-			-1,
+			(traceState->sourceLine > 0 ? traceState->sourceLine : -1),
 			sjme_nvm_byteCode_names[traceState->instructionId & 0xFF],
 			traceState->pc);
 

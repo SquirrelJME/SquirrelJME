@@ -9,6 +9,7 @@
 
 package lang;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import net.multiphasicapps.tac.TestRunnable;
 
 /**
@@ -93,6 +94,10 @@ public class TestStringBuilderDelete
 	{
 		String key = String.format("str_%d_%d%s", __from, __to,
 			(__overFill ? "_o" : ""));
+		
+		// Debugging
+		Debugging.debugNote("Checking %b %d %d...",
+			__overFill, __from, __to);
 		
 		try
 		{

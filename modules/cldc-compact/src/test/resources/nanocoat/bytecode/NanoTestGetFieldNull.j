@@ -16,8 +16,15 @@
 	.end .annotation
 .end .annotation_attr
 
+; The quote is significant
+.field "boop" I
+
 .method public static main([Ljava/lang/String;)V
 .limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+; Try to get from a null object
+	aconst_null
+	getfield nanocoat/bytecode/NanoTestGetFieldNull/boop I
+	
+; This should not be reached
 	return
 .end method

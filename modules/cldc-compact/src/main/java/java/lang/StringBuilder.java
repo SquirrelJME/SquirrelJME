@@ -430,8 +430,9 @@ public final class StringBuilder
 		
 		// Move everything down from above, if any
 		char[] buffer = this._buffer;
-		ObjectShelf.arrayCopy(buffer, realEnd,
-			buffer, __fromInclusive, at - deleteLen);
+		if (at - deleteLen > 0)
+			ObjectShelf.arrayCopy(buffer, realEnd,
+				buffer, __fromInclusive, at - realEnd);
 		at -= deleteLen;
 		
 		// Wipe everything at the end (security?)

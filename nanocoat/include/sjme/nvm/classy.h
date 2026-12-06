@@ -630,6 +630,9 @@ struct sjme_nvm_class_infoBase
 	
 	/** The runtime visible annotations of this class. */
 	sjme_list(sjme_nvm_class_annotation)* annotations;
+	
+	/** The source file of this class, if it is known. */
+	sjme_lpcstr sourceFile;
 };
 
 /**

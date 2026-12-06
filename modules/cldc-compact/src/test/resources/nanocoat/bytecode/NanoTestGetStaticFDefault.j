@@ -7,16 +7,24 @@
 ; See license.mkd for licensing and copyright information.
 ; ---------------------------------------------------------------------------
 
-.class public nanocoat/bytecode/NanoTestGetStatic
+.class public nanocoat/bytecode/NanoTestGetStaticFDefault
 .super java/lang/Object
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .float_kind "expectedFloat" 0.0
 	.end .annotation
 .end .annotation_attr
 
+; Note that quotes are significant
+.field static "boop" F
+
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 6
+; Get the static field value
+	getstatic nanocoat/bytecode/NanoTestGetStaticFDefault/boop F
+	
+; Give the result
+	invokestatic nano/NanoShelf/result(F)V
 	return
 .end method

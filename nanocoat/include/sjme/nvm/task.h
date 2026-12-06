@@ -876,6 +876,9 @@ typedef struct sjme_nvm_task_stackTraceState
 
 	/** The current method. */
 	sjme_nvm_class_methodInfo nowMethod;
+	
+	/** The source code line, if it is known. */
+	sjme_jint sourceLine;
 } sjme_nvm_task_stackTraceState;
 
 /**
