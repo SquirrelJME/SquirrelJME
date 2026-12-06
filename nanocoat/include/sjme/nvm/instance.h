@@ -96,6 +96,9 @@ struct sjme_jbracketJarPackageBase
 
 	/** The library this refers to. */
 	sjme_nvm_rom_library library;
+	
+	/** The cached path string. */
+	sjme_atomic(sjme_jobject) name;
 };
 	
 struct sjme_jbracketPipeBase

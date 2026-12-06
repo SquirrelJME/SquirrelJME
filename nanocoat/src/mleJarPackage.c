@@ -72,6 +72,33 @@ SJME_NVM_MLE_FUNCTION_DECL(equals)
 	return sjme_error_notImplemented(0);
 }
 
+SJME_NVM_MLE_FUNCTION_DECL(libraryPath)
+{
+	sjme_errorCode error;
+	sjme_jbracketJarPackage jarPackage;
+	sjme_jstring string;
+	
+	/* Grab arguments. */
+	jarPackage = (sjme_jbracketJarPackage)argV[0].v.l;
+	
+	/* Check */
+	if (!sjme_nvm_isAR(jarPackage,
+		SJME_NVM_STRUCT_BRACKET_JAR_PACKAGE_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Has this already been determined? */
+	string = (sjme_jstring)sjme_atomic_g(sjme_jobject, &jarPackage->name);
+	if (string != NULL)
+	{
+		argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+		argR->v.l = SJME_AS_JOBJECT(string);
+		return SJME_ERROR_NONE;
+	}
+	
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+
 SJME_NVM_MLE_FUNCTION_DECL(openResourcePipe)
 {
 	sjme_errorCode error;
@@ -252,9 +279,11 @@ SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf) =
 	SJME_NVM_MLE_DEFINE(libraryId,
 		SJME_MD(),
 		SJME_MP()),
+#endif
 	SJME_NVM_MLE_DEFINE(libraryPath,
-		SJME_MD(),
-		SJME_MP()),
+		SJME_MD(SJME_MD_STRING, SJME_MD_JAR_PACKAGE),
+		SJME_MP(SJME_MP_L, SJME_MP_L)),
+#if 0
 	SJME_NVM_MLE_DEFINE(list,
 		SJME_MD(),
 		SJME_MP()),

@@ -117,7 +117,22 @@ typedef sjme_errorCode (*sjme_nvm_rom_libraryInitFunc)(
 	sjme_attrInNotNull sjme_nvm_rom_library inLibrary,
 	sjme_attrInNullable sjme_pointer data);
 
-typedef sjme_errorCode (*sjme_nvm_rom_libraryPathFunc)(void);
+/**
+ * Returns the path to the library.
+ *
+ * @param inLibrary The library to get the path of.
+ * @param outPath The path of the library.
+ * @param outLen The number of bytes for the path.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @throws SJME_ERROR_PATH_NOT_DEFINED If the library does not have a defined
+ * path.
+ * @since 2026/12/06
+ */
+typedef sjme_errorCode (*sjme_nvm_rom_libraryPathFunc)(
+	sjme_attrInNotNull sjme_nvm_rom_library inLibrary,
+	sjme_attrInNotNullBuf(outLen) sjme_lpstr* outPath,
+	sjme_attrInPositive sjme_jint outLen);
 
 /**
  * Access the direct raw data of a given library.
