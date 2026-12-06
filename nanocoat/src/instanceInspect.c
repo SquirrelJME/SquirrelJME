@@ -122,6 +122,23 @@ sjme_errorCode sjme_nvm_instance_arrayCopyJ(
 		destOff < 0 || (destOff + length) < 0)
 		return SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS;
 	
+	/* Copying nothing? */
+	if (length == 0)
+	{
+		/* Only check the opposite array's type. */
+		/* This is always done just in case so that we can actually catch */
+		/* this happening. */
+		if (sjme_error_is(error = sjme_nvm_instance_arrayCheck(
+			srcArray, destArray->e.type)))
+			return sjme_error_default(error);
+		if (sjme_error_is(error = sjme_nvm_instance_arrayCheck(
+			destArray, srcArray->e.type)))
+			return sjme_error_default(error);
+		
+		/* Success! */
+		return SJME_ERROR_NONE;
+	}
+	
 	/* Array access must be valid. */
 	/* Check the opposite array's type. */
 	if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(

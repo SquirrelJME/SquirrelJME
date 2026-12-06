@@ -24,6 +24,7 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayClone)
 	sjme_jarray clone;
 	sjme_jobject copyRef;
 	sjme_jint length, i;
+	sjme_jclass isClass, componentType;
 
 	/* Must be an actual array. */
 	array = (sjme_jarray)argV[0].v.l;
@@ -37,15 +38,28 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayClone)
 
 	/* Remember the length, since we will be locking. */
 	length = array->e.length;
+	
+	/* Get component class details. */
+	isClass = sjme_atomic_g(sjme_jclass, &array->object.isClass);
+	if (isClass == NULL)
+	{
+		error = SJME_ERROR_ILLEGAL_STATE;
+		goto fail_noIsClass;
+	}
+	
+	/* And the component type. */
+	componentType = sjme_atomic_g(sjme_jclass, &isClass->componentType);
+	if (componentType == NULL)
+	{
+		error = SJME_ERROR_ILLEGAL_STATE;
+		goto fail_noComponentType;
+	}
 
 	/* Allocate a new array which uses the same type. */
 	clone = NULL;
 	if (sjme_error_is(error = sjme_nvm_instance_objectArrayNew(
 		SJME_F_T(inFrame), SJME_AS_JARRAYP(&clone),
-		sjme_atomic_g(sjme_jclass, 
-			&sjme_atomic_g(sjme_jclass,
-				&array->object.isClass)->componentType), length)) ||
-				clone == NULL)
+		componentType, length)) || clone == NULL)
 		goto fail_alloc;
 	
 	/* Copy the array values. */
@@ -66,6 +80,8 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayClone)
 
 fail_copy:
 fail_alloc:
+fail_noIsClass:
+fail_noComponentType:
 	sjme_thread_spinLockRelease(&array->object.common.lock, NULL);
 	return sjme_error_vmError(inFrame, error);
 }
