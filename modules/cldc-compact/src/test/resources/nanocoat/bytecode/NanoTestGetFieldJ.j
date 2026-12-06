@@ -12,7 +12,7 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
-		.elem .long_kind "expectedLong" 0.0L
+		.elem .long_kind "expectedLong" 0L
 	.end .annotation
 .end .annotation_attr
 
