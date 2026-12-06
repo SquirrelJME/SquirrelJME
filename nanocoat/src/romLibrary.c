@@ -303,6 +303,31 @@ fail_allocInfos:
 	return sjme_error_default(error);
 }
 
+sjme_errorCode sjme_nvm_rom_libraryPath(
+	sjme_attrInNotNull sjme_nvm_rom_library library,
+	sjme_attrInOutNotNullBuf(outLen) sjme_lpstr outBuf,
+	sjme_attrInPositive sjme_jint outLen)
+{
+	sjme_errorCode error;
+	
+	if (library == NULL || outBuf == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	if (outLen <= 0)
+		return SJME_ERROR_INVALID_ARGUMENT;
+	
+	/* If there is an implementation of this, then use it. */
+	if (library->functions->path != NULL)
+		return library->functions->path(library, outBuf, outLen);
+	
+	/* Otherwise, use the library name. */
+	strncpy(outBuf, library->name, outLen);
+	outBuf[outLen - 1] = '\0';
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
 sjme_errorCode sjme_nvm_rom_libraryRawRead(
 	sjme_attrInNotNull sjme_nvm_rom_library library,
 	sjme_attrOutNotNullBuf(length) sjme_pointer destPtr,
