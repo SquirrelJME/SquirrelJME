@@ -101,10 +101,46 @@ static sjme_errorCode sjme_nvm_class_parseAnnotationValue(
 			break;
 			
 		case SJME_NVM_CLASS_ANNOTATION_TAG_DOUBLE:
+			poolValue = NULL;
+			if (sjme_error_is(error =
+				sjme_nvm_class_readPoolRefIndex(
+				attrStream, inConstPool,
+				SJME_NVM_CLASS_POOL_TYPE_DOUBLE,
+				SJME_JNI_FALSE, &poolValue)) || poolValue == NULL)
+				return sjme_error_default(error);
+			
+			/* Copy value. */
+			value->value.java.v.d = 
+				poolValue->constDouble.value;
+			break;
+			
 		case SJME_NVM_CLASS_ANNOTATION_TAG_FLOAT:
+			poolValue = NULL;
+			if (sjme_error_is(error =
+				sjme_nvm_class_readPoolRefIndex(
+				attrStream, inConstPool,
+				SJME_NVM_CLASS_POOL_TYPE_FLOAT,
+				SJME_JNI_FALSE, &poolValue)) || poolValue == NULL)
+				return sjme_error_default(error);
+			
+			/* Copy value. */
+			value->value.java.v.f = 
+				poolValue->constFloat.value;
+			break;
+			
 		case SJME_NVM_CLASS_ANNOTATION_TAG_LONG:
-			sjme_todo("Impl?");
-			return SJME_ERROR_NOT_IMPLEMENTED;
+			poolValue = NULL;
+			if (sjme_error_is(error =
+				sjme_nvm_class_readPoolRefIndex(
+				attrStream, inConstPool,
+				SJME_NVM_CLASS_POOL_TYPE_LONG,
+				SJME_JNI_FALSE, &poolValue)) || poolValue == NULL)
+				return sjme_error_default(error);
+			
+			/* Copy value. */
+			value->value.java.v.j = 
+				poolValue->constLong.value;
+			break;
 			
 			/* String Constant. */
 		case SJME_NVM_CLASS_ANNOTATION_TAG_STRING:

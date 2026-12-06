@@ -519,27 +519,6 @@ sjme_nvm_value* sjme_nvm_instance_fieldAccessorVS(
 /**
  * Initializes the field chunk.
  * 
- * @param contextThread The context thread.
- * @param instance The instance being initialized.
- * @param chunk The chunk being written into.
- * @param fields The field binds.
- * @param placements The placements being used.
- * @return Any resultant error, if any.
- * @throws SJME_ERROR_FIELD_NOT_DIRECT ...?
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
- * @throws SJME_ERROR_STATIC_STRING_INIT ...?
- * @since 2025/06/21
- */
-sjme_errorCode sjme_nvm_instance_initFields(
-	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject instance,
-	sjme_attrInNotNull sjme_pointer chunk,
-	sjme_attrInNotNull sjme_list(sjme_jfieldID)* fields,
-	sjme_attrInNotNull sjme_nvm_jclass_fields* placements);
-
-/**
- * Initializes the field chunk.
- * 
  * @param chunk The chunk to initialize.
  * @param placements The placements to use.
  * @return Any resultant error, if any.
