@@ -938,6 +938,8 @@ public abstract class Canvas
 	 * @since 2024/03/18
 	 */
 	@Override
+	@SerializedEvent
+	@Async.Execute
 	void __execRevalidate(DisplayState __parent)
 	{
 		// Setup super first
@@ -971,6 +973,8 @@ public abstract class Canvas
 	 * {@inheritDoc}
 	 * @since 2020/09/21
 	 */
+	@SerializedEvent
+	@Async.Execute
 	@SuppressWarnings("SynchronizationOnLocalVariableOrMethodParameter")
 	final void __paint(Graphics __gfx, int __sw, int __sh, int __special)
 	{

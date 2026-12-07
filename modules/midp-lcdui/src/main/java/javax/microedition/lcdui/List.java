@@ -99,7 +99,6 @@ public class List
 		DisplayableState state = this.__state();
 		ScritchInterface scritchApi = state.scritchApi();
 		ScritchListInterface listApi = scritchApi.list();
-		ScritchViewInterface viewApi = scritchApi.view();
 		
 		// Set title
 		this._trackerTitle.set(__title);

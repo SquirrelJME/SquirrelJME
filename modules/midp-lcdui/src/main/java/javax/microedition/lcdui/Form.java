@@ -9,38 +9,54 @@
 
 package javax.microedition.lcdui;
 
+import cc.squirreljme.jvm.mle.scritchui.ScritchInterface;
+import cc.squirreljme.jvm.mle.scritchui.ScritchPanelInterface;
 import cc.squirreljme.jvm.mle.scritchui.brackets.ScritchComponentBracket;
+import cc.squirreljme.jvm.mle.scritchui.brackets.ScritchPanelBracket;
+import cc.squirreljme.jvm.mle.scritchui.brackets.ScritchViewBracket;
 import cc.squirreljme.runtime.cldc.annotation.Api;
 import cc.squirreljme.runtime.cldc.debug.Debugging;
+import cc.squirreljme.runtime.lcdui.SerializedEvent;
+import cc.squirreljme.runtime.lcdui.scritchui.DisplayState;
+import cc.squirreljme.runtime.lcdui.scritchui.DisplayableState;
+import org.jetbrains.annotations.Async;
 
 @Api
 public class Form
 	extends Screen
 {
-	/** The layout policy for this form. */
-	volatile FormLayoutPolicy _layout =
-		new __DefaultFormLayoutPolicy__(this);
+	/** The default layout policy for this form. */
+	final FormLayoutPolicy _defaultLayout;
 	
-	/** Is the layout considered stale? */
-	volatile boolean _staleLayout;
+	/** The ScritchUI API. */
+	final ScritchInterface _scritch;
+	
+	/** The ScritchUI panel to use to store form items. */
+	private final ScritchPanelBracket _scritchPanel;
+	
+	/** The viewport for this component. */
+	private final ScritchViewBracket _scritchView;
+	
+	/** The non-default layout policy for this form. */
+	volatile FormLayoutPolicy _layout;
 	
 	/**
 	 * Initializes an empty form with an optionally specified title.
 	 *
-	 * @param __t The title of the form, may be {@code null}.
+	 * @param __title The title of the form, may be {@code null}.
 	 * @since 2017/08/19
 	 */
 	@Api
-	public Form(String __t)
+	public Form(String __title)
 	{
-		this(__t, null);
+		this(__title, null);
 	}
 	
 	/**
 	 * Initializes a form with the given items and an optionally specified
 	 * title.
 	 *
-	 * @param __t The title of the form, may be {@code null}.
+	 * @param __title The title of the form, may be {@code null}.
 	 * @param __i The items to add to the form.
 	 * @throws IllegalStateException If an item in the form is already owned
 	 * by another container.
@@ -49,31 +65,44 @@ public class Form
 	 * @since 2017/08/19
 	 */
 	@Api
-	public Form(String __t, Item[] __i)
+	public Form(String __title, Item[] __i)
 		throws IllegalStateException, NullPointerException
 	{
-		// Forms just use the titles the same as Displayables
-		try
+		// Defensive copy and check for null items
+		if (__i != null)
 		{
-			this.setTitle(__t);
+			__i = __i.clone();
+			for (int i = 0, n = __i.length; i < n; i++)
+				if (__i[i] == null)
+					throw new NullPointerException("NARG");
 		}
 		
-		// Ignore this if it occurs so that constructing the form does not
-		// end in failure
-		catch (DisplayCapabilityException e)
-		{
-		}
+		// Get the interfaces to set up everything
+		DisplayableState state = this.__state();
+		ScritchInterface scritchApi = state.scritchApi();
+		this._scritch = scritchApi;
+		
+		// Create a panel that will contain all the form elements, this will
+		// be placed into a view that is then scrolled
+		ScritchPanelInterface panelApi = scritchApi.panel();
+		ScritchPanelBracket newPanel = panelApi.panelNew();
+		this._scritchPanel = newPanel;
+		
+		// Setup viewport where the panel will be in
+		ScritchViewBracket newView = Screen.__setupView(scritchApi, newPanel);
+		this._scritchView = newView;
+		
+		// Always initialize a default layout
+		this._defaultLayout = new __DefaultFormLayoutPolicy__(this);
+		this._layout = this._defaultLayout;
+		
+		// Set title
+		this._trackerTitle.set(__title);
 		
 		// Append items in order
 		if (__i != null)
 			for (Item i : __i)
-			{
-				// Check
-				if (i == null)
-					throw new NullPointerException("NARG");
-				
 				this.append(i);
-			}
 	}
 	
 	/**
@@ -216,7 +245,7 @@ public class Form
 	@Override
 	public int getHeight()
 	{
-		throw Debugging.todo();
+		return super.__getHeight();
 	}
 	
 	/**
@@ -243,7 +272,7 @@ public class Form
 	@Override
 	public int getWidth()
 	{
-		throw Debugging.todo();
+		return super.__getWidth();
 	}
 	
 	@Api
@@ -259,7 +288,7 @@ public class Form
 	}
 	
 	@Api
-	public void setItemStateListener(ItemStateListener __a)
+	public void setItemStateListener(ItemStateListener __isl)
 	{
 		throw Debugging.todo();
 	}
@@ -283,7 +312,15 @@ public class Form
 	public void setLayoutPolicy(FormLayoutPolicy __layout)
 		throws IllegalArgumentException
 	{
-		this.__setLayoutPolicy(__layout);
+		/* {@squirreljme.error EB3p The layout belongs to a different
+		form.} */
+		if (__layout != null && __layout.getForm() != this)
+			throw new IllegalArgumentException("EB3p");
+		
+		// Make sure this happens in the event loop as we might need to
+		// update widgets and otherwise
+		this._scritch.eventLoop().loopExecuteWait(
+			new __ExecFormSetLayoutPolicy__(this, __layout));
 	}
 	
 	/**
@@ -302,9 +339,17 @@ public class Form
 		 */
 	}
 	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/07
+	 */
 	@Override
-	ScritchComponentBracket __scritchComponent()
+	void __execRevalidate(DisplayState __parent)
 	{
+		// Setup super first
+		super.__execRevalidate(__parent);
+		
+		// Arrange all the items on the form
 		throw Debugging.todo();
 	}
 	
@@ -318,28 +363,32 @@ public class Form
 	 * does not match this form.
 	 * @since 2021/11/26
 	 */
-	private void __setLayoutPolicy(FormLayoutPolicy __layout)
+	@SerializedEvent
+	@Async.Execute
+	final void __execSetLayoutPolicy(FormLayoutPolicy __layout)
 		throws IllegalArgumentException
 	{
 		// Initialize back to the default?
 		if (__layout == null)
-		{
-			if (this.getLayoutPolicy() != null)
-			{
-				this._layout = new __DefaultFormLayoutPolicy__(this);
-				this._staleLayout = true;
-			}
-			
-			return;
-		}
+			this._layout = this._defaultLayout;
 		
-		/* {@squirreljme.error EB3p The layout belong to a different form.} */
-		if (__layout.getForm() != this)
-			throw new IllegalArgumentException("EB3p");
+		// Otherwise a new layout
+		else
+			this._layout = __layout;
 		
-		// Set and make stale
-		this._layout = __layout;
-		this._staleLayout = true;
+		// Revalidate this form to rearrange itself accordingly
+		this.__execRevalidate(this.__state().currentDisplay());
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/07
+	 */
+	@Override
+	ScritchComponentBracket __scritchComponent()
+	{
+		// Return the form's container
+		return this._scritchPanel;
 	}
 }
 

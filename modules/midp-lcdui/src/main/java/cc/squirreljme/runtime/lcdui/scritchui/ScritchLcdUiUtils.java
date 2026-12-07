@@ -56,7 +56,8 @@ public final class ScritchLcdUiUtils
 		ScritchPanelBracket panel = __state.panel;
 		ScritchInterface scritchApi = __state.scritchApi;
 		
-		// Use the actual panel size here
+		// Use the actual panel size of the Display (and not the Screen's
+		// component)
 		DisplayState display = __state.currentDisplay();
 		if (display != null)
 		{
