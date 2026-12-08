@@ -68,6 +68,27 @@ SJME_NVM_MLE_FUNCTION_DECL(classPath)
 
 SJME_NVM_MLE_FUNCTION_DECL(equals)
 {
+	sjme_jbracketJarPackage a, b;
+	
+	/* Grab arguments. */
+	a = (sjme_jbracketJarPackage)argV[0].v.l;
+	b = (sjme_jbracketJarPackage)argV[1].v.l;
+	
+	/* Must be both jar packages. */
+	if (!sjme_nvm_isAR(a,
+		SJME_NVM_STRUCT_BRACKET_JAR_PACKAGE_INSTANCE) ||
+		!sjme_nvm_isAR(b,
+			SJME_NVM_STRUCT_BRACKET_JAR_PACKAGE_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Are these the same library? */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = (a->library == b->library ? 1 : 0);
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(libraries)
+{
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
@@ -297,10 +318,10 @@ SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf) =
 	SJME_NVM_MLE_DEFINE(equals,
 		SJME_MD(SJME_MD_Z, SJME_MD_JAR_PACKAGE SJME_MD_JAR_PACKAGE),
 		SJME_MP(SJME_MP_I, SJME_MP_I SJME_MP_I)),
-#if 0
 	SJME_NVM_MLE_DEFINE(libraries,
-		SJME_MD(),
-		SJME_MP()),
+		SJME_MD(SJME_MD_A(SJME_MD_JAR_PACKAGE), SJME_MDMP___NO_ARGS__),
+		SJME_MP(SJME_MP_L, SJME_MDMP___NO_ARGS__)),
+#if 0
 	SJME_NVM_MLE_DEFINE(libraryId,
 		SJME_MD(),
 		SJME_MP()),
