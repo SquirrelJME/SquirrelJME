@@ -39,6 +39,7 @@ is used, refer to that for library bring-ins.
    * Generic keycode translator for MIDP2 vendor keycodes.
    * Additional DoJa `PhoneSystem` stubs.
    * Additional work on DoJa's `Image`, `Sprite` and `Graphics` classes
+   * Some fixes to `PNGReader`
  * _"crystalct"_
    * RatufaCoat updates related to LibRetro:
      * PS3 Toolchain updates.

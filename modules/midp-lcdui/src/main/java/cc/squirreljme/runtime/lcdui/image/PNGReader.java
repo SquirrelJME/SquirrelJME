@@ -247,14 +247,15 @@ public class PNGReader
 		
 		/* {@squirreljme.error EB0v No image data has been loaded.} */
 		int[] argb = this._argb;
-		if (argb == null)
+		if (argb == null || imageChunk == null)
 			throw new IOException("EB0v");
 		
 		// Is an alpha channel being used?
 		if (!this._hasAlpha)
 		{
 			// Force all pixels to opaque
-			Arrays.fill(argb, 0xFF_000000);
+			for (int i = 0; i < argb.length; i++)
+				argb[i] |= 0xFF_000000;
 			
 			// Make all pixels opaque in the palette
 			int[] palette = this._palette;
@@ -454,7 +455,7 @@ public class PNGReader
 		combination. (The color type; The bit depth)} */
 		if ((bitDepth < 8 && (colorType != __PNGConst__.COLORTYPE_GRAYSCALE && 
 				colorType != __PNGConst__.COLORTYPE_INDEXED)) ||
-			(bitDepth > 8 && colorType != __PNGConst__.COLORTYPE_INDEXED))
+			(bitDepth > 8 && colorType == __PNGConst__.COLORTYPE_INDEXED))
 			throw new IOException(String.format("EB12 %d %d", colorType,
 				bitDepth));
 			
@@ -512,8 +513,10 @@ public class PNGReader
 			// later
 			int[] palette = new int[numColors];
 			for (int i = 0; i < numColors; i++)
-				palette[i] = ((int)(((double)i / (double)numColors) * 255.0)) |
-					0xFF_000000;
+			{
+				int gray = (i * 255) / (numColors - 1);
+				palette[i] = 0xFF000000 | (gray << 16) | (gray << 8) | gray;
+			}
 			
 			// Set
 			this._palette = palette;
@@ -589,34 +592,50 @@ public class PNGReader
 		int[] palette = this._palette;
 		int width = this._width;
 		int height = this._height;
-		int limit = width * height;
 		int bitDepth = this._bitDepth;
 		int bitMask = (1 << bitDepth) - 1;
-		int numPals = (palette != null ? palette.length : 0);
-		int hiShift = (8 - bitDepth);
-		int hiMask = bitMask << hiShift;
 		
 		// Do not translate paletted colors, get their raw index values?
-		boolean wantIndexed = this._wantIndexed;
+		boolean wantIndexed = __idx && this._wantIndexed;
+		int paletteSize = (__idx ? this._numColors : palette.length);
+
+		int o = 0;
 		
-		// Read of multiple bits
-		for (int o = 0;;)
+		// Indexed images must be read row-by-row due to possible padding. Any
+		// remaining bits at the last byte of a scanline must be ignored since
+		// their contents are undefined.
+		for (int y = 0; y < height; y++)
 		{
-			// Read and check EOF
-			int v = __dis.read();
-			if (v < 0)
-				break;
-			
-			// Handle each bit
-			for (int b = 0; b < 8 && o < limit; b += bitDepth, v <<= bitDepth)
+			int remainingBits = 0;
+			int v = 0;
+
+			for (int x = 0; x < width; x++)
 			{
-				int index = ((v & hiMask) >>> hiShift) % numPals;
+				if (remainingBits == 0)
+				{
+					// Has any byte hit EOF? Notify as a decode error.
+					v = __dis.read();
+					if (v < 0)
+					{
+						Debugging.notice("PNG has truncated pixel data.");
+						break;
+					}
 				
-				if (wantIndexed)
-					argb[o++] = index;
-				else
-					argb[o++] = palette[index];
+					remainingBits = 8;
+				}
+				
+				remainingBits -= bitDepth;
+				int index = (v >>> remainingBits) & bitMask;
+
+				// Referencing an invalid palette index is a decode error.
+				if (index >= paletteSize)
+					throw new IOException("Invalid palette index: " + index);
+				
+				argb[o++] = (wantIndexed ? index : palette[index]);
 			}
+
+			// We don't care about whatever remains in the "v" packed byte, as
+			// it's all padding and must be ignored.
 		}
 	}
 	
@@ -651,9 +670,12 @@ public class PNGReader
 			int b = __dis.read() & __PNGConst__.SIGN_MASK;
 			int a = (__alpha ? (__dis.read() & __PNGConst__.SIGN_MASK) : 0xFF);
 			
-			// Have any hit EOF? Just need to OR all the bits
+			// Has any byte hit EOF? Notify as a decode error.
 			if ((r | g | b | a) < 0)
+			{
+				Debugging.notice("PNG has truncated RGB data.");
 				break;
+			}
 			
 			// Write pixel
 			argb[o] = (a << 24) | (r << 16) | (g << 8) | b;
@@ -684,13 +706,17 @@ public class PNGReader
 		for (int o = 0; o < limit;)
 		{
 			// Read in all values, the mask is used to keep the sign bit in
-			// place but also cap the value to 255!
-			int a = __dis.read() & __PNGConst__.SIGN_MASK;
+			// place but also cap the value to 255! PNG Type 4 stores gray and
+			// then alpha.
 			int y = __dis.read() & __PNGConst__.SIGN_MASK;
+			int a = __dis.read() & __PNGConst__.SIGN_MASK;
 			
-			// Have any hit EOF? Just need to OR all the bits
-			if ((a | y) < 0)
+			// Has any byte hit EOF? Notify as a decode error.
+			if ((y | a) < 0)
+			{
+				Debugging.notice("PNG has truncated gray-alpha data.");
 				break;
+			}
 			
 			// Write pixel
 			argb[o++] = (a << 24) | (y << 16) | (y << 8) | y;
@@ -753,7 +779,9 @@ public class PNGReader
 				// treated as zero.
 				
 				// The current byte being filtered
-				int x = __in.read() & 0xFF;
+				int x = __in.read();
+				if (x < 0)
+					Debugging.notice("PNG has truncated filter data.");
 				
 				// The byte to the left of (x, y) [-1, 0]
 				int a = (vX <= 0 ?
@@ -823,4 +851,3 @@ public class PNGReader
 		return rv;
 	}
 }
-
