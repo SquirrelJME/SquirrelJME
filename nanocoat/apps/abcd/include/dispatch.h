@@ -20,6 +20,7 @@
 #include "sjme/native.h"
 #include "sjme/stdTypes.h"
 #include "sjme/tokenUtils.h"
+#include "sjme/path.h"
 
 /* Anti-C++. */
 #ifdef __cplusplus
@@ -151,6 +152,24 @@ sjme_abcd_command_declare(zip);
 #pragma endregion(commands)
 	
 /**
+ * Locates the dispatch information by name.
+ * 
+ * @param dispatchInfo The dispatch information.
+ * @param compareFunc The comparison function.
+ * @param againstName The function to locate.
+ * @param outTarget The resultant target dispatch.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NOT_MATCHED If the function was not found.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/10
+ */
+sjme_errorCode sjme_abcd_byName(
+	sjme_attrInNotNull const sjme_dispatch_info* dispatchInfo,
+	sjme_attrInNotNull sjme_path_nameCompareFunc compareFunc,
+	sjme_attrInNotNull sjme_lpcstr againstName,
+	sjme_attrOutNotNull const sjme_dispatch_info** outTarget);
+	
+/**
  * Dispatches and executes the given command.
  * 
  * @param nal The native abstraction layer to use.
@@ -164,6 +183,19 @@ sjme_errorCode sjme_abcd_main(
 	sjme_attrInNotNull const sjme_nal* nal, 
 	sjme_attrInPositive sjme_jint argc,
 	sjme_attrInNotNull sjme_lpcstr* argv);
+	
+/**
+ * Prints help information for dispatch arguments.
+ * 
+ * @param nal The NAL to use, if not the default.
+ * @param dispatchInfo The dispatch information to print.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/10
+ */
+sjme_errorCode sjme_abcd_printHelp(
+	sjme_attrInNullable const sjme_nal* nal,
+	sjme_attrInNotNull const sjme_dispatch_info* dispatchInfo);
 	
 /*--------------------------------------------------------------------------*/
 

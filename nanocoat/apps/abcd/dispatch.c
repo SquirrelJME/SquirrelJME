@@ -35,6 +35,7 @@ static const sjme_dispatch_info sjme_abcd_dispatch[] =
 	SJME_DISPATCH(doja_g),
 	SJME_DISPATCH(eclipse),
 	SJME_DISPATCH(emulator),
+	SJME_DISPATCH(gterm),
 	SJME_DISPATCH(iconv),
 	SJME_DISPATCH(jadtool),
 	SJME_DISPATCH(jar),
@@ -67,7 +68,6 @@ static sjme_errorCode sjme_abcd_byArgZero(
 	sjme_path path;
 	const sjme_path_style* pathStyle;
 	sjme_lpcstr baseName;
-	const sjme_dispatch_info* check;
 	
 	if (outTarget == NULL || nal == NULL || argv == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -104,14 +104,30 @@ static sjme_errorCode sjme_abcd_byArgZero(
 		return SJME_ERROR_NOT_MATCHED;
 	
 	/* Go through and find anything that matches. */
-	for (check = &sjme_abcd_dispatch[0]; check->name != NULL; check++)
-		if (0 == pathStyle->nameCompare(baseName, check->name))
+	return sjme_abcd_byName(&sjme_abcd_dispatch[0],
+		pathStyle->nameCompare, baseName, outTarget);
+}
+
+sjme_errorCode sjme_abcd_byName(
+	sjme_attrInNotNull const sjme_dispatch_info* dispatchInfo,
+	sjme_attrInNotNull sjme_path_nameCompareFunc compareFunc,
+	sjme_attrInNotNull sjme_lpcstr againstName,
+	sjme_attrOutNotNull const sjme_dispatch_info** outTarget)
+{
+	const sjme_dispatch_info* check;
+	
+	if (dispatchInfo == NULL || compareFunc == NULL || againstName == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Go through and find anything that matches. */
+	for (check = dispatchInfo; check->name != NULL; check++)
+		if (0 == compareFunc(againstName, check->name))
 		{
 			*outTarget = check;
 			return SJME_ERROR_NONE;
 		}
 	
-	/* Found nothing. */
+	/* Not found. */
 	return SJME_ERROR_NOT_MATCHED;
 }
 
@@ -122,7 +138,7 @@ sjme_errorCode sjme_abcd_main(
 {
 	sjme_errorCode error;
 	const sjme_dispatch_info* target;
-	sjme_jint i;
+	sjme_jint i, skip;
 	
 	if (argc < 0 || argv == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -135,6 +151,9 @@ sjme_errorCode sjme_abcd_main(
 	/* Fallback to default NAL if unspecified. */
 	if (nal == NULL)
 		nal = &sjme_nal_default;
+	
+	/* Default to no argument skip. */
+	skip = 0;
 	
 	/* Try to find a dispatch target based on the first command argument, */
 	/* that is the executable is renamed or symlinked to the command that */
@@ -150,7 +169,55 @@ sjme_errorCode sjme_abcd_main(
 		/* Make sure it is cleared. */
 		target = NULL;
 	}
+	
+	/* Do we still need to find the command? */
+	if (target == NULL)
+	{
+		/* Missing second level command? */
+		if (argc < 2 || argv[1] == NULL || argv[1][0] == '\0')
+		{
+			error = SJME_ERROR_INVALID_ARGUMENT;
+			goto fail_noArg;
+		}
+		
+		/* Look at argv[1]. */
+		if (sjme_error_is(error = sjme_abcd_byName(&sjme_abcd_dispatch[0],
+			strcasecmp, argv[1], &target)) || target == NULL)
+			goto fail_locate;
+		
+		/* We do skip the first argument. */
+		skip = 1;
+	}
+	
+	/* Sanity check. */
+	if (target == NULL || target->main == NULL)
+		goto fail_sanity;
+	
+	/* Forward to dispatch handler. */
+	return target->main(nal, argc - skip, &argv[skip]);
+	
+fail_sanity:
+fail_locate:
+fail_noArg:
+	/* Print usage before failing, if an invalid arg. */
+	if (error == SJME_ERROR_INVALID_ARGUMENT ||
+		error == SJME_ERROR_NOT_MATCHED)
+		sjme_abcd_printHelp(nal, &sjme_abcd_dispatch[0]);
+	
+	return sjme_error_default(error);
+}
 
+sjme_errorCode sjme_abcd_printHelp(
+	sjme_attrInNullable const sjme_nal* nal,
+	sjme_attrInNotNull const sjme_dispatch_info* dispatchInfo)
+{
+	if (dispatchInfo == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Use default NAL? */
+	if (nal == NULL)
+		nal = &sjme_nal_default;
+	
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }

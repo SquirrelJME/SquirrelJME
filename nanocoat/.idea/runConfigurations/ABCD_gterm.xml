@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ABCD gterm" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="gterm" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="true" PASS_PARENT_ENVS_2="true" PROJECT_NAME="SquirrelJME" TARGET_NAME="AppAncientBuildContraptionDevice" CONFIG_NAME="Debug" RUN_TARGET_PROJECT_NAME="SquirrelJME" RUN_TARGET_NAME="AppAncientBuildContraptionDevice">
+    <method v="2">
+      <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+    </method>
+  </configuration>
+</component>
