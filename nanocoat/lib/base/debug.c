@@ -64,14 +64,24 @@ sjme_jboolean sjme_debug_abort(sjme_errorCode error)
 #if SJME_CONFIG_WINDOWS_VERSION_NT_LEAST(SJME_CONFIG_WINDOWS_VERSION_NT_4)
 	PPEB peb;
 #endif
-
+	
 	/* Only trigger abort once. */
 	if (sjme_atomic_cs(sjme_jint, &didAbort, 0, 1))
 	{
+		/* Emit message for this, skip the banner for TODOs. */
+		if (error != SJME_ERROR_NOT_IMPLEMENTED)
+			sjme_emitB(
+				"**********************************************************");
+		sjme_emitB("SquirrelJME Abort: %d", (int)error);
+		
 		/* Use specific abort handler? */
 		if (sjme_debug_handlers != NULL && sjme_debug_handlers->abort != NULL)
 			if (sjme_debug_handlers->abort(error))
 				return SJME_JNI_TRUE;
+		
+		/* End the banner. */
+		sjme_emitB(
+			"**********************************************************");
 
 #if SJME_CONFIG_WINDOWS_VERSION_NT_LEAST(SJME_CONFIG_WINDOWS_VERSION_NT_4)
 		/* When running tests without a debugger this will pop up about 1000 */
@@ -425,13 +435,14 @@ void sjme_todoR(sjme_lpcstr file, int line,
 	
 	va_start(list, message);
 	
+	sjme_emitB("**********************************************************");
 	sjme_genericMessage(file, line, func, "TD TODO HIT", message,
 		list);
 		
 	va_end(list);
 	
 	/* Exit and stop. */
-	if (sjme_debug_abort(SJME_ERROR_UNKNOWN_NEGATIVE))
+	if (sjme_debug_abort(SJME_ERROR_NOT_IMPLEMENTED))
 		sjme_debug_exit(EXIT_FAILURE);
 }
 
