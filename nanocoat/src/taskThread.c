@@ -391,6 +391,10 @@ sjme_errorCode sjme_nvm_task_threadInit(
 	sjme_jint freeSlot, i, n;
 	sjme_pointer storage;
 	sjme_jclass threadType;
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	sjme_nvm_snapshot snapshot;
+	sjme_nvm_snapshot_thread snapshotThread;
+#endif
 
 	if (inTask == NULL || inThread == NULL || threadName == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -424,6 +428,24 @@ sjme_errorCode sjme_nvm_task_threadInit(
 		&inThread->storeFile, storage, SJME_NVM_THREAD_STACK_SIZE)) ||
 		inThread->storeFile == NULL)
 		goto fail_initFile;
+
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	/* Initialize the snapshot storage. */
+	snapshot = sjme_atomic_g(sjme_nvm_snapshot, &inState->globals.snapshot);
+	if (snapshot != NULL)
+	{
+		/* Spawn new thread. */
+		snapshotThread = NULL;
+		if (sjme_error_is(error = sjme_nvm_snapshot_threadNew(
+			snapshot, &snapshotThread, inThread->threadName, 
+			inThread->threadId)) || snapshotThread == NULL)
+			goto fail_newSnapshot;
+		
+		/* Store it. */
+		sjme_atomic_cs(sjme_nvm_snapshot_thread, &inThread->snapshot,
+			NULL, snapshotThread);
+	}
+#endif
 
 	/* Lock state on the task. */
 	if (sjme_error_is(error = sjme_thread_spinLockGrab(
@@ -551,6 +573,7 @@ fail_initFile:
 fail_allocStorage:
 	sjme_alloc_free(storage);
 
+fail_newSnapshot:
 fail_loadThreadClass:
 fail_alreadyInit:
 fail_lockThread:

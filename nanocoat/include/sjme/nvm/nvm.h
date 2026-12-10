@@ -500,7 +500,7 @@ typedef struct sjme_nvm_stateGlobals
 	sjme_atomic(sjme_nvm_rom_swmManager) swmManager;
 	
 	/** Current snapshot state. */
-	sjme_atomic(sjme_nvm_snapshotP) snapshot;
+	sjme_atomic(sjme_nvm_snapshot) snapshot;
 } sjme_nvm_stateGlobals;
 	
 struct sjme_nvm_stateBase

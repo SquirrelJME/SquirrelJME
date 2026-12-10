@@ -19,6 +19,7 @@
 #include "sjme/config.h"
 #include "sjme/error.h"
 #include "sjme/native.h"
+#include "sjme/path.h"
 #include "sjme/stdTypes.h"
 #include "sjme/stream.h"
 
@@ -36,24 +37,46 @@ extern "C"
 /*--------------------------------------------------------------------------*/
 
 /**
- * Stores the snapshot state for a given thread.
+ * Stores the current snapshot state.
  * 
- * @since 2026/12/06
+ * @since 2026/12/05
  */
-typedef struct sjme_nvm_snapshot_thread sjme_nvm_snapshot_thread;
+typedef struct sjme_nvm_snapshotBase sjme_nvm_snapshotBase;
 	
 /**
  * Stores the current snapshot state.
  * 
  * @since 2026/12/05
  */
-typedef struct sjme_nvm_snapshot
+typedef sjme_nvm_snapshotBase* sjme_nvm_snapshot;
+	
+/**
+ * Stores the snapshot state for a given thread.
+ * 
+ * @since 2026/12/06
+ */
+typedef struct sjme_nvm_snapshot_threadBase sjme_nvm_snapshot_threadBase;
+	
+/**
+ * Stores the snapshot state for a given thread.
+ * 
+ * @since 2026/12/06
+ */
+typedef sjme_nvm_snapshot_threadBase* sjme_nvm_snapshot_thread;
+	
+struct sjme_nvm_snapshotBase
 {
+	/** The allocation pool to use. */
+	sjme_alloc_pool allocPool;
+	
 	/** The native abstraction layer to use for timing. */
 	const sjme_nal* nal;
-} sjme_nvm_snapshot;
 	
-struct sjme_nvm_snapshot_thread
+	/** The path to write to. */
+	sjme_path writePath;
+};
+	
+struct sjme_nvm_snapshot_threadBase
 {
 	/** The native abstraction layer to use for timing. */
 	const sjme_nal* nal;
@@ -63,11 +86,9 @@ struct sjme_nvm_snapshot_thread
 };
 
 #define sjme_atomic_type sjme_nvm_snapshot
-#define sjme_atomic_refs 1
 #include "sjme/atomicTemplate.h" /* NOLINT */
 
 #define sjme_atomic_type sjme_nvm_snapshot_thread
-#define sjme_atomic_refs 1
 #include "sjme/atomicTemplate.h" /* NOLINT */
 	
 /*--------------------------------------------------------------------------*/
@@ -75,6 +96,24 @@ struct sjme_nvm_snapshot_thread
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 
 /*--------------------------------------------------------------------------*/
+	
+/**
+ * Allocates a new snapshot.
+ * 
+ * @param allocPool The allocation pool to use.
+ * @param nal The native abstraction layer to use, if not the default.
+ * @param inPath The path of the snapshot file, if @c NULL then this will
+ * be @code squirreljme.nps @endcode .
+ * @param outSnapshot The resultant snapshot.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/09
+ */
+sjme_errorCode sjme_nvm_snapshot_new(
+	sjme_attrInNotNull sjme_alloc_pool allocPool,
+	sjme_attrInNullable const sjme_nal* nal,
+	sjme_attrInNullable sjme_lpcstr inPath,
+	sjme_attrOutNotNull sjme_nvm_snapshot* outSnapshot);
 	
 /**
  * Enters a frame within a thread being profiled.
@@ -90,7 +129,7 @@ struct sjme_nvm_snapshot_thread
  * @since 2026/12/06
  */
 sjme_errorCode sjme_nvm_snapshot_threadEnter(
-	sjme_attrInNotNull sjme_nvm_snapshot_thread* snapshotThread,
+	sjme_attrInNotNull sjme_nvm_snapshot_thread snapshotThread,
 	sjme_attrInNullable const sjme_jlong* inNanos,
 	sjme_attrInNotNull sjme_lpcstr inClass,
 	sjme_attrInNotNull sjme_lpcstr inMethodName,
@@ -107,8 +146,25 @@ sjme_errorCode sjme_nvm_snapshot_threadEnter(
  * @since 2026/12/06
  */
 sjme_errorCode sjme_nvm_snapshot_threadExit(
-	sjme_attrInNotNull sjme_nvm_snapshot_thread* snapshotThread,
+	sjme_attrInNotNull sjme_nvm_snapshot_thread snapshotThread,
 	sjme_attrInNullable const sjme_jlong* inNanos);
+	
+/**
+ * Initializes a new thread for the snapshot.
+ * 
+ * @param snapshot The owning snapshot.
+ * @param outSnapshotThread The resultant snapshot thread storage.
+ * @param inThreadName The name of the thread.
+ * @param inThreadId The identifier of the thread
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/09
+ */
+sjme_errorCode sjme_nvm_snapshot_threadNew(
+	sjme_attrInNotNull sjme_nvm_snapshot snapshot,
+	sjme_attrInNotNull sjme_nvm_snapshot_thread* outSnapshotThread,
+	sjme_attrInNullable sjme_lpcstr inThreadName,
+	sjme_attrInValue sjme_jint inThreadId);
 	
 /**
  * Writes the snapshot to the given stream.
@@ -120,8 +176,8 @@ sjme_errorCode sjme_nvm_snapshot_threadExit(
  * @since 2026/12/06
  */
 sjme_errorCode sjme_nvm_snapshot_writeTo(
-	sjme_attrInNotNull sjme_nvm_snapshot* snapshot,
-	sjme_attrInNotNull sjme_stream_output* output);
+	sjme_attrInNotNull sjme_nvm_snapshot snapshot,
+	sjme_attrInNotNull sjme_stream_output output);
 
 /*--------------------------------------------------------------------------*/
 	

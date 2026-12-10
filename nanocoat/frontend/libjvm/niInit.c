@@ -481,7 +481,9 @@ fail_nvmParseArgs:
 fail_noMemory:
 
 	/* Notice. */
-	sjme_messageB("SquirrelJME Error: %d", error);
+	sjme_emitB("**********************************************************");
+	sjme_emitB("SquirrelJME JNI_CreateJavaVM() Error: %d", error);
+	sjme_emitB("**********************************************************");
 
 	if (error == SJME_ERROR_OUT_OF_MEMORY)
 		return JNI_ENOMEM;

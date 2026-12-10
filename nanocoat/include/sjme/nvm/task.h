@@ -837,6 +837,9 @@ struct sjme_nvm_threadBase
 	/** The native thread, if applicable. */
 	sjme_atomic(sjme_thread) nativeThread;
 	
+	/** The name of this thread. */
+	sjme_cchar threadName[SJME_BUF_SIZE_THREAD_NAME];
+	
 	/** The thread ID. */
 	sjme_jint threadId;
 
@@ -877,7 +880,7 @@ struct sjme_nvm_threadBase
 	sjme_atomic(sjme_jint) priority;
 	
 	/** Thread snapshot state. */
-	sjme_atomic(sjme_nvm_snapshot_threadP)* snapshot;
+	sjme_atomic(sjme_nvm_snapshot_thread) snapshot;
 };
 
 /**

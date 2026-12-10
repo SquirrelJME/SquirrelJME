@@ -564,6 +564,12 @@ sjme_errorCode sjme_nvm_boot(
 		(sjme_pointer*)&result->initTaskConfig)) ||
 		result->initTaskConfig == NULL)
 		goto fail_allocInitTaskConfig;
+	
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	/* If a snapshot is being generated, set that. */
+	sjme_atomic_cs(sjme_nvm_snapshot, &result->globals.snapshot,
+		NULL, result->bootParamCopy->snapshot);
+#endif
 
 	/* Can only use one or the other to get the class path. */
 	if (result->bootParamCopy->runTarget.byId != NULL &&
@@ -1328,11 +1334,18 @@ sjme_errorCode sjme_nvm_parseCommandLine(
 		}
 		
 		/* -Xsnapshot:(path-to-nps) */
+		/* or -Xsnapshot with no path provided. */
 		else if (sjme_charSeq_startsWithUtfR(&argSeq,
-			"-Xsnapshot:"))
+			"-Xsnapshot:") ||
+			sjme_charSeq_equalsUtfR(&argSeq, "-Xsnapshot"))
 		{
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
-			sjme_todo("Impl? %s", argv[argAt]);
+			if (sjme_error_is(error = sjme_nvm_snapshot_new(allocPool,
+				nal, (argv[argAt][10] == ':' ? &argv[argAt][11] : NULL),
+				&outParam->snapshot)) || outParam->snapshot == NULL)
+					return sjme_error_default(error);
+#else
+			sjme_emitB("-Xsnapshot support not enabled.")
 #endif
 		}
 		

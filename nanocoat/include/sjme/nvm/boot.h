@@ -167,6 +167,9 @@ struct sjme_nvm_bootParam
 	
 	/** In low power mode? */
 	sjme_jboolean lowPower;
+	
+	/** The snapshot to write to. */
+	sjme_nvm_snapshot snapshot;
 };
 
 /**

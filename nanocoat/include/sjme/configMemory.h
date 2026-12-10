@@ -37,8 +37,11 @@ extern "C"
 /** A sufficient number of bytes to store a class name. */
 #define SJME_BUF_SIZE_CLASS_NAME 64
 	
-/* Sufficient for: -18446744073709551616 */
+/** Sufficient for: -18446744073709551616 */
 #define SJME_BUF_SIZE_NUMBER 24
+	
+/** Sufficient number of bytes to store a thread name. */
+#define SJME_BUF_SIZE_THREAD_NAME 24
 
 #if defined(SJME_CONFIG_HAS_LOW_MEMORY)
 	/** Default amount of tiny auxiliary memory (1MiB). */
