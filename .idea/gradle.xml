@@ -61,6 +61,7 @@
             <option value="$PROJECT_DIR$/modules/midp-lcdui" />
             <option value="$PROJECT_DIR$/modules/profile-meep" />
             <option value="$PROJECT_DIR$/modules/scritch-ui" />
+            <option value="$PROJECT_DIR$/modules/system-app-demo-benchmark" />
             <option value="$PROJECT_DIR$/modules/system-app-demo-hello" />
             <option value="$PROJECT_DIR$/modules/system-app-demo-lcdui" />
             <option value="$PROJECT_DIR$/modules/system-app-demo-rts-game" />

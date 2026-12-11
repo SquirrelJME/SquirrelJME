@@ -1,0 +1,20 @@
+import cc.squirreljme.plugin.swm.JavaMEMidletType
+
+description = "Performs various benchmarks to locate and test areas for " +
+	"optimization."
+version = rootProject.version
+
+squirreljme
+{
+	javaDocErrorCode = "BM"
+	swmType = JavaMEMidletType.APPLICATION
+	swmName = "Benchmark"
+	swmVendor = "Stephanie Gawroriski"
+	mainClass = "cc.squirreljme.demo.benchmark.Main"
+	tags += "demo"
+}
+
+dependencies
+{
+	implementation project(":modules:cldc-compact")
+}
