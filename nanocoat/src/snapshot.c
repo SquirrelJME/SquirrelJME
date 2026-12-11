@@ -11,6 +11,9 @@
 
 /*--------------------------------------------------------------------------*/
 
+/** The size that the thread list grows by. */
+#define SJME_SNAPSHOT_GROW_SIZE 16
+
 #define sjme_atomic_type sjme_nvm_snapshot
 #include "sjme/atomicTemplateC.h" /* NOLINT */
 
@@ -131,11 +134,61 @@ sjme_errorCode sjme_nvm_snapshot_threadNew(
 	sjme_attrInNullable sjme_lpcstr inThreadName,
 	sjme_attrInValue sjme_jint inThreadId)
 {
+	sjme_errorCode error;
+	sjme_nvm_snapshot_thread result;
+	
 	if (snapshot == NULL || outSnapshotThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	/* Allocate result. */
+	result = NULL;
+	if (sjme_error_is(error = sjme_alloc(snapshot->allocPool,
+		sizeof(*result), (sjme_pointer*)&result)) || result == NULL)
+		goto fail_alloc;
+	
+	/* Set thread details. */
+	result->threadId = inThreadId;
+	result->logicalId = sjme_atomic_ga(sjme_jint, &snapshot->nextLogicalId,
+		1);
+	
+	/* Set thread name, or use a default. */
+	if (inThreadName != NULL)
+		strncpy(result->threadName, inThreadName, SJME_BUF_SIZE_SYMBOL - 1);
+	else
+		snprintf(result->threadName, SJME_BUF_SIZE_SYMBOL - 1,
+			"Thread+%"PRId32"#%08"PRIx32,
+			result->logicalId, result->threadId);
+	result->threadName[SJME_BUF_SIZE_SYMBOL - 1] = '\0';
+	
+	/* Lock the snapshot. */
+	if (sjme_error_is(error = sjme_thread_spinLockGrab(&snapshot->lock)))
+		goto fail_lock;
+	
+	/* Inject/grow the list as needed. */
+	if (sjme_error_is(error = sjme_list_injectGrow(snapshot->allocPool,
+		SJME_SNAPSHOT_GROW_SIZE, &snapshot->threads, result,
+		sjme_nvm_snapshot_thread, 0)))
+		goto fail_inject;
+	
+	/* Release the lock. */
+	if (sjme_error_is(error = sjme_thread_spinLockRelease(&snapshot->lock,
+		NULL)))
+		goto fail_unlock;
+	
+	/* Return the result. */
+	*outSnapshotThread = result;
+	return SJME_ERROR_NONE;
+	
+fail_inject:
+	/* Release lock before failing. */
+	sjme_thread_spinLockRelease(&snapshot->lock, NULL);
+	
+fail_unlock:
+fail_lock:
+fail_alloc:
+	if (result != NULL)
+		sjme_alloc_free(result);
+	return sjme_error_default(error);
 }
 
 sjme_errorCode sjme_nvm_snapshot_writeTo(

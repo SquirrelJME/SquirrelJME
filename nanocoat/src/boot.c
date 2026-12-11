@@ -567,8 +567,9 @@ sjme_errorCode sjme_nvm_boot(
 	
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 	/* If a snapshot is being generated, set that. */
-	sjme_atomic_cs(sjme_nvm_snapshot, &result->globals.snapshot,
-		NULL, result->bootParamCopy->snapshot);
+	if (result->bootParamCopy->snapshot != NULL)
+		sjme_atomic_s(sjme_nvm_snapshot, &result->globals.snapshot,
+			result->bootParamCopy->snapshot);
 #endif
 
 	/* Can only use one or the other to get the class path. */

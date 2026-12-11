@@ -17,6 +17,7 @@
 #include "sjme/nvm/cleanup.h"
 #include "sjme/nvm/instanceInspect.h"
 #include "sjme/nvm/taskStore.h"
+#include "sjme/nvm/snapshot.h"
 
 static sjme_errorCode sjme_nvm_task_stackReframe(
 	sjme_attrInNotNull sjme_nvm inState,
@@ -63,6 +64,10 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 #define ARG_BUF_SIZE 128
 	sjme_jint argBufLen;
 	sjme_cchar argBuf[ARG_BUF_SIZE];
+#endif
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	sjme_nvm_snapshot_thread snapshotThread;
+	sjme_nvm_class_info classInfo;
 #endif
 	
 	if (inThread == NULL || outFrame == NULL || inMethod == NULL ||
@@ -234,6 +239,26 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 		sjme_charSeq_tempUtf(targetInfo->type->seq),
 		argBuf);
 #undef ARG_BUF_SIZE
+#endif
+	
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	/* Are we snapshotting threads? */
+	snapshotThread = sjme_atomic_g(sjme_nvm_snapshot_thread,
+		&inThread->snapshot);
+	if (snapshotThread != NULL)
+	{
+		/* We need to know which class we are in. */
+		classInfo = sjme_atomic_g(sjme_nvm_class_info,
+			&targetInfo->inClass);
+		
+		/* Enter this thread in the snapshot tracker. */
+		if (sjme_error_is(error = sjme_nvm_snapshot_threadEnter(
+			snapshotThread, NULL,
+			sjme_charSeq_tempUtf(classInfo->name->seq),
+			sjme_charSeq_tempUtf(targetInfo->name->seq),
+			sjme_charSeq_tempUtf(targetInfo->type->seq))))
+			return sjme_error_default(error);
+	}
 #endif
 
 	/* Success! */
@@ -650,6 +675,9 @@ sjme_errorCode sjme_nvm_task_threadLeave(
 	sjme_jobject uncaught;
 	sjme_jvalueTyped* returned;
 	const sjme_nvm_stateHooks* hooks;
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	sjme_nvm_snapshot_thread snapshotThread;
+#endif
 	
 	if (inThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -740,6 +768,19 @@ sjme_errorCode sjme_nvm_task_threadLeave(
 		memset(returned, 0, sizeof(*returned));
 		returned->t = SJME_NUM_JAVA_TYPE_IDS;
 	}
+	
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	/* Are we snapshotting threads? */
+	snapshotThread = sjme_atomic_g(sjme_nvm_snapshot_thread,
+		&inThread->snapshot);
+	if (snapshotThread != NULL)
+	{
+		/* Exit this thread in the snapshot tracker. */
+		if (sjme_error_is(error = sjme_nvm_snapshot_threadExit(
+			snapshotThread, NULL)))
+			return sjme_error_default(error);
+	}
+#endif
 	
 	/* If this is the last frame, the thread will be terminating unless */
 	/* it is considered a callback thread. */

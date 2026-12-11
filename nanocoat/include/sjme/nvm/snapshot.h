@@ -22,6 +22,7 @@
 #include "sjme/path.h"
 #include "sjme/stdTypes.h"
 #include "sjme/stream.h"
+#include "sjme/list.h"
 
 /* Anti-C++. */
 #ifdef __cplusplus
@@ -64,8 +65,14 @@ typedef struct sjme_nvm_snapshot_threadBase sjme_nvm_snapshot_threadBase;
  */
 typedef sjme_nvm_snapshot_threadBase* sjme_nvm_snapshot_thread;
 	
+/** List of snapshot threads. */
+SJME_LIST_DECLARE(sjme_nvm_snapshot_thread, 0);
+	
 struct sjme_nvm_snapshotBase
 {
+	/** The lock for this snapshot. */
+	sjme_thread_spinLock lock;
+	
 	/** The allocation pool to use. */
 	sjme_alloc_pool allocPool;
 	
@@ -74,6 +81,12 @@ struct sjme_nvm_snapshotBase
 	
 	/** The path to write to. */
 	sjme_path writePath;
+	
+	/** Threads which are being snapshotted. */
+	sjme_list(sjme_nvm_snapshot_thread)* threads;
+	
+	/** The next logical thread ID. */
+	sjme_atomic(sjme_jint) nextLogicalId;
 };
 	
 struct sjme_nvm_snapshot_threadBase
@@ -83,7 +96,21 @@ struct sjme_nvm_snapshot_threadBase
 	
 	/** The name of the current thread. */
 	sjme_cchar threadName[SJME_BUF_SIZE_SYMBOL];
+	
+	/** The numeric thread identifier. */
+	sjme_jint threadId;
+	
+	/** The logical thread identifier. */
+	sjme_jint logicalId;
 };
+	
+/** All snapshots are objects. */
+#define SJME_TYPEOF_BASIC_sjme_nvm_snapshot \
+	SJME_TYPEOF_BASIC_sjme_jobject
+	
+/** All snapshots threads are objects. */
+#define SJME_TYPEOF_BASIC_sjme_nvm_snapshot_thread \
+	SJME_TYPEOF_BASIC_sjme_jobject
 
 #define sjme_atomic_type sjme_nvm_snapshot
 #include "sjme/atomicTemplate.h" /* NOLINT */
