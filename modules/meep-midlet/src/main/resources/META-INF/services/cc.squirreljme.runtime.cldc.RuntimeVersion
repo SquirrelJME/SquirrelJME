@@ -1,0 +1,12 @@
+# ---------------------------------------------------------------------------
+# SquirrelJME
+#     Copyright (C) Stephanie Gawroriski <xer@multiphasicapps.net>
+# ---------------------------------------------------------------------------
+# SquirrelJME is under the Mozilla Public License Version 2.0.
+# See license.mkd for licensing and copyright information.
+# ---------------------------------------------------------------------------
+
+# These are just provided in the base MIDlet, however other runtimes could
+# add more potentially
+cc.squirreljme.runtime.midlet.DoJaRuntime
+cc.squirreljme.runtime.midlet.MeepRuntime

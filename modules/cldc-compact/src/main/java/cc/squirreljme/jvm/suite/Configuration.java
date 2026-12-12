@@ -203,8 +203,8 @@ public final class Configuration
 		String rv;
 		
 		if (ref == null || null == (rv = ref.get()))
-			this._string = new WeakReference<>((rv = "Configuration " +
-				this.name + ":" + this.version +
+			this._string = new WeakReference<>((rv =
+				this.name + "-" + this.version +
 				(this.compact ? "-compact" : "")));
 		
 		return rv;

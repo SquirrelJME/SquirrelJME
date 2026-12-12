@@ -10,10 +10,13 @@
 package cc.squirreljme.runtime.midlet;
 
 import cc.squirreljme.jvm.launch.IModeProperty;
+import cc.squirreljme.jvm.suite.Configuration;
 import cc.squirreljme.jvm.suite.Profile;
 import cc.squirreljme.jvm.suite.SuiteVersion;
+import cc.squirreljme.runtime.cldc.RuntimeVersion;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ServiceLoader;
 
 /**
  * Runtime properties for DoJa applications.
@@ -21,6 +24,7 @@ import java.util.Map;
  * @since 2024/07/28
  */
 public final class DoJaRuntime
+	implements RuntimeVersion
 {
 	/** Key which specifies the launch type. */
 	public static final String LAUNCH_TYPE =
@@ -41,12 +45,44 @@ public final class DoJaRuntime
 	private static volatile boolean _isDoJa;
 	
 	/**
-	 * Not used.
+	 * Intended only to be used by {@link ServiceLoader}.
 	 *
 	 * @since 2024/07/28
 	 */
-	private DoJaRuntime()
+	public DoJaRuntime()
 	{
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/12
+	 */
+	@Override
+	public Configuration suiteConfiguration()
+	{
+		return null;
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/12
+	 */
+	@Override
+	public SuiteVersion suiteVersion()
+	{
+		if (DoJaRuntime.isDoJa())
+			return DoJaRuntime.version();
+		return null;
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/12
+	 */
+	@Override
+	public String versionGroup()
+	{
+		return "doja";
 	}
 	
 	/**

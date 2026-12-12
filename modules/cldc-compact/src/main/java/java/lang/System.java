@@ -275,7 +275,7 @@ public final class System
 	 * {@squirreljme.property microedition.configuration This is the current
 	 * configuration of CLDC library which indicates which primary classes
 	 * are available to it. The values will either be {@code "CLDC-1.8"} for
-	 * the complete set of APIs and {@code "CLDC-1.8-Compact"} for the compact
+	 * the complete set of APIs and {@code "CLDC-1.8-compact"} for the compact
 	 * set of APIs.}
 	 * {@squirreljme.property microedition.deviceid One of the unique
 	 * identifiers for this device.}
@@ -433,18 +433,7 @@ public final class System
 				
 				// The current configuration, must be set!
 			case "microedition.configuration":
-				try
-				{
-					Class<?> file = Class.forName(
-						"java.nio.FileSystem");
-					if (file == null)
-						return "CLDC-1.8-Compact";
-					return "CLDC-1.8";
-				}
-				catch (ClassNotFoundException e)
-				{
-					return "CLDC-1.8-Compact";
-				}
+				return SquirrelJME.configuration();
 				
 				// The current encoding
 			case "microedition.encoding":

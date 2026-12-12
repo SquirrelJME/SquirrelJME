@@ -9,9 +9,15 @@
 
 package cc.squirreljme.runtime.cldc;
 
+import cc.squirreljme.jvm.mle.JarPackageShelf;
 import cc.squirreljme.jvm.mle.RuntimeShelf;
+import cc.squirreljme.jvm.mle.brackets.JarPackageBracket;
 import cc.squirreljme.jvm.mle.constants.VMDescriptionType;
+import cc.squirreljme.jvm.suite.Configuration;
+import cc.squirreljme.jvm.suite.SuiteUtils;
 import cc.squirreljme.jvm.suite.SuiteVersion;
+import cc.squirreljme.runtime.cldc.debug.Debugging;
+import java.util.ServiceLoader;
 
 /**
  * Contains information on SquirrelJME.
@@ -47,6 +53,13 @@ public final class SquirrelJME
 	/** The cached Runtime version. */
 	private static volatile SuiteVersion _RUNTIME_VERSION;
 	
+	/** The cached configuration. */
+	private static volatile String _CONFIGURATION;
+	
+	/** Profile versions. */
+	private static final ServiceLoader<RuntimeVersion> _profileVersions =
+		ServiceLoader.load(RuntimeVersion.class);
+	
 	/**
 	 * Not used.
 	 * 
@@ -54,6 +67,28 @@ public final class SquirrelJME
 	 */
 	private SquirrelJME()
 	{
+	}
+	
+	/** 
+	 * Returns the CLDC configuration that has been determined, or a
+	 * compatibility value determined.
+	 *
+	 * @return The configuration.
+	 * @since 2026/12/12
+	 */
+	public static String configuration()
+	{
+		// Already cached?
+		String rv = SquirrelJME._CONFIGURATION;
+		if (rv != null)
+			return rv;
+		
+		// Calculate and cache it
+		rv = SquirrelJME.__configuration();
+		SquirrelJME._CONFIGURATION = rv;
+		
+		// Then use it
+		return rv;
 	}
 	
 	/**
@@ -226,6 +261,103 @@ public final class SquirrelJME
 	public static boolean versionRuntimeLeast(int __major, int __minor)
 	{
 		return SquirrelJME.versionRuntime().atLeast(__major, __minor);
+	}
+	/** 
+	 * Returns the CLDC configuration that has been determined, or a
+	 * compatibility value determined.
+	 *
+	 * @return The configuration.
+	 * @since 2026/12/12
+	 */
+	private static String __configuration()
+	{
+		// Go through profile versions to locate both DoJa and MEEP versions
+		SuiteVersion meep = null;
+		SuiteVersion doja = null;
+		for (RuntimeVersion profileVersion : SquirrelJME._profileVersions)
+		{
+			// If there is a direct configuration specified, use that
+			/*Configuration directConfig = profileVersion.suiteConfiguration();
+			if (directConfig != null)
+				return directConfig.toString();*/
+			
+			// Otherwise, determine it based on versions
+			if ("meep".equals(profileVersion.versionGroup()))
+				meep = profileVersion.suiteVersion();
+			else if ("doja".equals(profileVersion.versionGroup()))
+				doja = profileVersion.suiteVersion();
+		}
+		
+		// DoJa takes priority as on SquirrelJME it runs on a MIDP 3
+		// compatibility layer
+		if (doja != null)
+		{
+			// DoJa 4.0+ is 1.1, whereas 3.5 and below are 1.0
+			if (doja.atLeast(4, 0))
+				return "CLDC-1.1";
+			return "CLDC-1.0";
+		}
+		
+		// Otherwise, for MEEP/MIDP this really depends on how new the
+		// application is
+		if (meep != null)
+		{
+			// MEEP 8 means we are on a Java ME 8 application
+			if (meep.atLeast(8, 0))
+				return SquirrelJME.__defaultConfiguration();
+			
+			// There is MIDP 2.0 and MIDP 2.1, 2.0 is the Public Review while
+			// the Final Release is 2.1. Technically, MIDP 2.0 predates
+			// CLDC by quite a number of months and not all devices even
+			// support CLDC 1.1 along with MIDP 2.0.
+			// - CLDC 1.1 released March 27, 2003
+			// - MIDP 2.0 released November 20, 2002
+			// MIDP 3.0 is new enough to always get CLDC 1.1
+			else if (meep.atLeast(3, 0))
+				return "CLDC-1.1";
+			return "CLDC-1.0";
+		}
+		
+		// Fallback to default if nothing matches
+		return SquirrelJME.__defaultConfiguration();
+	}
+	
+	/**
+	 * Determines the default configuration. 
+	 *
+	 * @return The current configuration.
+	 * @since 2026/12/12
+	 */
+	private static String __defaultConfiguration()
+	{
+		// Check to see if cdc/cldc is in our classpath
+		boolean hasCdc = false;
+		boolean hasCldcFull = false;
+		for (JarPackageBracket jar : JarPackageShelf.classPath())
+		{
+			// Skip libraries with unknown/empty paths
+			String path = JarPackageShelf.libraryPath(jar);
+			if (path == null || path.isEmpty())
+				continue;
+			
+			// Always work with the base name
+			path = SuiteUtils.baseName(path);
+			
+			// CDC?
+			if (path.equalsIgnoreCase("cdc.jar"))
+				hasCdc = true;
+			
+			// CLDC Full?
+			else if (path.equalsIgnoreCase("cldc.jar"))
+				hasCldcFull = true;
+		}
+		
+		// Then depends on what is found, with priority to CDC
+		if (hasCdc)
+			return "CDC-1.8";
+		else if (hasCldcFull)
+			return "CLDC-1.8";
+		return "CLDC-1.8-compact";
 	}
 }
 

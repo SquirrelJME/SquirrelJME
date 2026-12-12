@@ -14,6 +14,7 @@ import cc.squirreljme.jvm.suite.SuiteIdentifier;
 import cc.squirreljme.jvm.suite.SuiteName;
 import cc.squirreljme.jvm.suite.SuiteVendor;
 import cc.squirreljme.jvm.suite.SuiteVersion;
+import cc.squirreljme.runtime.cldc.SquirrelJME;
 import cc.squirreljme.runtime.cldc.debug.Debugging;
 import javax.microedition.midlet.MIDlet;
 
@@ -195,6 +196,10 @@ public final class ApplicationHandler
 			// accordingly
 			try
 			{
+				// Debugging
+				Debugging.debugNote("Configuration: %s",
+					SquirrelJME.configuration());
+		
 				// Initialize the application
 				__ai.<T>startApp(instance);
 				

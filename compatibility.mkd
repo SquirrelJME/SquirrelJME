@@ -91,6 +91,10 @@ software to change behavior.
    method `Graphics.setAlphaColor()` will always set the color to be
    fully opaque. Accordingly, `Graphics.getAlpha()` and related will always
    have the alpha channel always set to be fully-opaque.
+ * _< 3.0_: `microedition.configuration` is `CLDC-1.0`.
+ * _>= 3.0 & < 8.0_: `microedition.configuration` is `CLDC-1.1`.
+ * _>= 8.0_: `microedition.configuration` is either `CDC-1.8`, `CLDC-1.8`, or
+   `CLDC-1.8-compact` depending on the currently loaded classpath.
  * _< 8.0_: `RecordStore` does not support IDs that are recycled and as
    such all new records will always have a higher value ID regardless.
    MEEP 8 however, recycles old IDs as records no longer need to be accessed
@@ -115,6 +119,8 @@ software to change behavior.
  * _< 3.5_: `AudioPresenter` supports multiple ports, however when requesting
    the default port it will always a non-specific default port to mimic the
    behavior of _< 3.0_.
+ * _< 4.0_: `microedition.configuration` is `CLDC-1.0`.
+ * _>= 4.0_: `microedition.configuration` is `CLDC-1.1`.
  * _< 4.0_: The alpha channel and alpha blending does not exist and all
    values will be stripped and forced to be fully opaque regardless of their
    input values or drawing mode.

@@ -9,8 +9,12 @@
 
 package cc.squirreljme.runtime.midlet;
 
+import cc.squirreljme.jvm.suite.Configuration;
 import cc.squirreljme.jvm.suite.Profile;
 import cc.squirreljme.jvm.suite.SuiteVersion;
+import cc.squirreljme.runtime.cldc.RuntimeVersion;
+import cc.squirreljme.runtime.cldc.debug.Debugging;
+import java.util.ServiceLoader;
 import javax.microedition.midlet.MIDlet;
 
 /**
@@ -19,17 +23,84 @@ import javax.microedition.midlet.MIDlet;
  * @since 2025/04/18
  */
 public final class MeepRuntime
+	implements RuntimeVersion
 {
-	/** The cached DoJa version. */
+	/** The cached requested configuration. */
+	private static volatile Configuration _CONFIGURATION;
+	
+	/** The cached MEEP/MIDP version. */
 	private static volatile SuiteVersion _VERSION;
 	
 	/**
-	 * Not used.
+	 * Intended only to be used by {@link ServiceLoader}.
 	 *
 	 * @since 2024/07/28
 	 */
-	private MeepRuntime()
+	public MeepRuntime()
 	{
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/12
+	 */
+	@Override
+	public Configuration suiteConfiguration()
+	{
+		return MeepRuntime.configuration();
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/12
+	 */
+	@Override
+	public SuiteVersion suiteVersion()
+	{
+		return MeepRuntime.version();
+	}
+	
+	/**
+	 * {@inheritDoc}
+	 * @since 2026/12/12
+	 */
+	@Override
+	public String versionGroup()
+	{
+		return "meep";
+	}
+	
+	/**
+	 * Returns the requested application configuration.
+	 *
+	 * @return The application configuration.
+	 * @since 2026/12/12
+	 */
+	public static Configuration configuration()
+	{
+		// Already cached?
+		Configuration config = MeepRuntime._CONFIGURATION;
+		if (config != null)
+			return config;
+		
+		// Are we running MIDlets?
+		MIDlet midlet = ActiveMidlet.optional();
+		if (midlet == null)
+			return null;
+		
+		// Setup version based on the current profile
+		String property = midlet.getAppProperty(
+			"MicroEdition-Configuration");
+		if (property != null && !property.isEmpty())
+		{
+			property = property.trim();
+			if (property.startsWith("CLDC-"))
+				config = new Configuration(property);
+		}
+		
+		// Cache and use it
+		MeepRuntime._CONFIGURATION = config;
+		return config;
 	}
 	
 	/**

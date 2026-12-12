@@ -19,7 +19,7 @@ squirreljme
 	swmType = JavaMEMidletType.API
 	swmName = "Connected Limited Device Configuration (Compact)"
 	swmVendor = "Stephanie Gawroriski"
-	definedConfigurations += new JavaMEConfiguration("CLDC-1.8-Compact")
+	definedConfigurations += new JavaMEConfiguration("CLDC-1.8-compact")
 	definedConfigurations += new JavaMEConfiguration("CLDC-1.1.1")
 	definedConfigurations += new JavaMEConfiguration("CLDC-1.1")
 	definedConfigurations += new JavaMEConfiguration("CLDC-1.0")
