@@ -1,0 +1,53 @@
+# 2026/12/12
+
+## 01:43
+
+Have been currently implementing snapshots on the NanoCoat side since I have
+been getting a rather consistent issue with it:
+
+```
+user.dir: <NOT SET>
+microedition.encoding: utf-8
+DB (src/mleType.c:113 in sjme_nvm_mleFunc_findType_noneTypeShelf()): Looking 
+for class java/nio/FileSystem...
+EXCEPTION Ljava/lang/ArrayIndexOutOfBoundsException;: not-null 16
+ | IN java.lang.Throwable
+ | .<init>:(Ljava/lang/String;)V @bh (:-1 INVOKESTATIC@11)
+ | IN java.lang.Exception
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN java.lang.RuntimeException
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN java.lang.IndexOutOfBoundsException
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN java.lang.ArrayIndexOutOfBoundsException
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN java.lang.StringBuilder
+ | .append:(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder; @55h (:-1 
+CASTORE@85)
+ | .append:(Ljava/lang/String;)Ljava/lang/StringBuilder; @eh (:-1 
+INVOKEVIRTUAL@14)
+ | IN java.lang.Class
+ | .forName:(Ljava/lang/String;)Ljava/lang/Class; @2dh (:-1 INVOKEVIRTUAL@45)
+ | IN java.lang.System
+ | .getProperty:(Ljava/lang/String;)Ljava/lang/String; @4f8h (:-1 
+INVOKESTATIC@1272)
+ | IN net.multiphasicapps.demo.hello.Hello
+ | .main:([Ljava/lang/String;)V @5eh (:-1 INVOKESTATIC@94)
+ | IN java.lang.__Start__
+ | .__base:()V @11h (:-1 INVOKESTATIC@17)
+ | .__main:()V @5h (:-1 INVOKESTATIC@5)
+**********************************************************
+SquirrelJME VM Error: -158
+**********************************************************
+```
+
+I actually love how readable the trace is. Regardless, this is an array
+not being set correctly which is odd. Of course I could just re-implement
+this property differently, as it tries to determine the profile based on
+whether file exists or not. It might actually be better to have a fallback
+for compatibility purposes such as for MIDP 2.0. On the topic of snapshots
+however, I am effectively just porting the Java code to C, naturally with
+changes from maps to lists as NanoCoat does not have a map data type yet.
+I should though, implement a red black tree at some point. Either way, for
+snapshots they are just going to be in the NPS format as usual since
+VisualVM works well already.
