@@ -68,6 +68,7 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 	sjme_nvm_snapshot_thread snapshotThread;
 	sjme_nvm_class_info classInfo;
+	sjme_jlong snapshotTime;
 #endif
 	
 	if (inThread == NULL || outFrame == NULL || inMethod == NULL ||
@@ -118,6 +119,19 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 			argV[0].v.l == NULL)
 			return sjme_error_vmError(inThread,
 				SJME_ERROR_ARGUMENT_TYPE_MISMATCH);
+
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	/* Are we snapshotting threads? */
+	snapshotThread = sjme_atomic_g(sjme_nvm_snapshot_thread,
+		&inThread->snapshot);
+	if (snapshotThread != NULL)
+	{
+		/* Capture the enter time before we do all the frame logic. */
+		memset(&snapshotTime, 0, sizeof(snapshotTime));
+		if (sjme_error_is(error = snapshotThread->nanoTime(&snapshotTime)))
+			return sjme_error_default(error);
+	}
+#endif
 	
 	/* Grab a frame from the thread's frame pool. */
 	result = NULL;
@@ -243,8 +257,6 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 	
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 	/* Are we snapshotting threads? */
-	snapshotThread = sjme_atomic_g(sjme_nvm_snapshot_thread,
-		&inThread->snapshot);
 	if (snapshotThread != NULL)
 	{
 		/* We need to know which class we are in. */
@@ -253,7 +265,7 @@ sjme_errorCode sjme_nvm_task_threadEnter(
 		
 		/* Enter this thread in the snapshot tracker. */
 		if (sjme_error_is(error = sjme_nvm_snapshot_threadEnter(
-			snapshotThread, NULL,
+			snapshotThread, &snapshotTime,
 			sjme_charSeq_tempUtf(classInfo->name->seq),
 			sjme_charSeq_tempUtf(targetInfo->name->seq),
 			sjme_charSeq_tempUtf(targetInfo->type->seq))))
@@ -677,6 +689,7 @@ sjme_errorCode sjme_nvm_task_threadLeave(
 	const sjme_nvm_stateHooks* hooks;
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 	sjme_nvm_snapshot_thread snapshotThread;
+	sjme_jlong snapshotTime;
 #endif
 	
 	if (inThread == NULL)
@@ -686,6 +699,19 @@ sjme_errorCode sjme_nvm_task_threadLeave(
 	topIndex = inThread->numFrames - 1;
 	if (topIndex <= -1)
 		return SJME_ERROR_INVALID_THREAD_STATE;
+	
+#if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
+	/* Are we snapshotting threads? */
+	snapshotThread = sjme_atomic_g(sjme_nvm_snapshot_thread,
+		&inThread->snapshot);
+	if (snapshotThread != NULL)
+	{
+		/* Capture the exit time before we do all the frame logic. */
+		memset(&snapshotTime, 0, sizeof(snapshotTime));
+		if (sjme_error_is(error = snapshotThread->nanoTime(&snapshotTime)))
+			return sjme_error_default(error);
+	}
+#endif
 	
 #if defined(SJME_CONFIG_DEBUG_ENTRY)
 	/* DEBUG. */
@@ -771,13 +797,11 @@ sjme_errorCode sjme_nvm_task_threadLeave(
 	
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 	/* Are we snapshotting threads? */
-	snapshotThread = sjme_atomic_g(sjme_nvm_snapshot_thread,
-		&inThread->snapshot);
 	if (snapshotThread != NULL)
 	{
 		/* Exit this thread in the snapshot tracker. */
 		if (sjme_error_is(error = sjme_nvm_snapshot_threadExit(
-			snapshotThread, NULL)))
+			snapshotThread, &snapshotTime)))
 			return sjme_error_default(error);
 	}
 #endif

@@ -1342,7 +1342,8 @@ sjme_errorCode sjme_nvm_parseCommandLine(
 		{
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 			if (sjme_error_is(error = sjme_nvm_snapshot_new(allocPool,
-				nal, (argv[argAt][10] == ':' ? &argv[argAt][11] : NULL),
+				nal, NULL,
+				(argv[argAt][10] == ':' ? &argv[argAt][11] : NULL),
 				&outParam->snapshot)) || outParam->snapshot == NULL)
 					return sjme_error_default(error);
 #else

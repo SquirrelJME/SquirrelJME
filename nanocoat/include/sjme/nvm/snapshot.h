@@ -68,6 +68,32 @@ typedef sjme_nvm_snapshot_threadBase* sjme_nvm_snapshot_thread;
 /** List of snapshot threads. */
 SJME_LIST_DECLARE(sjme_nvm_snapshot_thread, 0);
 	
+/**
+ * A single key within the snapshot.
+ * 
+ * @since 2026/12/11
+ */
+typedef struct sjme_nvm_snapshot_key
+{
+	/** The name of this class. */
+	sjme_cchar className[SJME_BUF_SIZE_SYMBOL];
+	
+	/** The hash for the class name. */
+	sjme_jint classNameHash;
+	
+	/** The name of the method. */
+	sjme_cchar methodName[SJME_BUF_SIZE_SYMBOL];
+	
+	/** The hash for the method name. */
+	sjme_jint methodNameHash;
+	
+	/** The type of the method. */
+	sjme_cchar methodType[SJME_BUF_SIZE_SYMBOL];
+	
+	/** The hash for the method type. */
+	sjme_jint methodTypeHash;
+} sjme_nvm_snapshot_key;
+	
 struct sjme_nvm_snapshotBase
 {
 	/** The lock for this snapshot. */
@@ -78,6 +104,9 @@ struct sjme_nvm_snapshotBase
 	
 	/** The native abstraction layer to use for timing. */
 	const sjme_nal* nal;
+	
+	/** The time to get the current monotonic nanoseconds. */
+	sjme_nal_nanoTimeFunc nanoTime;
 	
 	/** The path to write to. */
 	sjme_path writePath;
@@ -93,6 +122,9 @@ struct sjme_nvm_snapshot_threadBase
 {
 	/** The native abstraction layer to use for timing. */
 	const sjme_nal* nal;
+	
+	/** The time to get the current monotonic nanoseconds. */
+	sjme_nal_nanoTimeFunc nanoTime;
 	
 	/** The name of the current thread. */
 	sjme_cchar threadName[SJME_BUF_SIZE_SYMBOL];
@@ -129,6 +161,7 @@ struct sjme_nvm_snapshot_threadBase
  * 
  * @param allocPool The allocation pool to use.
  * @param nal The native abstraction layer to use, if not the default.
+ * @param nanoTime Optional alternative to obtain the monotonic clock.
  * @param inPath The path of the snapshot file, if @c NULL then this will
  * be @code squirreljme.nps @endcode .
  * @param outSnapshot The resultant snapshot.
@@ -139,6 +172,7 @@ struct sjme_nvm_snapshot_threadBase
 sjme_errorCode sjme_nvm_snapshot_new(
 	sjme_attrInNotNull sjme_alloc_pool allocPool,
 	sjme_attrInNullable const sjme_nal* nal,
+	sjme_attrInNullable sjme_nal_nanoTimeFunc nanoTime,
 	sjme_attrInNullable sjme_lpcstr inPath,
 	sjme_attrOutNotNull sjme_nvm_snapshot* outSnapshot);
 	

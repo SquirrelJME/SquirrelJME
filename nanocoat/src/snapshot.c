@@ -26,9 +26,13 @@
 
 /*--------------------------------------------------------------------------*/
 
+/** Tracker for overhead. */
+#define SJME_SNAPSHOT_OVERHEAD "<OVERHEAD>"
+
 sjme_errorCode sjme_nvm_snapshot_new(
 	sjme_attrInNotNull sjme_alloc_pool allocPool,
 	sjme_attrInNullable const sjme_nal* nal,
+	sjme_attrInNullable sjme_nal_nanoTimeFunc nanoTime,
 	sjme_attrInNullable sjme_lpcstr inPath,
 	sjme_attrOutNotNull sjme_nvm_snapshot* outSnapshot)
 {
@@ -55,6 +59,7 @@ sjme_errorCode sjme_nvm_snapshot_new(
 	/* Setup base result. */
 	result->allocPool = allocPool;
 	result->nal = nal;
+	result->nanoTime = (nanoTime != NULL ? nanoTime : nal->nanoTime);
 	
 	/* Resolve path for writing. */
 	if (sjme_error_is(error = sjme_path_parseYN(nal, &result->writePath,
@@ -147,6 +152,7 @@ sjme_errorCode sjme_nvm_snapshot_threadNew(
 		goto fail_alloc;
 	
 	/* Set thread details. */
+	result->nanoTime = snapshot->nanoTime;
 	result->threadId = inThreadId;
 	result->logicalId = sjme_atomic_ga(sjme_jint, &snapshot->nextLogicalId,
 		1);
