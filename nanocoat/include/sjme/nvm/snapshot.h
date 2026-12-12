@@ -65,15 +65,117 @@ typedef struct sjme_nvm_snapshot_threadBase sjme_nvm_snapshot_threadBase;
  */
 typedef sjme_nvm_snapshot_threadBase* sjme_nvm_snapshot_thread;
 	
-/** List of snapshot threads. */
-SJME_LIST_DECLARE(sjme_nvm_snapshot_thread, 0);
+/**
+ * Stores the snapshot state for a given frame.
+ * 
+ * @since 2026/12/12
+ */
+typedef struct sjme_nvm_snapshot_frameBase sjme_nvm_snapshot_frameBase;
 	
 /**
- * A single key within the snapshot.
+ * Stores the snapshot state for a given frame, a frame is 
+ * a @link sjme_nvm_snapshot_location @endlink with time information.
+ * 
+ * @since 2026/12/12
+ */
+typedef sjme_nvm_snapshot_frameBase* sjme_nvm_snapshot_frame;
+	
+/**
+ * A single class key within the snapshot.
  * 
  * @since 2026/12/11
  */
-typedef struct sjme_nvm_snapshot_key
+typedef struct sjme_nvm_snapshot_classKeyBase sjme_nvm_snapshot_classKeyBase;
+	
+/**
+ * A single class key within the snapshot.
+ * 
+ * @since 2026/12/11
+ */
+typedef sjme_nvm_snapshot_classKeyBase* sjme_nvm_snapshot_classKey;
+	
+/**
+ * A location within a snapshot.
+ * 
+ * @since 2026/12/11
+ */
+typedef struct sjme_nvm_snapshot_locationBase sjme_nvm_snapshot_locationBase;
+	
+/**
+ * A location within a snapshot.
+ * 
+ * @since 2026/12/11
+ */
+typedef sjme_nvm_snapshot_locationBase* sjme_nvm_snapshot_location;
+	
+/** List of snapshot threads. */
+SJME_LIST_DECLARE(sjme_nvm_snapshot_thread, 0);
+	
+/** List of snapshot frames. */
+SJME_LIST_DECLARE(sjme_nvm_snapshot_frame, 0);
+	
+/** List of snapshot class keys. */
+SJME_LIST_DECLARE(sjme_nvm_snapshot_classKey, 0);
+	
+/** List of snapshot locations. */
+SJME_LIST_DECLARE(sjme_nvm_snapshot_location, 0);
+	
+/** All snapshots are objects. */
+#define SJME_TYPEOF_BASIC_sjme_nvm_snapshot \
+	SJME_TYPEOF_BASIC_sjme_jobject
+	
+/** All snapshots threads are objects. */
+#define SJME_TYPEOF_BASIC_sjme_nvm_snapshot_thread \
+	SJME_TYPEOF_BASIC_sjme_jobject
+
+#define sjme_atomic_type sjme_nvm_snapshot
+#include "sjme/atomicTemplate.h" /* NOLINT */
+
+#define sjme_atomic_type sjme_nvm_snapshot_thread
+#include "sjme/atomicTemplate.h" /* NOLINT */
+	
+/**
+ * Tracking of statistics, time, and otherwise.
+ * 
+ * @since 2026/12/12
+ */
+typedef struct sjme_nvm_snapshot_tracker
+{
+	/** The number of calls made to this frame. */
+	sjme_jint numCalls;
+	
+	/** Cumulative time spent in this frame and child frames. */
+	sjme_jlong totalTime;
+	
+	/** Cumulative time spent in this frame and child frames with sleep. */
+	sjme_jlong totalCpuTime;
+	
+	/** Time only spent in this frame. */
+	sjme_jlong selfTime;
+	
+	/** Time only spent in this frame with sleep. */
+	sjme_jlong selfCpuTime;
+} sjme_nvm_snapshot_tracker;
+	
+struct sjme_nvm_snapshot_classKey
+{
+	/** The lock for this class key. */
+	sjme_thread_spinLock lock;
+	
+	/** The read/write lock. */
+	sjme_thread_rwLock rwLock;
+	
+	/** Snapshot locations. */
+	sjme_list(sjme_nvm_snapshot_location)* locations;
+	
+	/** The name of this class. */
+	sjme_cchar className[SJME_BUF_SIZE_SYMBOL];
+	
+	/** The hash for the class name. */
+	sjme_jint classNameHash;
+};
+	
+struct sjme_nvm_snapshot_locationBase
 {
 	/** The name of this class. */
 	sjme_cchar className[SJME_BUF_SIZE_SYMBOL];
@@ -92,12 +194,15 @@ typedef struct sjme_nvm_snapshot_key
 	
 	/** The hash for the method type. */
 	sjme_jint methodTypeHash;
-} sjme_nvm_snapshot_key;
+};
 	
 struct sjme_nvm_snapshotBase
 {
 	/** The lock for this snapshot. */
-	sjme_thread_spinLock lock;
+	sjme_thread_spinLock readLock;
+	
+	/** The read/write lock. */
+	sjme_thread_rwLock lock;
 	
 	/** The allocation pool to use. */
 	sjme_alloc_pool allocPool;
@@ -114,6 +219,9 @@ struct sjme_nvm_snapshotBase
 	/** Threads which are being snapshotted. */
 	sjme_list(sjme_nvm_snapshot_thread)* threads;
 	
+	/** Snapshot class keys. */
+	sjme_list(sjme_nvm_snapshot_classKey)* classKeys;
+	
 	/** The next logical thread ID. */
 	sjme_atomic(sjme_jint) nextLogicalId;
 };
@@ -122,6 +230,9 @@ struct sjme_nvm_snapshot_threadBase
 {
 	/** The native abstraction layer to use for timing. */
 	const sjme_nal* nal;
+	
+	/** The owning snapshot. */
+	sjme_phantom(sjme_nvm_snapshot) owner;
 	
 	/** The time to get the current monotonic nanoseconds. */
 	sjme_nal_nanoTimeFunc nanoTime;
@@ -134,27 +245,54 @@ struct sjme_nvm_snapshot_threadBase
 	
 	/** The logical thread identifier. */
 	sjme_jint logicalId;
+	
+	/** Total thread tracking. */
+	sjme_nvm_snapshot_tracker tracker;
+	
+	/** Frames which are being snapshotted. */
+	sjme_list(sjme_nvm_snapshot_frame)* frames;
+	
+	/** The current frame stack. */
+	sjme_list(sjme_nvm_snapshot_frame)* stack;
 };
 	
-/** All snapshots are objects. */
-#define SJME_TYPEOF_BASIC_sjme_nvm_snapshot \
-	SJME_TYPEOF_BASIC_sjme_jobject
+struct sjme_nvm_snapshot_frameBase
+{
+	/** The owning thread. */
+	sjme_phantom(sjme_nvm_snapshot_thread) owner;
 	
-/** All snapshots threads are objects. */
-#define SJME_TYPEOF_BASIC_sjme_nvm_snapshot_thread \
-	SJME_TYPEOF_BASIC_sjme_jobject
-
-#define sjme_atomic_type sjme_nvm_snapshot
-#include "sjme/atomicTemplate.h" /* NOLINT */
-
-#define sjme_atomic_type sjme_nvm_snapshot_thread
-#include "sjme/atomicTemplate.h" /* NOLINT */
+	/** The location this frame refers to. */
+	const sjme_nvm_snapshot_location* location;
+	
+	/** Statistic tracking. */
+	sjme_nvm_snapshot_tracker tracker;
+};
 	
 /*--------------------------------------------------------------------------*/
 	
 #if defined(SQUIRRELJME_ENABLE_NPS_SNAPSHOTS)
 
 /*--------------------------------------------------------------------------*/
+	
+/**
+ * Obtains a snapshot key which is used to refer to a specific symbol along
+ * with tracking time spent globally within.
+ * 
+ * @param snapshot The snapshot to get the key from.
+ * @param outLocation The resultant location.
+ * @param inClass The class to obtain the key for.
+ * @param inMethodName The name of the method to get for the class.
+ * @param inMethodType The type of the method to get for the class.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/11
+ */
+sjme_errorCode sjme_nvm_snapshot_key(
+	sjme_attrInNotNull sjme_nvm_snapshot snapshot,
+	sjme_attrOutNotNull sjme_nvm_snapshot_location* outLocation,
+	sjme_attrInNotNull sjme_lpcstr inClass,
+	sjme_attrInNotNull sjme_lpcstr inMethodName,
+	sjme_attrInNotNull sjme_lpcstr inMethodType);
 	
 /**
  * Allocates a new snapshot.
