@@ -12,11 +12,48 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .long_kind "expectedLong" 10L
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
-	invokestatic nano/NanoShelf/todo()V
+.limit stack 12
+.limit locals 12
+; Grab an array
+	iconst_5
+	invokestatic nano/NanoShelf/makeArrayLong(I)[J
+	astore 7
+	
+; Read all values from it
+	aload 7
+	iconst_0
+	laload
+	
+	aload 7
+	iconst_1
+	laload
+	
+	aload 7
+	iconst_2
+	laload
+	
+	aload 7
+	iconst_3
+	laload
+	
+	aload 7
+	iconst_4
+	laload
+	
+; Add them all together
+	ladd
+	ladd
+	ladd
+	ladd
+
+; Result
+	invokestatic nano/NanoShelf/result(J)V
+
+; Done
 	return
 .end method

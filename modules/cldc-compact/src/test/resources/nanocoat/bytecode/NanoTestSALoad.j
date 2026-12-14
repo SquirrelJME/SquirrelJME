@@ -12,17 +12,47 @@
 
 .runtime_visible_annotation
 	.annotation "Lnano/NanoDetails;"
+		.elem .int_kind "expectedInteger" 10
 	.end .annotation
 .end .annotation_attr
 
 .method public static main([Ljava/lang/String;)V
-.limit stack 2
+.limit stack 12
+.limit locals 12
 ; Grab an array
-	aconst_null
+	iconst_5
+	invokestatic nano/NanoShelf/makeArrayShort(I)[S
+	astore 7
 	
-; Read the first value from it
+; Read all values from it
+	aload 7
 	iconst_0
 	saload
+	
+	aload 7
+	iconst_1
+	saload
+	
+	aload 7
+	iconst_2
+	saload
+	
+	aload 7
+	iconst_3
+	saload
+	
+	aload 7
+	iconst_4
+	saload
+	
+; Add them all together
+	iadd
+	iadd
+	iadd
+	iadd
+
+; Result
+	invokestatic nano/NanoShelf/result(I)V
 
 ; Done
 	return

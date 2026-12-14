@@ -126,6 +126,51 @@ public final class NanoShelf
 	public static native String[] makeArrayString(int __n);
 	
 	/**
+	 * Push to the end of the stack.
+	 *
+	 * @param __value The value to push.
+	 * @since 2026/12/13
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void push(int __value);
+	
+	/**
+	 * Push to the end of the stack.
+	 *
+	 * @param __value The value to push.
+	 * @since 2026/12/13
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void push(long __value);
+	
+	/**
+	 * Push to the end of the stack.
+	 *
+	 * @param __value The value to push.
+	 * @since 2026/12/13
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void push(float __value);
+	
+	/**
+	 * Push to the end of the stack.
+	 *
+	 * @param __value The value to push.
+	 * @since 2026/12/13
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void push(double __value);
+	
+	/**
+	 * Push to the end of the stack.
+	 *
+	 * @param __value The value to push.
+	 * @since 2026/12/13
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native void push(String __value);
+	
+	/**
 	 * There was a result, however it was void.
 	 *
 	 * @since 2025/09/24

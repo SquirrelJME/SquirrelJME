@@ -73,6 +73,9 @@ public @interface NanoDetails
 	/** Expected void value. */
 	boolean expectedVoid() default false;
 	
+	/** Expected stack values. */
+	NanoStack[] expectedStack() default {};
+	
 	/** Expected thrown type. */
 	String thrown() default "";
 }
