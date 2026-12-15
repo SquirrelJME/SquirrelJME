@@ -9,6 +9,7 @@
 
 package cc.squirreljme.runtime.opengles;
 
+import cc.squirreljme.jvm.mle.scritchui.brackets.ScritchPaintableBracket;
 import cc.squirreljme.runtime.cldc.annotation.Api;
 import javax.microedition.khronos.egl.EGLDisplay;
 import javax.microedition.lcdui.Canvas;
@@ -48,7 +49,8 @@ public class DefaultDisplay
 		
 		/* {@squirreljme.error EJ01 The specified class type cannot be used
 		as a display for OpenGL ES graphics. (The class type)} */
-		if (!(__nd instanceof Canvas || __nd instanceof CanvasItem))
+		if (!(__nd instanceof Canvas || __nd instanceof CanvasItem ||
+			__nd instanceof ScritchPaintableBracket))
 			throw new IllegalArgumentException(String.format("EJ01 %s",
 				__nd.getClass()));
 		
