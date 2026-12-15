@@ -4,7 +4,7 @@
 ***CIRCUIT OPINION (September 29, 2026, No. 25-2153)***
 
  * For reference <https://www2.ca3.uscourts.gov/opinarch/252153p.pdf>
- * Thomson Reuters Enterprise Centre GmbH v. Ross Intelligence Inc, 25-2153, 
+ * Thomson Reuters Enterprise Centre GmbH v. Ross Intelligence Inc, 25-2153,
    (3rd Cir. Sep 30, 2026) ECF No. 214
 
 I will preface this that I am not a lawyer and thus only have my own personal
@@ -97,7 +97,7 @@ Due to court rulings and/or opinions, considering the time, cost, and lack
 of any existence of such AI technologies, this reservation is not being
 considered at this time.
 
-Permitted use of GenAI with SquirrelJME with only authorized tools may be 
+Permitted use of GenAI with SquirrelJME with only authorized tools may be
 accepted in the future, if all the following conditions are met along with
 the main points of the [contributing.mkd](contributing.mkd) agreement:
 
@@ -128,12 +128,12 @@ to the project's goal and desire to be autonomous and to act with
 self-determination. Programming is art, and SquirrelJME is made by humans for
 humans. Our passion and enjoyment is important.
 
-Have you enjoyed making something? SquirrelJME is that enjoyment. Every line of 
+Have you enjoyed making something? SquirrelJME is that enjoyment. Every line of
 code, graphic, test, input, and output that it happens brings me excitement and
 joy. One could just use OpenJDK or KVM to get effectively what SquirrelJME is,
 but that is not the point. Just getting code to run on your own virtual machine
 is extremely fascinating with lots of science stuff involved. This is something
-that I can nerd out about for many hours. Much of the world today is 
+that I can nerd out about for many hours. Much of the world today is
 effectively just producing products out of an assembly line as quickly as
 possible and without any regards to quality. Think of yourself and what you
 enjoy, if that turned into an assembly line that pumps out content non-stop;
@@ -159,6 +159,58 @@ that only carries extreme risk. That is not something that I can do for this
 project which will soon reach 11 years of being in active development.
 
 Risk has never been, nor ever will be acceptable for SquirrelJME.
+
+### Regarding Gatekeeping
+
+One common topic that is brought up is gatekeeping and that AI removes
+gatekeeping, that is not the case. It introduces gatekeeping, I will go
+further into this both monetary and knowledge wise, naturally. When I started
+working on _SquirrelJME_ I developed on a used _PowerBook G4_ from _2005_ back
+in 2016 along with an _Intel Atom_ NetBook that cost 120 USD. I worked a dead
+end job on minimum wage, which was 7.25 USD/h. All _SquirrelJME_ development
+was done on this hardware. Education wise, I lack
+a college degree as I could never afford one however I did get a certification
+from the college I went to, which was a discounted program. I have no degree,
+I am fully self-taught and self-made. Growing up, I was often scolded for
+using a computer, I was yelled at for programming. Reading programming books
+and computer manuals I was grounded and scolded more. I was not allowed to do
+the thing I enjoyed to do. I was always expected to be "normal" such as going
+outside and playing a specific sport.
+
+When it comes to gatekeeping, those who are Pro-AI often show me their billing
+invoices of around 3000 USD per month paid to an AI company. I am often told
+on plans to purchase 5000 USD in computing hardware to run models locally. To
+me, I have always done development initially on very low cost machines. Only
+once my living conditions have improved was I able to upgrade my own machine,
+however I still remember fond memories of working on a _PowerBook_ and my
+NetBook. As long as you can run Java 8, and eventually once I get a fully
+standalone Java compiler and SDK working, you can build SquirrelJME on any
+machine. At the minimum, you only need a computer regardless of whether it is
+running Windows, Linux, macOS, or BSD.
+
+On the side of education, resources for Java along with the specifications
+for the virtual machine and the entire documentation from the API is
+publicly available. No subscription service is needed. You only need to
+actually read it, spend some time understanding it, then work with it. Having
+to learn something is not gatekeeping, however needing to pay an AI company
+3000 USD a month to do a task for you _is_. For general programming, there are
+plenty of resources out there especially at your local library. I have many
+wonderful days of just walking to the library to read books on _C_ all day,
+because it was a distraction in my life.
+
+When you are told that you _need_ AI, you are being told that you are incapable
+of learning, you are being told that you are incapable of being human.
+Naturally, what makes people enjoy this project and why I enjoy it myself, is
+that it is human. There is also the saying "If you do not adopt, you will be
+left behind!", consider that e-mail failed to replace mail, websites failed to
+replace e-mail, e-mail failed to replace fax machines, fax machines failed to
+replace mail... and also that these technologies were all made in the 1980s or
+earlier. Additional fun fact, the AT protocol that is used in dial-up modems
+is still used today in modems for your 5G cell phone, yes they are still
+controlled by AT commands. Not to mention that fax machines are also dial-up
+modems in a way. No programmer, software engineer, nor software developer will
+be left behind not using AI, because at the end of the day, companies that
+sell products to humans want products made by humans.
 
 ## Developing for SquirrelJME
 
