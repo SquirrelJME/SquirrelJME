@@ -1,0 +1,27 @@
+# 2026/12/13
+
+## 19:31
+
+For reference, nesting annotations in Jasmin is as followed:
+
+```
+.runtime_visible_annotation
+	.annotation "Lnano/NanoDetails;"
+		.elem .arr_kind "expectedStack"
+			.elem .ann_kind ""
+				.annotation "Lnano/NanoStack;"
+					.elem .str_kind "stringValue" "string0"
+				.end .annotation
+			.end .annot_elem
+			
+			.elem .ann_kind ""
+				.annotation "Lnano/NanoStack;"
+					.elem .int_kind "intValue" 42
+				.end .annotation
+			.end .annot_elem
+		.end .arr_elem
+	.end .annotation
+.end .annotation_attr
+```
+
+This took a bunch of brute forcing to do.
