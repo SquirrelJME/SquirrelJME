@@ -577,7 +577,12 @@ typedef enum sjme_nvm_task_commonClassId
 	/** Last ScritchUI type. */
 	SJME_NVM_COMMON_SCRITCH_UI_TYPE_LAST,
 
-	/** The start of very important classes. */
+	/**
+	 * The start of very important classes, these are classes which must always
+	 * be loaded at runtime. If these get garbage collected and require a
+	 * reload, then effectively everything will break as everything depends on
+	 * these.
+	 */
 	SJME_NVM_COMMON_VERY_IMPORTANT,
 
 	/** @code java.lang.Throwable @endcode . */
@@ -600,6 +605,72 @@ typedef enum sjme_nvm_task_commonClassId
 
 	/** @code cc.squirreljme.jvm.mle.brackets.VMThreadBracket @endcode . */
 	SJME_NVM_COMMON_VM_THREAD,
+	
+	/** @code cc.squirreljme.jvm.mle.AtomicShelf @endcode . */
+	SJME_NVM_COMMON_MLE_ATOMIC_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.AudioStreamShelf @endcode . */
+	SJME_NVM_COMMON_MLE_AUDIO_STREAM_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.BucketShelf @endcode . */
+	SJME_NVM_COMMON_MLE_BUCKET_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.DatagramShelf @endcode . */
+	SJME_NVM_COMMON_MLE_DATAGRAM_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.DebugShelf @endcode . */
+	SJME_NVM_COMMON_MLE_DEBUG_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.JarPackageShelf @endcode . */
+	SJME_NVM_COMMON_MLE_JAR_PACKAGE_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.MathAccelShelf @endcode . */
+	SJME_NVM_COMMON_MLE_MATH_ACCEL_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.MathShelf @endcode . */
+	SJME_NVM_COMMON_MLE_MATH_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.MidiShelf @endcode . */
+	SJME_NVM_COMMON_MLE_MIDI_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.NativeArchiveShelf @endcode . */
+	SJME_NVM_COMMON_MLE_NATIVE_ARCHIVE_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.ObjectShelf @endcode . */
+	SJME_NVM_COMMON_MLE_OBJECT_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.PencilFontShelf @endcode . */
+	SJME_NVM_COMMON_MLE_PENCIL_FONT_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.PencilShelf @endcode . */
+	SJME_NVM_COMMON_MLE_PENCIL_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.ReferenceShelf @endcode . */
+	SJME_NVM_COMMON_MLE_REFERENCE_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.ReflectionShelf @endcode . */
+	SJME_NVM_COMMON_MLE_REFLECTION_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.RuntimeShelf @endcode . */
+	SJME_NVM_COMMON_MLE_RUNTIME_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.SocketShelf @endcode . */
+	SJME_NVM_COMMON_MLE_SOCKET_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.StringShelf @endcode . */
+	SJME_NVM_COMMON_MLE_STRING_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.TaskShelf @endcode . */
+	SJME_NVM_COMMON_MLE_TASK_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.TerminalShelf @endcode . */
+	SJME_NVM_COMMON_MLE_TERMINAL_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.ThreadShelf @endcode . */
+	SJME_NVM_COMMON_MLE_THREAD_SHELF,
+
+	/** @code cc.squirreljme.jvm.mle.TypeShelf @endcode . */
+	SJME_NVM_COMMON_MLE_TYPE_SHELF,
 
 	/** The number of common classes. */
 	SJME_NVM_TASK_NUM_COMMON_CLASS

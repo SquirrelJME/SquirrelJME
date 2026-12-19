@@ -189,6 +189,13 @@ sjme_errorCode sjme_nvm_task_commonClass(
 		commonName = "Lcc/squirreljme/jvm/mle/scritchui/brackets/Scritch" \
 			#proper "Bracket;"; \
 		break;
+
+	/* Used for MLE shelves. */
+#define SJME_NVM_CC_MLE_SHELF(caps, proper) \
+	case SJME_TOKEN_PASTE3_PP(SJME_NVM_COMMON_MLE_, caps, _SHELF): \
+		commonName = "Lcc/squirreljme/jvm/mle/" \
+			#proper "Shelf;"; \
+		break;
 	
 	/* What is the name of the common class? */
 	commonName = NULL;
@@ -360,6 +367,31 @@ sjme_errorCode sjme_nvm_task_commonClass(
 		case SJME_NVM_COMMON_VM_THREAD:
 			commonName = "Lcc/squirreljme/jvm/mle/brackets/VMThreadBracket;";
 			break;
+			
+			/* MLE Shelves, these should not be constantly unloaded and */
+			/* reloaded as they are effectively native API calls. */
+		SJME_NVM_CC_MLE_SHELF(ATOMIC, Atomic);
+		SJME_NVM_CC_MLE_SHELF(AUDIO_STREAM, AudioStream);
+		SJME_NVM_CC_MLE_SHELF(BUCKET, Bucket);
+		SJME_NVM_CC_MLE_SHELF(DATAGRAM, Datagram);
+		SJME_NVM_CC_MLE_SHELF(DEBUG, Debug);
+		SJME_NVM_CC_MLE_SHELF(JAR_PACKAGE, JarPackage);
+		SJME_NVM_CC_MLE_SHELF(MATH_ACCEL, MathAccel);
+		SJME_NVM_CC_MLE_SHELF(MATH, Math);
+		SJME_NVM_CC_MLE_SHELF(MIDI, Midi);
+		SJME_NVM_CC_MLE_SHELF(NATIVE_ARCHIVE, NativeArchive);
+		SJME_NVM_CC_MLE_SHELF(OBJECT, Object);
+		SJME_NVM_CC_MLE_SHELF(PENCIL_FONT, PencilFont);
+		SJME_NVM_CC_MLE_SHELF(PENCIL, Pencil);
+		SJME_NVM_CC_MLE_SHELF(REFERENCE, Reference);
+		SJME_NVM_CC_MLE_SHELF(REFLECTION, Reflection);
+		SJME_NVM_CC_MLE_SHELF(RUNTIME, Runtime);
+		SJME_NVM_CC_MLE_SHELF(SOCKET, Socket);
+		SJME_NVM_CC_MLE_SHELF(STRING, String);
+		SJME_NVM_CC_MLE_SHELF(TASK, Task);
+		SJME_NVM_CC_MLE_SHELF(TERMINAL, Terminal);
+		SJME_NVM_CC_MLE_SHELF(THREAD, Thread);
+		SJME_NVM_CC_MLE_SHELF(TYPE, Type);
 
 			/* ScritchUI Types. */
 		SJME_NVM_CC_SCRITCHUI(BASE, Base);
@@ -397,6 +429,7 @@ sjme_errorCode sjme_nvm_task_commonClass(
 
 	/* No longer needed. */
 #undef SJME_NVM_CC_SCRITCHUI
+#undef SJME_NVM_CC_MLE_SHELF
 
 	/* Load the common class. */
 	result = NULL;
