@@ -155,6 +155,7 @@ sjme_errorCode sjme_nvm_task_frameHandler(
 	sjme_errorCode error;
 	sjme_list(sjme_nvm_class_exceptionHandler)* handlers;
 	sjme_nvm_class_exceptionHandler* handler;
+	sjme_nvm_class_poolEntryClass* handlerClass;
 	sjme_nvm_vmClass_loader loader;
 	sjme_jclass checkClass, tossedClass;
 	sjme_jint i, n, pc;
@@ -181,18 +182,24 @@ sjme_errorCode sjme_nvm_task_frameHandler(
 		/* Out of range for this handler? */
 		if (pc < handler->range.start || pc >= handler->range.end)
 			continue;
-
-		/* Load in target class. */
+		
+		/* Is there an actual target class to handle? */
 		checkClass = NULL;
-		if (sjme_error_is(error = sjme_nvm_vmClass_loaderLoad(loader,
-			&checkClass, SJME_F_T(inFrame),
-			sjme_atomic_gP(sjme_nvm_class_poolEntryClass, 1,
-				&handler->handles)->descriptor->seq,
-			SJME_JNI_TRUE)) || checkClass == NULL)
-			return sjme_error_vmError(inFrame, error);
+		handlerClass = sjme_atomic_gP(sjme_nvm_class_poolEntryClass, 1,
+			&handler->handles);
+
+		/* Load in target class, if there is one. */
+		if (handlerClass != NULL)
+			if (sjme_error_is(error = sjme_nvm_vmClass_loaderLoad(loader,
+				&checkClass, SJME_F_T(inFrame),
+				sjme_atomic_gP(sjme_nvm_class_poolEntryClass, 1,
+					&handler->handles)->descriptor->seq,
+				SJME_JNI_TRUE)) || checkClass == NULL)
+				return sjme_error_vmError(inFrame, error);
 
 		/* Is this the matching handler? */
-		if (tossedClass == checkClass ||
+		/* Or a catch-all handler? */
+		if (handlerClass == NULL || tossedClass == checkClass ||
 			!sjme_error_is(sjme_nvm_vmClass_isAssignableFrom(
 				SJME_F_T(inFrame), tossedClass, checkClass)))
 		{
