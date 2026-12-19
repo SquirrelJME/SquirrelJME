@@ -54,6 +54,10 @@ sjme_errorCode sjme_nvm_instance_arrayCheck(
 		!SJME_CL_I(isClass)->isArray)
 		return SJME_ERROR_CLASS_CAST;
 	
+	/* Array length is corrupted? */
+	if (inArray->e.length != sjme_atomic_g(sjme_jint, &inArray->length))
+		return SJME_ERROR_MEMORY_CORRUPTION;
+	
 	/* Is the component type wrong? If we care that is... */
 	if (requireType != SJME_NUM_BASIC_TYPE_IDS &&
 		requireType != SJME_NUM_JAVA_TYPE_IDS)

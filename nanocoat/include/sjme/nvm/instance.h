@@ -348,6 +348,9 @@ struct sjme_jarrayBase
 	/** Base object. */
 	sjme_jobjectBase object;
 	
+	/** The original array length, for consistency. */
+	sjme_atomic(sjme_jint) length;
+	
 	/** The elements in the array, along with the type and length. */
 	sjme_alignPointer sjme_nvm_valueSet e;
 };

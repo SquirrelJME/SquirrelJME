@@ -39,6 +39,10 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayClone)
 	/* Remember the length, since we will be locking. */
 	length = array->e.length;
 	
+	/* Length mismatch? */
+	if (array->e.length != sjme_atomic_g(sjme_jint, &array->length))
+		return SJME_ERROR_MEMORY_CORRUPTION;
+	
 	/* Get component class details. */
 	isClass = sjme_atomic_g(sjme_jclass, &array->object.isClass);
 	if (isClass == NULL)
@@ -114,11 +118,17 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayCopy, generic)
 		dstOff < 0 || (dstOff + len) < 0 || (dstOff + len) > dst->e.length ||
 		len < 0)
 		return SJME_ERROR_MLE_CALL;
+	
+	/* Length mismatch? */
+	if (dst->e.length != sjme_atomic_g(sjme_jint, &dst->length))
+		return SJME_ERROR_MEMORY_CORRUPTION;
+	if (src->e.length != sjme_atomic_g(sjme_jint, &src->length))
+		return SJME_ERROR_MEMORY_CORRUPTION;
 
 	/* This is just a memmove, based on the actual type size. */
 	mul = sjme_nvm_typeMul[src->e.type];
-	memmove(sjme_po(&dst->e, dstOff * mul),
-		sjme_po(&src->e, srcOff * mul),
+	memmove(sjme_po(&dst->e.values, dstOff * mul),
+		sjme_po(&src->e.values, srcOff * mul),
 		mul * len);
 
 	/* Success! */
@@ -150,6 +160,10 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayFill, generic)
 		!sjme_nvm_isAR(into, SJME_NVM_STRUCT_ARRAY_INSTANCE) ||
 		off < 0 || len < 0 || (off + len) < 0 || (off + len) > into->e.length)
 		return SJME_ERROR_MLE_CALL;
+	
+	/* Length mismatch? */
+	if (into->e.length != sjme_atomic_g(sjme_jint, &into->length))
+		return SJME_ERROR_MEMORY_CORRUPTION;
 
 	/* Determine the value being written. */
 	mul = sjme_nvm_typeMul[into->e.type];
@@ -163,10 +177,14 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayFill, generic)
 		memmove(at, &raw[0], mul);
 
 	/* Write the buffer into the target. */
-	for (at = sjme_po(&into->e, off * mul);
+	for (at = sjme_po(&into->e.values, off * mul);
 		len > 0; len -= dup, at = sjme_po(at, MAX_BYTES))
 		memmove(at, &raw[0],
 			(len * mul < MAX_BYTES ? len * mul : MAX_BYTES));
+	
+	/* Length mismatch? */
+	if (into->e.length != sjme_atomic_g(sjme_jint, &into->length))
+		return SJME_ERROR_MEMORY_CORRUPTION;
 
 	/* Success! */
 	return SJME_ERROR_NONE;
@@ -182,10 +200,16 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 	if (array == NULL)
 		return SJME_ERROR_MLE_CALL;
 	
-	/* If an array, set the length. */
+	/* If an array, get the length. */
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
 	if (sjme_nvm_isAR(array, SJME_NVM_STRUCT_ARRAY_INSTANCE))
+	{
+		/* Length mismatch? */
+		if (array->e.length != sjme_atomic_g(sjme_jint, &array->length))
+			return SJME_ERROR_MEMORY_CORRUPTION;
+		
 		argR->v.i = array->e.length;
+	}
 	else
 		argR->v.i = -1;
 

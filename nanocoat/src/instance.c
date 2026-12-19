@@ -192,6 +192,7 @@ sjme_errorCode sjme_nvm_instance_objectArrayNewR(
 	
 	/* Setup array. */
 	result->e.type = componentType->arrayTypeId;
+	sjme_atomic_s(sjme_jint, &result->length, arrayLength);
 	result->e.length = arrayLength;
 
 	/* Success! */
