@@ -1,0 +1,93 @@
+# 2026/12/18
+
+## 20:37
+
+Okay so after stepping back for a bit, after rewriting code then stepping
+back, I got stack backtrace:
+
+```
+user.dir: <NOT SET>
+microedition.encoding: utf-8
+EXCEPTION Lcc/squirreljme/jvm/mle/exceptions/MLECallError;: <NO MESSAGE>
+ | IN java.lang.Throwable
+ | .<init>:(Ljava/lang/String;)V @bh (:-1 INVOKESTATIC@11)
+ | IN java.lang.Error
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN java.lang.VirtualMachineError
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN cc.squirreljme.jvm.mle.exceptions.MLECallError
+ | .<init>:(Ljava/lang/String;)V @2h (:-1 INVOKESPECIAL@2)
+ | IN java.lang.StringBuilder
+ | .append:(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder; @51h (:-1 
+INVOKESTATIC@81)
+ | .append:(Ljava/lang/String;)Ljava/lang/StringBuilder; @eh (:-1 
+INVOKEVIRTUAL@14)
+ | IN java.util.__ServiceLoaderFreshIterator__
+ | .__loadJar:(Lcc/squirreljme/jvm/mle/brackets/JarPackageBracket;)V @22h (:-1 
+INVOKEVIRTUAL@34)
+ | .__consumeNextJar:()V @3ah (:-1 INVOKESPECIAL@58)
+ | .hasNext:()Z @21h (:-1 INVOKESPECIAL@33)
+ | IN java.util.ServiceLoader
+ | .iterator:()Ljava/util/Iterator; @33h (:-1 INVOKEINTERFACE@51)
+ | IN cc.squirreljme.runtime.cldc.SquirrelJME
+ | .__configuration:()Ljava/lang/String; @7h (:-1 INVOKEVIRTUAL@7)
+ | .configuration:()Ljava/lang/String; @ah (:-1 INVOKESTATIC@10)
+ | IN java.lang.System
+ | .getProperty:(Ljava/lang/String;)Ljava/lang/String; @4f6h (:-1 
+INVOKESTATIC@1270)
+ | IN net.multiphasicapps.demo.hello.Hello
+ | .main:([Ljava/lang/String;)V @5eh (:-1 INVOKESTATIC@94)
+ | IN java.lang.__Start__
+ | .__base:()V @11h (:-1 INVOKESTATIC@17)
+ | .__main:()V @5h (:-1 INVOKESTATIC@5)
+**********************************************************
+SquirrelJME VM Error: -158
+**********************************************************
+DB (frontend/libjvm/niInit.c:36 in sjme_jni_JvmDestroyJavaVM()): TODO: Destroy
+```
+
+Same spot in `StringBuilder` as before. However, it just suddenly came to
+me that this is an issue with `ldc` `String`s. The `StringBuilder` sequence
+in question is `"META-INF/services/" + this._search.getName()` whereas
+the other one was very different.
+
+## 20:41
+
+The other was `"ZZ0z " + __n` when the class was not found, in the previous
+case it was `java.nio.File`. Now I need to determine, why do `ldc` `String`s
+fail in this case?
+
+## 20:47
+
+So `cc.squirreljme.runtime.cldc.RuntimeVersion` is being added to
+`META-INF/services/`. The require index is 18 and the require span is 42,
+which is good. The destination array is a char array of length 34, which
+seems a bit a short. Okay, so it is...
+
+```
+4d 00 45 00   54 00 41 00   2d 00 49 00   4e 00 46 00   │ M·E·T·A·-·I·N·F· │
+2f 00 73 00   65 00 72 00   76 00 69 00   00 00 00 00   │ /·s·e·r·v·i····· │
+```
+
+Definitely not all characters were copied into the target char array in 
+the first place, oddly. So maybe an `arrayCopy()` issue, potentially? But
+then the length would not be totally wrong. Array length should definitely be 
+an atomic though. There are 4 less characters copied, which equates to 8 bytes.
+`34 + 8 = 42`. So these definitely are related. The question is though, why
+are eight bytes being cut off the length?
+
+## 20:59
+
+`sjme_charSeq_charAtR()` in `stringToChar()` is correct, I did a simple OR
+and there were no extra bytes.
+
+## 21:01
+
+Having strings be one character shorter, has the expected result.
+
+## 21:04
+
+Yes it is array copy, because `sjme_po(&dst->e, dstOff * mul)`, that should
+be `sjme_po(&dst->e.values, dstOff * mul)` because there is a length and
+type field as well. I should add an additional check in just in case this
+is done elsewhere.
