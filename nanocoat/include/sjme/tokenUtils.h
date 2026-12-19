@@ -359,7 +359,7 @@ extern "C"
 
 /** Description of NanoCoat. */
 #define SQUIRRELJME_VERSION_NANOCOAT \
-	"Stack caching interpreter"
+	"In-progress optimizing interpreter"
 
 /** Description of NanoCoat, without optimization. */
 #define SQUIRRELJME_VERSION_SPRINGCOAT \
