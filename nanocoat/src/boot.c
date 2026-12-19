@@ -1347,7 +1347,7 @@ sjme_errorCode sjme_nvm_parseCommandLine(
 				&outParam->snapshot)) || outParam->snapshot == NULL)
 					return sjme_error_default(error);
 #else
-			sjme_emitB("-Xsnapshot support not enabled.")
+			sjme_emitB("-Xsnapshot support not enabled.");
 #endif
 		}
 		
