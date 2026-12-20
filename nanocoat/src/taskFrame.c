@@ -393,6 +393,11 @@ sjme_errorCode sjme_nvm_task_frameLocalSetL(
 		/* Set as wide. */
 		info.chain.next->type = SJME_NVM_STORE_SLOT_MARKER_WIDE;
 	}
+	
+	/* If old type is not compatible, we just have to wipe the old value. */
+	if (info.chain.at->type != inValue->t)
+		if (info.rawP != NULL && info.rawLen > 0)
+			memset(info.rawP, 0, info.rawLen);
 
 	/* Write the value. */
 	if (sjme_error_is(error = sjme_nvm_vmField_cisSet(info.storage,

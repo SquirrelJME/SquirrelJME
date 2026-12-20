@@ -814,11 +814,14 @@ skip_thrown:
 					lts.currentFrame, &lts.commit, &lts.push)))
 					goto fail_any;
 
-				/* Lower the count as it is now on the stack and now gone */
-				/* from tossed. */
+				/* Lower the count as it is now on the stack and will now be */
+				/* gone from tossed. */
 				if (sjme_error_is(error = sjme_nvm_instance_countDown(
 					lts.tossed)))
 					goto fail_any;
+				
+				/* Clear tossed. */
+				lts.tossed = NULL;
 				
 				/* Commit GC. */
 				if (sjme_error_is(error = sjme_nvm_task_frameCommit(
