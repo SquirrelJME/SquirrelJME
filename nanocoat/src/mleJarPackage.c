@@ -19,21 +19,20 @@
 	#define SJME_NVM_MLE_SHELF JarPackageShelf
 #pragma endregion(mleInfo)
 
-SJME_NVM_MLE_FUNCTION_DECL(classPath)
+static sjme_errorCode sjme_nvm_mleFunc_librariesToArray(
+	sjme_attrInNotNull sjme_nvm_frame inFrame,
+	sjme_attrInNotNull sjme_list(sjme_nvm_rom_library)* libraries,
+	sjme_attrOutNotNull sjme_jarray* outArray)
 {
 	sjme_errorCode error;
-	sjme_list(sjme_nvm_rom_library)* libraries;
+	sjme_jbracketJarPackage bracket;
 	sjme_jint i, n;
 	sjme_jarray result;
-	sjme_jbracketJarPackage bracket;
-
-	/* Something is very wrong! */
-	if (SJME_T_K(inFrame)->classLoader == NULL ||
-		SJME_T_K(inFrame)->classLoader->classPath == NULL)
-		return sjme_error_fatal(SJME_ERROR_NO_SUITES);
-
-	/* Load in the classpath. */
-	libraries = SJME_T_K(inFrame)->classLoader->classPath;
+	
+	if (inFrame == NULL || libraries == NULL || outArray == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* How big is the target array? */
 	n = libraries->length;
 
 	/* Allocate resultant array. */
@@ -59,6 +58,31 @@ SJME_NVM_MLE_FUNCTION_DECL(classPath)
 			&result->e, i, NULL, SJME_VLS_JOBJECT(bracket))))
 			return sjme_error_vmError(inFrame, error);
 	}
+	
+	/* Return the result. */
+	*outArray = result;
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(classPath)
+{
+	sjme_errorCode error;
+	sjme_list(sjme_nvm_rom_library)* libraries;
+	sjme_jarray result;
+
+	/* Something is very wrong! */
+	if (SJME_T_K(inFrame)->classLoader == NULL ||
+		SJME_T_K(inFrame)->classLoader->classPath == NULL)
+		return sjme_error_fatal(SJME_ERROR_NO_SUITES);
+
+	/* Load in the classpath. */
+	libraries = SJME_T_K(inFrame)->classLoader->classPath;
+
+	/* Build resultant array. */
+	result = NULL;
+	if (sjme_error_is(error = sjme_nvm_mleFunc_librariesToArray(
+		inFrame, libraries, &result)) || result == NULL)
+		return sjme_error_vmError(inFrame, error);
 	
 	/* Success! */
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
@@ -89,8 +113,28 @@ SJME_NVM_MLE_FUNCTION_DECL(equals)
 
 SJME_NVM_MLE_FUNCTION_DECL(libraries)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	sjme_list(sjme_nvm_rom_library)* libraries;
+	sjme_jarray result;
+
+	/* Something is very wrong! */
+	if (SJME_T_K(inFrame)->classLoader == NULL ||
+		SJME_T_K(inFrame)->classLoader->classPath == NULL)
+		return sjme_error_fatal(SJME_ERROR_NO_SUITES);
+
+	/* Load in all libraries. */
+	libraries = SJME_T_S(inFrame)->suite->libraries;
+
+	/* Build resultant array. */
+	result = NULL;
+	if (sjme_error_is(error = sjme_nvm_mleFunc_librariesToArray(
+		inFrame, libraries, &result)) || result == NULL)
+		return sjme_error_vmError(inFrame, error);
+	
+	/* Success! */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = SJME_AS_JOBJECT(result);
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(libraryPath)

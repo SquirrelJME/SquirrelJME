@@ -186,7 +186,8 @@ public abstract class MIDlet
 				catch (IOException e)
 				{
 					// It failed, so maybe give a reason why?
-					e.printStackTrace();
+					if (Debugging.verbose())
+						e.printStackTrace();
 					
 					source.isMissing = true;
 				}
