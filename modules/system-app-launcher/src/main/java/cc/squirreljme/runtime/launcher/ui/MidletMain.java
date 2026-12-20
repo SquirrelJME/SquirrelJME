@@ -432,7 +432,8 @@ public class MidletMain
 				}
 				catch (MLECallError __e)
 				{
-					__e.printStackTrace();
+					if (Debugging.verbose())
+						__e.printStackTrace();
 				}
 		}
 	}

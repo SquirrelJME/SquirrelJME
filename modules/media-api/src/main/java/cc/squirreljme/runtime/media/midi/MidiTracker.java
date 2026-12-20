@@ -243,7 +243,8 @@ public final class MidiTracker
 		// Failed to stop or otherwise?
 		catch (IllegalStateException|MediaException __e)
 		{
-			__e.printStackTrace();
+			if (Debugging.verbose())
+				__e.printStackTrace();
 		}
 		
 		// Stop all notes and stop the media playback
@@ -259,7 +260,8 @@ public final class MidiTracker
 			}
 			catch (IllegalStateException|MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 		}
 	}

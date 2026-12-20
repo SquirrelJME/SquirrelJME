@@ -220,7 +220,8 @@ public class WavPlayer
 				}
 				catch (MediaException __e)
 				{
-					__e.printStackTrace();
+					if (Debugging.verbose())
+						__e.printStackTrace();
 				}
 			}
 		}
@@ -239,7 +240,8 @@ public class WavPlayer
 			}
 			catch (MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 		}
 	}
@@ -425,7 +427,8 @@ public class WavPlayer
 			}
 			catch (MLECallError __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException mex = new MediaException(__e.getMessage());
 				mex.initCause(__e);
@@ -456,7 +459,8 @@ public class WavPlayer
 			}
 			catch (MLECallError __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 		}
 	}

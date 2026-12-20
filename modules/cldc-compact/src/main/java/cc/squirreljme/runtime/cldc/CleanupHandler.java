@@ -138,7 +138,8 @@ public final class CleanupHandler
 				}
 				catch (MLECallError __e)
 				{
-					__e.printStackTrace();
+					if (Debugging.verbose())
+						__e.printStackTrace();
 				}
 		}
 	}
@@ -199,7 +200,8 @@ public final class CleanupHandler
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 	}
 }

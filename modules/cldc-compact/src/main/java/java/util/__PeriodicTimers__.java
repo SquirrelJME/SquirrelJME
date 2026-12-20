@@ -121,7 +121,8 @@ final class __PeriodicTimers__
 				catch (Throwable __t)
 				{
 					// Debug print
-					__t.printStackTrace();
+					if (Debugging.verbose())
+						__t.printStackTrace();
 					
 					// Always cancel on failure
 					this.__cancel(soonest._task);

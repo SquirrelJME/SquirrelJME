@@ -261,7 +261,8 @@ public class AudioPresenter
 			}
 			catch (IllegalStateException|MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				UIException toss = new UIException(
 					UIException.ILLEGAL_STATE, __e.getMessage());
@@ -341,7 +342,8 @@ public class AudioPresenter
 			}
 			catch (IllegalStateException|MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 				
 				UIException toss = new UIException(
 					UIException.ILLEGAL_STATE, __e.getMessage());
@@ -390,7 +392,8 @@ public class AudioPresenter
 			}
 			catch (IllegalStateException|MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				UIException toss = new UIException(
 					UIException.ILLEGAL_STATE, __e.getMessage());

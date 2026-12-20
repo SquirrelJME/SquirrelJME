@@ -9,6 +9,7 @@
 
 package cc.squirreljme.mp;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import javax.microedition.lcdui.Display;
 import javax.microedition.midlet.MIDlet;
 import javax.microedition.midlet.MIDletStateChangeException;
@@ -64,7 +65,8 @@ public class MidletMain
 		// Failed to open the initial browser
 		catch (Throwable __e)
 		{
-			__e.printStackTrace();
+			if (Debugging.verbose())
+				__e.printStackTrace();
 			
 			// Cannot really recover from this
 			System.exit(1);

@@ -71,7 +71,8 @@ class __ExecDisplayClose__
 			}
 			catch (Throwable __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 			
 			// Application should terminate!

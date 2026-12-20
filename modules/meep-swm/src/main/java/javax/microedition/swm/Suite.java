@@ -551,7 +551,8 @@ public class Suite
 			catch (IOException e)
 			{
 				// Print the manifest issue
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 				
 				// Just say there is no manifest
 				rv = new JavaManifest();

@@ -9,6 +9,7 @@
 
 package net.multiphasicapps.lcduidemo;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -72,7 +73,8 @@ public abstract class AbstractImageDemo
 			// Failed to load, ignore
 			catch (IOException e)
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 		
 		// Set all used images

@@ -235,7 +235,8 @@ public class Sound
 			}
 			catch (MediaException e)
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 		}
 	}
@@ -284,7 +285,8 @@ public class Sound
 			// so we must check why it happened, and, if possible, fix it.
 			catch (MediaException e) 
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 		}
 	}
@@ -335,7 +337,8 @@ public class Sound
 				}
 				catch (MediaException e) 
 				{
-					e.printStackTrace();
+					if (Debugging.verbose())
+						e.printStackTrace();
 				}
 			}
 
@@ -352,7 +355,8 @@ public class Sound
 			// so we must check why it happened, and, if possible, fix it.
 			catch (MediaException e) 
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 		}
 	}
@@ -388,7 +392,8 @@ public class Sound
 				}
 				catch (MediaException e) 
 				{
-					e.printStackTrace();
+					if (Debugging.verbose())
+						e.printStackTrace();
 				}
 			}
 			
@@ -441,7 +446,8 @@ public class Sound
 			// so we must check why it happened, and, if possible, fix it.
 			catch (MediaException e) 
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 		}
 	}
@@ -525,7 +531,8 @@ public class Sound
 			// so we must check why it happened, and, if possible, fix it.
 			catch (MediaException e) 
 			{
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 			}
 		}
 	}

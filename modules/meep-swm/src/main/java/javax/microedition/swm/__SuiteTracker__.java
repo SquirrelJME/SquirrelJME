@@ -196,7 +196,8 @@ final class __SuiteTracker__
 			catch (Throwable t)
 			{
 				// Just print the trace
-				t.printStackTrace();
+				if (Debugging.verbose())
+					t.printStackTrace();
 				
 				// And use some other error code to indicate failure 
 				this.__done(InstallErrorCodes.OTHER_ERROR);

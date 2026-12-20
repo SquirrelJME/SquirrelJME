@@ -9,6 +9,7 @@
 
 package net.multiphasicapps.lcduidemo;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import cc.squirreljme.runtime.lcdui.font.FontUtilities;
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Display;
@@ -146,7 +147,8 @@ public class Fonts
 			}
 			catch (IllegalArgumentException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 			
 			// Use the newly derived font

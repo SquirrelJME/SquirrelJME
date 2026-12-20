@@ -130,7 +130,8 @@ final class __ProgressListener__
 		}
 		catch (IOException e)
 		{
-			e.printStackTrace();
+			if (Debugging.verbose())
+				e.printStackTrace();
 		}
 		
 		// Make the icon fit nicely?
@@ -175,7 +176,8 @@ final class __ProgressListener__
 				}
 				catch (IndexOutOfBoundsException e)
 				{
-					e.printStackTrace();
+					if (Debugging.verbose())
+						e.printStackTrace();
 				}
 		}
 		

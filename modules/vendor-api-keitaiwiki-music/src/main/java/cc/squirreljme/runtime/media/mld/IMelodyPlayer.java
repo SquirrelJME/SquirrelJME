@@ -182,7 +182,8 @@ public class IMelodyPlayer
 			}
 			catch (IOException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException toss = new MediaException(__e.getMessage());
 				toss.initCause(__e);
@@ -231,7 +232,8 @@ public class IMelodyPlayer
 			}
 			catch (MLECallError __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException toss = new MediaException(__e.getMessage());
 				toss.initCause(__e);
@@ -265,7 +267,8 @@ public class IMelodyPlayer
 			}
 			catch (MLECallError __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException toss = new MediaException(__e.getMessage());
 				toss.initCause(__e);
@@ -410,7 +413,8 @@ public class IMelodyPlayer
 					// Drop these
 					catch (MediaException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				}
 		}
@@ -443,7 +447,8 @@ public class IMelodyPlayer
 		}
 		catch (MediaException __e)
 		{
-			__e.printStackTrace();
+			if (Debugging.verbose())
+				__e.printStackTrace();
 		}
 	}
 

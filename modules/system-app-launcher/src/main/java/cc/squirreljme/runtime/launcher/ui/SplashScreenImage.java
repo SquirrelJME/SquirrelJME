@@ -171,7 +171,8 @@ public class SplashScreenImage
 		catch (IOException e)
 		{
 			// Print it but otherwise it is ignored
-			e.printStackTrace();
+			if (Debugging.verbose())
+				e.printStackTrace();
 		}
 		
 		// Draw copyright at the bottom

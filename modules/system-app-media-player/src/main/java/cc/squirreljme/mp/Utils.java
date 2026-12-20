@@ -9,6 +9,7 @@
 
 package cc.squirreljme.mp;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import java.io.IOException;
 import java.io.InputStream;
 import javax.microedition.lcdui.Image;
@@ -44,7 +45,8 @@ public class Utils
 			}
 			catch (IOException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 		
 		// Blank nothingness

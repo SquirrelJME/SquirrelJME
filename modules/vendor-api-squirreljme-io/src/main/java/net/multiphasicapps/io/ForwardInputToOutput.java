@@ -9,6 +9,7 @@
 
 package net.multiphasicapps.io;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import cc.squirreljme.runtime.cldc.util.StreamUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -88,7 +89,8 @@ public class ForwardInputToOutput
 		// Failed?
 		catch (IOException __e)
 		{
-			__e.printStackTrace();
+			if (Debugging.verbose())
+				__e.printStackTrace();
 		}
 		
 		// Make sure everything is cleaned up
@@ -100,7 +102,8 @@ public class ForwardInputToOutput
 			}
 			catch (IOException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 		}
 	}

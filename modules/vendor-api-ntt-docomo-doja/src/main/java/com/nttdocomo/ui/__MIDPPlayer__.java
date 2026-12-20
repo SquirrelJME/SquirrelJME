@@ -9,6 +9,7 @@
 
 package com.nttdocomo.ui;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import cc.squirreljme.runtime.nttdocomo.media.AbstractMediaSound;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,7 +62,8 @@ final class __MIDPPlayer__
 			}
 			catch (IOException | MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 				
 				UIException toss = new UIException(
 					UIException.UNSUPPORTED_FORMAT, __e.getMessage());

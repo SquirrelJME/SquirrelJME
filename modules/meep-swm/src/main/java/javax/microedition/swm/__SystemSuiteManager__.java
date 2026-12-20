@@ -183,7 +183,8 @@ final class __SystemSuiteManager__
 			catch (InvalidSuiteException e)
 			{
 				// Debug it
-				e.printStackTrace();
+				if (Debugging.verbose())
+					e.printStackTrace();
 				
 				// Just cache it as invalid
 				suites.put(__s, null);

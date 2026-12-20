@@ -69,7 +69,9 @@ public abstract class AbstractMediaResource
 		{
 			// We really shouldn't hit an IOException here unless the data is
 			// corrupted. Just print the stacktrace.
-			e.printStackTrace();
+			if (Debugging.verbose())
+				e.printStackTrace();
+			
 			this._source = null;
 		}
 	}

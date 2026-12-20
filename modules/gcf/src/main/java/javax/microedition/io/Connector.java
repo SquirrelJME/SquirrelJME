@@ -274,7 +274,8 @@ public class Connector
 		catch (IllegalArgumentException|
 			IOException|NullPointerException|SecurityException e)
 		{
-			e.printStackTrace();
+			if (Debugging.verbose())
+				e.printStackTrace();
 			
 			throw e;
 		}

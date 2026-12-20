@@ -221,7 +221,8 @@ public final class HTTPAddress
 		}
 		catch (IllegalArgumentException e)
 		{
-			e.printStackTrace();
+			if (Debugging.verbose())
+				e.printStackTrace();
 			
 			return null;
 		}

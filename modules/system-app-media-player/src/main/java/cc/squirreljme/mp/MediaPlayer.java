@@ -9,6 +9,7 @@
 
 package cc.squirreljme.mp;
 
+import cc.squirreljme.runtime.cldc.debug.Debugging;
 import cc.squirreljme.runtime.gcf.ContentTypeUtil;
 import java.io.IOException;
 import java.io.InputStream;
@@ -136,7 +137,8 @@ public class MediaPlayer
 					}
 					catch (MediaException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				break;
 				
@@ -154,7 +156,8 @@ public class MediaPlayer
 					}
 					catch (RuntimeException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				
 				// Restore the file browser
@@ -170,7 +173,8 @@ public class MediaPlayer
 					}
 					catch (IOException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				break;
 				
@@ -193,7 +197,8 @@ public class MediaPlayer
 					}
 					catch (RuntimeException|MediaException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				break;
 				
@@ -216,7 +221,8 @@ public class MediaPlayer
 					}
 					catch (RuntimeException|MediaException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				break;
 				
@@ -235,7 +241,8 @@ public class MediaPlayer
 					}
 					catch (MediaException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
 				break;
 				
@@ -252,8 +259,10 @@ public class MediaPlayer
 					}
 					catch (MediaException __e)
 					{
-						__e.printStackTrace();
+						if (Debugging.verbose())
+							__e.printStackTrace();
 					}
+				
 				break;
 		}
 		
@@ -477,7 +486,8 @@ public class MediaPlayer
 		catch (IOException|MediaException __e)
 		{
 			// Print error
-			__e.printStackTrace();
+			if (Debugging.verbose())
+				__e.printStackTrace();
 			
 			// Failed, so close the input
 			if (in != null)
@@ -487,7 +497,8 @@ public class MediaPlayer
 				}
 				catch (IOException __f)
 				{
-					__f.printStackTrace();
+					if (Debugging.verbose())
+						__f.printStackTrace();
 				}
 			
 			// Do not change anything
@@ -510,7 +521,8 @@ public class MediaPlayer
 			}
 			catch (MediaException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 			}
 		}
 		
@@ -558,7 +570,8 @@ public class MediaPlayer
 				}
 				catch (MediaException __e)
 				{
-					__e.printStackTrace();
+					if (Debugging.verbose())
+						__e.printStackTrace();
 				}
 		}
 	}

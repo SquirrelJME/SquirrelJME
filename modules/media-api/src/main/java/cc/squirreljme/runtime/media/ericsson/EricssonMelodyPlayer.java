@@ -114,7 +114,8 @@ public class EricssonMelodyPlayer
 		}
 		catch (MediaException __e)
 		{
-			__e.printStackTrace();
+			if (Debugging.verbose())
+				__e.printStackTrace();
 		}
 	}
 
@@ -162,7 +163,8 @@ public class EricssonMelodyPlayer
 			}
 			catch (IOException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException mex = new MediaException(__e.getMessage());
 				mex.initCause(__e);
@@ -243,7 +245,8 @@ public class EricssonMelodyPlayer
 			}
 			catch (MLECallError __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException mex = new MediaException(__e.getMessage());
 				mex.initCause(__e);
@@ -275,7 +278,8 @@ public class EricssonMelodyPlayer
 			}
 			catch (MLECallError __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 
 				MediaException toss = new MediaException(__e.getMessage());
 				toss.initCause(__e);

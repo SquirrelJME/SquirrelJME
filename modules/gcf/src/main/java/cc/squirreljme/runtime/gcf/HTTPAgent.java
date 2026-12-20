@@ -112,7 +112,8 @@ public final class HTTPAgent
 		catch (IOException e)
 		{
 			// Debug
-			e.printStackTrace();
+			if (Debugging.verbose())
+				e.printStackTrace();
 			
 			throw e;
 		}

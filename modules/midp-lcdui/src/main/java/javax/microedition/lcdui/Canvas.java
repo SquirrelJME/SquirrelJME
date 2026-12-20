@@ -344,7 +344,8 @@ public abstract class Canvas
 			}
 			catch (IllegalArgumentException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
 				
 				Debugging.notice("Failed to load/parse the generic " +
 					"key translator, it may not be valid.");

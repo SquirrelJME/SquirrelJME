@@ -962,7 +962,9 @@ public class RecordStoreSession
 			}
 			catch (IOException|JsonParsingException __e)
 			{
-				__e.printStackTrace();
+				if (Debugging.verbose())
+					__e.printStackTrace();
+				
 				throw RecordUtils.wrap(
 					new RecordStoreException(__e.getMessage()), __e);
 			}

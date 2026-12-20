@@ -79,7 +79,8 @@ final class __ReControlTask__
 				}
 				catch (MLECallError e)
 				{
-					e.printStackTrace();
+					if (Debugging.verbose())
+						e.printStackTrace();
 					
 					// Probably crashed?
 					recover = true;
