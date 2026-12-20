@@ -142,6 +142,46 @@ fail_recover:
 	return SJME_THREAD_RESULT(sjme_error_default(error));
 }
 
+static sjme_errorCode sjme_nvm_mle_scritchUiLoopExecuteDispatch(
+	sjme_attrInNotNull sjme_nvm_frame inFrame,
+	sjme_attrInNotNull sjme_jvalueTyped* argV,
+	sjme_attrInNotNull sjme_scritchui scritchUi,
+	sjme_attrInNotNull sjme_scritchui_loopExecuteFunc execFunc)
+{
+	sjme_errorCode error;
+	sjme_jobject runnable;
+	
+	if (inFrame == NULL || argV == NULL || scritchUi == NULL ||
+		execFunc == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+
+	runnable = argV[1].v.l;
+	if (sjme_nvm_mle_selfInterface == NULL || runnable == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Not a runnable? */
+	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
+		SJME_F_T(inFrame),
+		sjme_nvm_task_commonClassR(SJME_F_T(inFrame),
+			SJME_NVM_COMMON_RUNNABLE),
+		sjme_atomic_g(sjme_jclass, &runnable->isClass))))
+	{
+		if (error != SJME_ERROR_CLASS_CAST)
+			return sjme_error_default(error);
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	}
+
+	/* Send it forward for execution, it does need to be counted so */
+	/* it does not get GCed between callbacks. */
+	if (sjme_error_is(error = execFunc(
+		scritchUi, sjme_nvm_mle_scritchUiLoopExecute,
+		sjme_weakUpR(sjme_jobject, runnable))))
+		return sjme_error_mleCall(inFrame, error);
+
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
 static sjme_errorCode sjme_nvm_mle_scritchUiNew(
 	sjme_attrInNotNull sjme_nvm_frame inFrame,
 	sjme_attrInNotNull sjme_scritchui scritchUi,
@@ -182,41 +222,32 @@ static sjme_errorCode sjme_nvm_mle_scritchUiNew(
 
 SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
 {
-	sjme_errorCode error;
 	sjme_scritchui scritchUi;
-	sjme_jobject runnable;
-
-	runnable = argV[1].v.l;
-	if (sjme_nvm_mle_selfInterface == NULL || runnable == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
-
-	/* Not a runnable? */
-	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
-		SJME_F_T(inFrame),
-		sjme_nvm_task_commonClassR(SJME_F_T(inFrame),
-			SJME_NVM_COMMON_RUNNABLE),
-		sjme_atomic_g(sjme_jclass, &runnable->isClass))))
-	{
-		if (error != SJME_ERROR_CLASS_CAST)
-			return sjme_error_default(error);
-		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
-	}
-
+	
 	/* Recover ScritchUI instance. */
 	scritchUi = sjme_atomic_g(sjme_pointer,
 		&SJME_F_S(inFrame)->globals.scritchUi);
 	if (scritchUi == NULL)
 		return sjme_error_mleCall(inFrame, SJME_ERROR_HEADLESS_DISPLAY);
+	
+	/* Forward to general dispatch. */
+	return sjme_nvm_mle_scritchUiLoopExecuteDispatch(inFrame, argV,
+		scritchUi, scritchUi->api->loopExecute);
+}
 
-	/* Send it forward for execution, it does need to be counted so */
-	/* it does not get GCed between callbacks. */
-	if (sjme_error_is(error = scritchUi->api->loopExecute(
-		scritchUi, sjme_nvm_mle_scritchUiLoopExecute,
-		sjme_weakUpR(sjme_jobject, runnable))))
-		return sjme_error_mleCall(inFrame, error);
-
-	/* Success! */
-	return SJME_ERROR_NONE;
+SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
+{
+	sjme_scritchui scritchUi;
+	
+	/* Recover ScritchUI instance. */
+	scritchUi = sjme_atomic_g(sjme_pointer,
+		&SJME_F_S(inFrame)->globals.scritchUi);
+	if (scritchUi == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_HEADLESS_DISPLAY);
+	
+	/* Forward to general dispatch. */
+	return sjme_nvm_mle_scritchUiLoopExecuteDispatch(inFrame, argV,
+		scritchUi, scritchUi->api->loopExecuteLater);
 }
 
 #pragma endregion(event)
@@ -308,6 +339,11 @@ SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 
 	/* Event interface. */
 	SJME_NVM_MLE_DEFINE(loopExecute,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_RUNNABLE),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_L SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(loopExecuteLater,
 		SJME_MD(SJME_MD_V,
 			SJME_MD_RUNNABLE),
 		SJME_MP(SJME_MP_V,
