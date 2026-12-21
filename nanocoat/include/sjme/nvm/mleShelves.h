@@ -159,6 +159,11 @@ extern "C"
 	SJME_MD_L("cc/squirreljme/jvm/mle/scritchui/brackets/Scritch" \
 		#name "Bracket")
 
+/** ScritchUI Listener. */
+#define SJME_MD_SCRITCH_UI_LISTENER(name) \
+	SJME_MD_L("cc/squirreljme/jvm/mle/scritchui/callbacks/Scritch" \
+		#name "Listener")
+
 /** ScritchUI Interface. */
 #define SJME_MD_SCRITCH_UI_INTERFACE(name) \
 	SJME_MD_L("cc/squirreljme/jvm/mle/scritchui/Scritch" \

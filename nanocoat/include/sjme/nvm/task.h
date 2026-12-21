@@ -574,6 +574,12 @@ typedef enum sjme_nvm_task_commonClassId
 	/** ScritchUI Window. */
 	SJME_NVM_COMMON_SCRITCH_UI_TYPE_WINDOW,
 	
+	/** @code cc.squirreljme...ScritchSizeSuggestListener @endcode . */
+	SJME_NVM_COMMON_SCRITCH_UI_TYPE_SIZE_SUGGEST_LISTENER,
+	
+	/** @code cc.squirreljme...ScritchViewListener @endcode . */
+	SJME_NVM_COMMON_SCRITCH_UI_TYPE_VIEW_LISTENER,
+	
 	/** Last ScritchUI type. */
 	SJME_NVM_COMMON_SCRITCH_UI_TYPE_LAST,
 

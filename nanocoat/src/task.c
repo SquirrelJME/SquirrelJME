@@ -48,8 +48,8 @@ static sjme_errorCode sjme_nvm_task_preload(
 			ccId > SJME_NVM_COMMON_NULL; ccId--)
 		{
 			/* Skip these specific classes. */
-			/* Mostly ScritchUI related classes are skipped because they might */
-			/* not actually exist and they will work if loaded later. */
+			/* Mostly ScritchUI related classes are skipped because they  */
+			/* might not actually exist and they will work if loaded later. */
 			if (ccId == SJME_NVM_COMMON_SCRITCH_UI_PROXY ||
 				(ccId >= SJME_NVM_COMMON_SCRITCH_UI_TYPE_BASE &&
 					ccId <= SJME_NVM_COMMON_SCRITCH_UI_TYPE_LAST) ||
@@ -188,6 +188,13 @@ sjme_errorCode sjme_nvm_task_commonClass(
 	case SJME_TOKEN_PASTE_PP(SJME_NVM_COMMON_SCRITCH_UI_TYPE_, caps): \
 		commonName = "Lcc/squirreljme/jvm/mle/scritchui/brackets/Scritch" \
 			#proper "Bracket;"; \
+		break;
+	
+#define SJME_NVM_CC_SCRITCHUI_LISTENER(caps, proper) \
+	case SJME_TOKEN_PASTE3_PP(SJME_NVM_COMMON_SCRITCH_UI_TYPE_, caps, \
+		_LISTENER): \
+		commonName = "Lcc/squirreljme/jvm/mle/scritchui/callbacks/Scritch" \
+			#proper "Listener;"; \
 		break;
 
 	/* Used for MLE shelves. */
@@ -422,6 +429,9 @@ sjme_errorCode sjme_nvm_task_commonClass(
 		SJME_NVM_CC_SCRITCHUI(TRIGGER, Trigger);
 		SJME_NVM_CC_SCRITCHUI(VIEW, View);
 		SJME_NVM_CC_SCRITCHUI(WINDOW, Window);
+			
+		SJME_NVM_CC_SCRITCHUI_LISTENER(SIZE_SUGGEST, SizeSuggest);
+		SJME_NVM_CC_SCRITCHUI_LISTENER(VIEW, View);
 		
 		default:
 			return SJME_ERROR_INVALID_ARGUMENT;

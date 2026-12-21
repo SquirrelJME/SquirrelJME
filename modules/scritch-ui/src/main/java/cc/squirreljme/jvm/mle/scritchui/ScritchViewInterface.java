@@ -58,6 +58,19 @@ public interface ScritchViewInterface
 		throws MLECallError;
 	
 	/**
+	 * Sets the size suggestion listener for contained components.
+	 *
+	 * @param __view The view to set for.
+	 * @param __listener The listener to call when there is a suggestion.
+	 * @throws MLECallError If the view is invalid.
+	 * @since 2024/07/29
+	 */
+	@SquirrelJMENativeApi(min = "0.4.0")
+	void viewSetSizeSuggestListener(@NotNull ScritchViewBracket __view,
+		@Nullable ScritchSizeSuggestListener __listener)
+		throws MLECallError;
+	
+	/**
 	 * Sets the viewport of the given view.
 	 *
 	 * @param __view The view to set.
@@ -75,19 +88,6 @@ public interface ScritchViewInterface
 		@Range(from = 0, to = Integer.MAX_VALUE) int __y,
 		@Range(from = 1, to = Integer.MAX_VALUE) int __width,
 		@Range(from = 1, to = Integer.MAX_VALUE) int __height)
-		throws MLECallError;
-	
-	/**
-	 * Sets the size suggestion listener for contained components.
-	 *
-	 * @param __view The view to set for.
-	 * @param __listener The listener to call when there is a suggestion.
-	 * @throws MLECallError If the view is invalid.
-	 * @since 2024/07/29
-	 */
-	@SquirrelJMENativeApi(min = "0.4.0")
-	void viewSetSizeSuggestListener(@NotNull ScritchViewBracket __view,
-		@Nullable ScritchSizeSuggestListener __listener)
 		throws MLECallError;
 	
 	/**
