@@ -137,8 +137,17 @@ typedef enum sjme_scritchui_uiType
 	/** Component kind. */
 	SJME_SCRITCHUI_TYPE_COMPONENT = -6,
 	
+	/** Choice kind. */
+	SJME_SCRITCHUI_TYPE_CHOICE = -7,
+	
+	/** Paintable kind. */
+	SJME_SCRITCHUI_TYPE_PAINTABLE = -8,
+	
+	/** Viewport kind. */
+	SJME_SCRITCHUI_TYPE_VIEW = -9,
+	
 	/** Last pseudo type. */
-	SJME_SCRITCHUI_TYPE_NUM_PSEUDO = -7,
+	SJME_SCRITCHUI_TYPE_NUM_PSEUDO = -10,
 } sjme_scritchui_uiType;
 
 /**

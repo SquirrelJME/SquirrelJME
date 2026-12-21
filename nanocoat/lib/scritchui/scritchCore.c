@@ -684,8 +684,19 @@ sjme_jboolean sjme_scritchui_isCompatibleId(
 	/* Pseudo type? */
 	if (check < 0)
 	{
+		/* A choice. */
+		if (check == SJME_SCRITCHUI_TYPE_CHOICE)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_LIST:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
 		/* A component. */
-		if (check == SJME_SCRITCHUI_TYPE_COMPONENT)
+		else if (check == SJME_SCRITCHUI_TYPE_COMPONENT)
 			switch (against)
 			{
 				case SJME_SCRITCHUI_TYPE_LIST:
@@ -758,6 +769,28 @@ sjme_jboolean sjme_scritchui_isCompatibleId(
 			{
 				case SJME_SCRITCHUI_TYPE_MENU:
 				case SJME_SCRITCHUI_TYPE_MENU_BAR:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Paintable kind. */
+		else if (check == SJME_SCRITCHUI_TYPE_PAINTABLE)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_PANEL:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* A viewport. */
+		else if (check == SJME_SCRITCHUI_TYPE_VIEW)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_SCROLL_PANEL:
 					return SJME_JNI_TRUE;
 					
 				default:
