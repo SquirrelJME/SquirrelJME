@@ -13,6 +13,7 @@
 #include "sjme/nvm/mle.h"
 #include "sjme/nvm/mleShelves.h"
 #include "sjme/nvm/instance.h"
+#include "sjme/nvm/instanceInspect.h"
 #include "sjme/nvm/loop.h"
 
 #pragma region(mleInfo)
@@ -253,6 +254,202 @@ static sjme_errorCode sjme_nvm_mle_scritchUiNew(
 }
 
 #pragma endregion(general)
+#pragma region(container)
+
+SJME_NVM_MLE_FUNCTION_DECL(containerAdd)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi containerBracket, componentBracket;
+	sjme_scritchui_uiComponent container, component;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	containerBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	componentBracket = (sjme_jbracketScritchUi)argV[2].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(containerBracket,
+			SJME_SCRITCHUI_TYPE_CONTAINER) ||
+		!sjme_nvm_mle_scritchUiIsAR(componentBracket,
+			SJME_SCRITCHUI_TYPE_COMPONENT))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	container = (sjme_scritchui_uiComponent)sjme_atomic_g(sjme_pointer,
+		&containerBracket->ref);
+	component = (sjme_scritchui_uiComponent)sjme_atomic_g(sjme_pointer,
+		&componentBracket->ref);
+	
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->containerAdd(scritchUi,
+		container, component)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(containerGetFrame)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi containerBracket;
+	sjme_scritchui_uiComponent container;
+	sjme_jarray contentSize, frameBound, contentBound;
+	sjme_scritchui_dim outContentSize;
+	sjme_scritchui_rect outFrameBound, outContentBound;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	containerBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	contentSize = (sjme_jarray)argV[2].v.l;
+	frameBound = (sjme_jarray)argV[3].v.l;
+	contentBound = (sjme_jarray)argV[4].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(containerBracket,
+			SJME_SCRITCHUI_TYPE_CONTAINER))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Any of these may be null. */
+	/* contentSize is size 2 minimum. */
+	if (contentSize != NULL)
+		if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(contentSize, 
+			SJME_JAVA_TYPE_ID_INTEGER, 0, 2)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* frameBound and contentBound are size 4 minimum. */
+	if (frameBound != NULL)
+		if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(frameBound, 
+			SJME_JAVA_TYPE_ID_INTEGER, 0, 4)))
+		return sjme_error_mleCall(inFrame, error);
+	if (contentBound != NULL)
+		if (sjme_error_is(error = sjme_nvm_instance_arrayCheckI(contentBound, 
+			SJME_JAVA_TYPE_ID_INTEGER, 0, 4)))
+		return sjme_error_mleCall(inFrame, error);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	container = (sjme_scritchui_uiComponent)sjme_atomic_g(sjme_pointer,
+		&containerBracket->ref);
+	
+	/* Forward call. */
+	/* Grab all the bounds, even if we do not care to actually get them. */
+	if (sjme_error_is(error = scritchUi->api->containerGetFrame(scritchUi,
+		container, &outContentSize, 
+		&outFrameBound, &outContentBound)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Content size? */
+	if (contentSize != NULL)
+	{
+		contentSize->e.values.i[0] = outContentSize.width;
+		contentSize->e.values.i[1] = outContentSize.height;
+	}
+	
+	/* Frame bound? */
+	if (frameBound != NULL)
+	{
+		frameBound->e.values.i[0] = outFrameBound.s.x;
+		frameBound->e.values.i[1] = outFrameBound.s.y;
+		frameBound->e.values.i[2] = outFrameBound.d.width;
+		frameBound->e.values.i[3] = outFrameBound.d.height;
+	}
+	
+	/* Content bound? */
+	if (contentBound != NULL)
+	{
+		contentBound->e.values.i[0] = outContentBound.s.x;
+		contentBound->e.values.i[1] = outContentBound.s.y;
+		contentBound->e.values.i[2] = outContentBound.d.width;
+		contentBound->e.values.i[3] = outContentBound.d.height;
+	}
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(containerRemoveAll)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi containerBracket;
+	sjme_scritchui_uiComponent container;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	containerBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(containerBracket,
+			SJME_SCRITCHUI_TYPE_CONTAINER))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	container = (sjme_scritchui_uiComponent)sjme_atomic_g(sjme_pointer,
+		&containerBracket->ref);
+	
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->containerRemoveAll(scritchUi,
+		container)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(containerSetBounds)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi containerBracket, componentBracket;
+	sjme_scritchui_uiComponent container, component;
+	sjme_jint x, y, width, height;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	containerBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	componentBracket = (sjme_jbracketScritchUi)argV[2].v.l;
+	x = argV[3].v.i;
+	y = argV[4].v.i;
+	width = argV[5].v.i;
+	height = argV[6].v.i;
+	if (!sjme_nvm_mle_scritchUiIsAR(containerBracket,
+			SJME_SCRITCHUI_TYPE_CONTAINER) ||
+		!sjme_nvm_mle_scritchUiIsAR(componentBracket,
+			SJME_SCRITCHUI_TYPE_COMPONENT))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	container = (sjme_scritchui_uiComponent)sjme_atomic_g(sjme_pointer,
+		&containerBracket->ref);
+	component = (sjme_scritchui_uiComponent)sjme_atomic_g(sjme_pointer,
+		&componentBracket->ref);
+	
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->containerSetBounds(scritchUi,
+		container, component, x, y, width, height)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+#pragma endregion(container)
 #pragma region(event)
 
 SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
@@ -298,7 +495,11 @@ SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
 	labelBracket = (sjme_jbracketScritchUi)argV[1].v.l;
 	string = (sjme_jstring)argV[2].v.l;
 	if (!sjme_nvm_mle_scritchUiIsAR(labelBracket,
-			SJME_SCRITCHUI_TYPE_LABEL) ||
+			SJME_SCRITCHUI_TYPE_LABEL))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* The passed string may be null. */
+	if (string != NULL &&
 		!sjme_nvm_isAR(string, SJME_NVM_STRUCT_STRING_INSTANCE))
 		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
 
@@ -310,13 +511,17 @@ SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
 		&labelBracket->ref);
 	
 	/* Has the sequence ever been initialized? */
-	seq = sjme_atomic_g(sjme_charSeq, &string->seq);
-	if (seq == NULL)
-		return SJME_ERROR_MLE_CALL;
+	seq = NULL;
+	if (string != NULL)
+	{
+		seq = sjme_atomic_g(sjme_charSeq, &string->seq);
+		if (seq == NULL)
+			return SJME_ERROR_MLE_CALL;
+	}
 
 	/* Forward call. */
 	if (sjme_error_is(error = scritchUi->api->labelSetString(scritchUi,
-		label, sjme_charSeq_tempUtf(seq))))
+		label, (string == NULL ? NULL : sjme_charSeq_tempUtf(seq)))))
 		return sjme_error_mleCall(inFrame, error);
 	
 	/* Success! */
@@ -761,20 +966,67 @@ SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 	SJME_NVM_MLE_SCRITCH_UI_DEFINE_THIS(window,
 		SJME_MD_SCRITCH_UI_INTERFACE(Window)),
 	
+	/* Container interface. */
+	SJME_NVM_MLE_DEFINE(containerAdd,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(Container)
+			SJME_MD_SCRITCH_UI_BRACKET(Component)),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG 
+			SJME_MP_L
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(containerGetFrame,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(Container)
+			SJME_MD_A(SJME_MD_I)
+			SJME_MD_A(SJME_MD_I)
+			SJME_MD_A(SJME_MD_I)),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG 
+			SJME_MP_L
+			SJME_MP_L
+			SJME_MP_L
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(containerRemoveAll,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(Container)),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG 
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(containerSetBounds,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(Container)
+			SJME_MD_SCRITCH_UI_BRACKET(Component)
+			SJME_MD_I
+			SJME_MD_I
+			SJME_MD_I
+			SJME_MD_I),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG 
+			SJME_MP_L
+			SJME_MP_L
+			SJME_MP_I
+			SJME_MP_I
+			SJME_MP_I
+			SJME_MP_I)),
+	
 	/* Label interface. */
 	SJME_NVM_MLE_DEFINE(labelSetString,
 		SJME_MD(SJME_MD_V,
 			SJME_MD_SCRITCH_UI_BRACKET(Label)
 			SJME_MD_STRING),
 		SJME_MP(SJME_MP_V,
-			SJME_MP_BASE_ARG SJME_MP_L SJME_MP_L)),
+			SJME_MP_BASE_ARG 
+			SJME_MP_L
+			SJME_MP_L)),
 	
 	/* List interface. */
 	SJME_NVM_MLE_DEFINE(listNew,
 		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(List),
 			SJME_MD_I),
 		SJME_MP(SJME_MP_L,
-			SJME_MP_BASE_ARG SJME_MP_I)),
+			SJME_MP_BASE_ARG 
+			SJME_MP_I)),
 
 	/* Event interface. */
 	SJME_NVM_MLE_DEFINE(loopExecute,
@@ -786,7 +1038,8 @@ SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 		SJME_MD(SJME_MD_V,
 			SJME_MD_RUNNABLE),
 		SJME_MP(SJME_MP_V,
-			SJME_MP_BASE_ARG SJME_MP_L)),
+			SJME_MP_BASE_ARG 
+			SJME_MP_L)),
 	
 	/* Menu interface. */
 	SJME_NVM_MLE_DEFINE(menuBarNew,
