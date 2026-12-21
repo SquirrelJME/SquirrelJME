@@ -188,6 +188,51 @@ sjme_pointer sjme_scritchui_checkCast_container(sjme_pointer inPtr);
  * @since 2024/07/23
  */
 sjme_pointer sjme_scritchui_checkCast_menuKind(sjme_pointer inPtr);
+	
+/**
+ * Checks if the ScritchUI type is the given type.
+ * 
+ * @param inWhat The input pointer.
+ * @param inType The type to check against.
+ * @param outResult The result of the check.
+ * @return Any resultant error, if any.
+ * @since 2026/12/20
+ */
+sjme_errorCode sjme_scritchui_isA(
+	sjme_attrInNullable sjme_pointer inWhat,
+	sjme_attrInRange(SJME_SCRITCHUI_TYPE_NUM_PSEUDO, 
+		SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType inType,
+	sjme_attrOutNotNull sjme_jboolean* outResult);
+	
+/**
+ * Checks if the ScritchUI type is the given type.
+ * 
+ * @param inWhat The input pointer.
+ * @param inType The type to check against.
+ * @return The result of the check.
+ * @since 2026/12/20
+ */
+sjme_jboolean sjme_scritchui_isAR(
+	sjme_attrInNullable sjme_pointer inWhat,
+	sjme_attrInRange(SJME_SCRITCHUI_TYPE_NUM_PSEUDO, 
+		SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType inType);
+	
+/**
+ * Checks if an ID is compatible.
+ * 
+ * @param against The type to check against, this cannot be a pseudo type.
+ * @param check The type to check.
+ * @return If the type is compatible.
+ * @since 2026/12/20
+ */
+sjme_jboolean sjme_scritchui_isCompatibleId(
+	sjme_attrInRange(0, SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType against,
+	sjme_attrInRange(SJME_SCRITCHUI_TYPE_NUM_PSEUDO, 
+		SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType check);
 
 /*--------------------------------------------------------------------------*/
 

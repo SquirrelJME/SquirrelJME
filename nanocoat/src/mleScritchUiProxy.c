@@ -74,6 +74,8 @@ static sjme_jboolean sjme_nvm_mle_scritchUiIsAR(
 	sjme_attrInNotNull sjme_jbracketScritchUi bracket,
 	sjme_attrInValue sjme_scritchui_uiType uiType)
 {
+	sjme_scritchui_uiCommon ref;
+	
 	if (bracket == NULL)
 		return SJME_JNI_FALSE;
 	
@@ -81,66 +83,15 @@ static sjme_jboolean sjme_nvm_mle_scritchUiIsAR(
 	if (!sjme_nvm_isAR(bracket, SJME_NVM_STRUCT_BRACKET_SCRITCH_UI))
 		return SJME_JNI_FALSE;
 	
-	/* Pseudo type? */
-	if (uiType < 0)
-	{
-		/* A label kind. */
-		if (uiType == SJME_SCRITCHUI_TYPE_LABEL)
-			switch (bracket->type)
-			{
-				case SJME_SCRITCHUI_TYPE_MENU:
-				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
-				case SJME_SCRITCHUI_TYPE_WINDOW:
-					return SJME_JNI_TRUE;
-					
-				default:
-					return SJME_JNI_FALSE;
-			}
-		
-		/* A menu kind. */
-		else if (uiType == SJME_SCRITCHUI_TYPE_MENU_KIND)
-			switch (bracket->type)
-			{
-				case SJME_SCRITCHUI_TYPE_MENU:
-				case SJME_SCRITCHUI_TYPE_MENU_BAR:
-				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
-					return SJME_JNI_TRUE;
-					
-				default:
-					return SJME_JNI_FALSE;
-			}
-		
-		/* Menu type that has a parent? */
-		else if (uiType == SJME_SCRITCHUI_TYPE_MENU_HAS_PARENT)
-			switch (bracket->type)
-			{
-				case SJME_SCRITCHUI_TYPE_MENU:
-				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
-					return SJME_JNI_TRUE;
-					
-				default:
-					return SJME_JNI_FALSE;
-			}
-		
-		/* Menu type that has a child? */
-		else if (uiType == SJME_SCRITCHUI_TYPE_MENU_HAS_CHILDREN)
-			switch (bracket->type)
-			{
-				case SJME_SCRITCHUI_TYPE_MENU:
-				case SJME_SCRITCHUI_TYPE_MENU_BAR:
-					return SJME_JNI_TRUE;
-					
-				default:
-					return SJME_JNI_FALSE;
-			}
-		
-		/* Invalid type. */
-		return SJME_JNI_FALSE;
-	}
+	/* Check subtype. */
+	/* Also check if the bracket's indicated type is compatible as well, */
+	/* in the event that changes (memory corruption?). */
+	ref = sjme_atomic_g(sjme_pointer, &bracket->ref);
+	if (sjme_scritchui_isAR(ref, uiType))
+		if (sjme_scritchui_isCompatibleId(bracket->type, uiType))
+			return SJME_JNI_TRUE;
 	
-	/* Otherwise, must be an exact match. */
-	if (bracket->type == uiType)
-		return SJME_JNI_TRUE;
+	/* Unmatched. */
 	return SJME_JNI_FALSE;
 }
 

@@ -571,14 +571,11 @@ sjme_errorCode sjme_scritchui_core_objectDelete(
 sjme_pointer sjme_scritchui_checkCast(sjme_scritchui_uiType inType,
 	sjme_pointer inPtr)
 {
-	sjme_scritchui_uiCommon common;
-	
 	if (inPtr == NULL)
 		return NULL;
 	
 	/* Check type. */
-	common = inPtr;
-	if (common->type != inType)
+	if (!sjme_scritchui_isAR(inPtr, inType))
 	{
 		sjme_debug_abort(SJME_ERROR_ARGUMENT_TYPE_MISMATCH);
 		return NULL;
@@ -590,69 +587,26 @@ sjme_pointer sjme_scritchui_checkCast(sjme_scritchui_uiType inType,
 
 sjme_pointer sjme_scritchui_checkCast_component(sjme_pointer inPtr)
 {
-	sjme_scritchui_uiCommon common;
-	
-	if (inPtr == NULL)
-		return NULL;
-	
-	/* Check type. */
-	common = inPtr;
-	if (common->type < SJME_SCRITCHUI_TYPE_FONT ||
-		common->type >= SJME_SCRITCHUI_NUM_UI_TYPES)
-	{
-		sjme_debug_abort(SJME_ERROR_ARGUMENT_TYPE_MISMATCH);
-		return NULL;
-	}
-	
-	/* Return passed value. */
-	return inPtr;
+	return sjme_scritchui_checkCast(SJME_SCRITCHUI_TYPE_COMPONENT,
+		inPtr);
 }
 
 sjme_pointer sjme_scritchui_checkCast_container(sjme_pointer inPtr)
 {
-	sjme_scritchui_uiCommon common;
-
-	if (inPtr == NULL)
-		return NULL;
-
-	/* Check type. */
-	common = inPtr;
-	if (common->type != SJME_SCRITCHUI_TYPE_PANEL &&
-		common->type != SJME_SCRITCHUI_TYPE_SCROLL_PANEL &&
-		common->type != SJME_SCRITCHUI_TYPE_WINDOW)
-	{
-		sjme_debug_abort(SJME_ERROR_ARGUMENT_TYPE_MISMATCH);
-		return NULL;
-	}
-
-	/* Return passed value. */
-	return inPtr;
+	return sjme_scritchui_checkCast(SJME_SCRITCHUI_TYPE_CONTAINER,
+		inPtr);
 }
 
 sjme_pointer sjme_scritchui_checkCast_menuKind(sjme_pointer inPtr)
 {
-	sjme_scritchui_uiCommon common;
-	
-	if (inPtr == NULL)
-		return NULL;
-	
-	/* Check type. */
-	common = inPtr;
-	if (common->type != SJME_SCRITCHUI_TYPE_MENU &&
-		common->type != SJME_SCRITCHUI_TYPE_MENU_BAR &&
-		common->type != SJME_SCRITCHUI_TYPE_MENU_ITEM)
-	{
-		sjme_debug_abort(SJME_ERROR_ARGUMENT_TYPE_MISMATCH);
-		return NULL;
-	}
-	
-	/* Return passed value. */
-	return inPtr;
+	return sjme_scritchui_checkCast(SJME_SCRITCHUI_TYPE_MENU_KIND,
+		inPtr);
 }
 
 sjme_errorCode sjme_scritchui_isA(
 	sjme_attrInNullable sjme_pointer inWhat,
-	sjme_attrInRange(0, SJME_SCRITCHUI_NUM_UI_TYPES) sjme_scritchui_uiType inType,
+	sjme_attrInRange(0, SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType inType,
 	sjme_attrOutNotNull sjme_jboolean* outResult)
 {
 	sjme_errorCode error;
@@ -662,7 +616,8 @@ sjme_errorCode sjme_scritchui_isA(
 	if (outResult == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	if (inType <= SJME_SCRITCHUI_TYPE_RESERVED ||
+	if (inType <= SJME_SCRITCHUI_TYPE_NUM_PSEUDO ||
+		inType == SJME_SCRITCHUI_TYPE_RESERVED ||
 		inType >= SJME_SCRITCHUI_NUM_UI_TYPES)
 		return SJME_ERROR_INVALID_ARGUMENT;
 
@@ -686,7 +641,7 @@ sjme_errorCode sjme_scritchui_isA(
 	common = inWhat;
 	if (common->magic != SJME_SCRITCHUI_OBJECT_MAGIC)
 		*outResult = SJME_JNI_FALSE;
-	else if (common->type == inType)
+	else if (sjme_scritchui_isCompatibleId(common->type, inType))
 		*outResult = SJME_JNI_TRUE;
 	else
 		*outResult = SJME_JNI_FALSE;
@@ -708,4 +663,113 @@ sjme_jboolean sjme_scritchui_isAR(
 
 	/* Was this the type? */
 	return result;
+}
+
+sjme_jboolean sjme_scritchui_isCompatibleId(
+	sjme_attrInRange(0, SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType against,
+	sjme_attrInRange(SJME_SCRITCHUI_TYPE_NUM_PSEUDO, 
+		SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType check)
+{
+	/* Invalid input types. */
+	/* Note that against, cannot be a pseudo type. */
+	if (against <= SJME_SCRITCHUI_TYPE_RESERVED ||
+		against >= SJME_SCRITCHUI_NUM_UI_TYPES ||
+		check <= SJME_SCRITCHUI_TYPE_NUM_PSEUDO ||
+		check == SJME_SCRITCHUI_TYPE_RESERVED ||
+		check >= SJME_SCRITCHUI_NUM_UI_TYPES)
+		return SJME_JNI_FALSE;
+	
+	/* Pseudo type? */
+	if (check < 0)
+	{
+		/* A component. */
+		if (check == SJME_SCRITCHUI_TYPE_COMPONENT)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_LIST:
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_BAR:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+				case SJME_SCRITCHUI_TYPE_PANEL:
+				case SJME_SCRITCHUI_TYPE_SCROLL_PANEL:
+				case SJME_SCRITCHUI_TYPE_WINDOW:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* A container. */
+		else if (check == SJME_SCRITCHUI_TYPE_CONTAINER)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_PANEL:
+				case SJME_SCRITCHUI_TYPE_SCROLL_PANEL:
+				case SJME_SCRITCHUI_TYPE_WINDOW:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* A label kind. */
+		else if (check == SJME_SCRITCHUI_TYPE_LABEL)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+				case SJME_SCRITCHUI_TYPE_WINDOW:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* A menu kind. */
+		else if (check == SJME_SCRITCHUI_TYPE_MENU_KIND)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_BAR:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Menu type that has a parent? */
+		else if (check == SJME_SCRITCHUI_TYPE_MENU_HAS_PARENT)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Menu type that has a child? */
+		else if (check == SJME_SCRITCHUI_TYPE_MENU_HAS_CHILDREN)
+			switch (against)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_BAR:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Invalid type. */
+		return SJME_JNI_FALSE;
+	}
+	
+	/* Otherwise, must be an exact match. */
+	if (against == check)
+		return SJME_JNI_TRUE;
+	return SJME_JNI_FALSE;
 }

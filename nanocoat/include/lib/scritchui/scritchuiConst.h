@@ -130,6 +130,15 @@ typedef enum sjme_scritchui_uiType
 	
 	/** Label kind. */
 	SJME_SCRITCHUI_TYPE_LABEL = -4,
+	
+	/** Container kind. */
+	SJME_SCRITCHUI_TYPE_CONTAINER = -5,
+	
+	/** Component kind. */
+	SJME_SCRITCHUI_TYPE_COMPONENT = -6,
+	
+	/** Last pseudo type. */
+	SJME_SCRITCHUI_TYPE_NUM_PSEUDO = -7,
 } sjme_scritchui_uiType;
 
 /**
