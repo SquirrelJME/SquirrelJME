@@ -127,6 +127,9 @@ typedef enum sjme_scritchui_uiType
 	
 	/** Menu kind. */
 	SJME_SCRITCHUI_TYPE_MENU_KIND = -3,
+	
+	/** Label kind. */
+	SJME_SCRITCHUI_TYPE_LABEL = -4,
 } sjme_scritchui_uiType;
 
 /**

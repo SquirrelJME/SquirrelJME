@@ -84,8 +84,21 @@ static sjme_jboolean sjme_nvm_mle_scritchUiIsAR(
 	/* Pseudo type? */
 	if (uiType < 0)
 	{
+		/* A label kind. */
+		if (uiType == SJME_SCRITCHUI_TYPE_LABEL)
+			switch (bracket->type)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+				case SJME_SCRITCHUI_TYPE_WINDOW:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
 		/* A menu kind. */
-		if (uiType == SJME_SCRITCHUI_TYPE_MENU_KIND)
+		else if (uiType == SJME_SCRITCHUI_TYPE_MENU_KIND)
 			switch (bracket->type)
 			{
 				case SJME_SCRITCHUI_TYPE_MENU:
@@ -316,6 +329,50 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
 }
 
 #pragma endregion(event)
+#pragma region(label)
+
+SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi labelBracket;
+	sjme_scritchui_uiCommon label;
+	sjme_jstring string;
+	sjme_charSeq seq;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	labelBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	string = (sjme_jstring)argV[2].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(labelBracket,
+			SJME_SCRITCHUI_TYPE_LABEL) ||
+		!sjme_nvm_isAR(string, SJME_NVM_STRUCT_STRING_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	label = (sjme_scritchui_uiCommon)sjme_atomic_g(sjme_pointer,
+		&labelBracket->ref);
+	
+	/* Has the sequence ever been initialized? */
+	seq = sjme_atomic_g(sjme_charSeq, &string->seq);
+	if (seq == NULL)
+		return SJME_ERROR_MLE_CALL;
+
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->labelSetString(scritchUi,
+		label, sjme_charSeq_tempUtf(seq))))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+#pragma endregion(label)
 #pragma region(list)
 
 SJME_NVM_MLE_FUNCTION_DECL(listNew)
@@ -703,6 +760,14 @@ SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 		SJME_MD_SCRITCH_UI_INTERFACE(View)),
 	SJME_NVM_MLE_SCRITCH_UI_DEFINE_THIS(window,
 		SJME_MD_SCRITCH_UI_INTERFACE(Window)),
+	
+	/* Label interface. */
+	SJME_NVM_MLE_DEFINE(labelSetString,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(Label)
+			SJME_MD_STRING),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG SJME_MP_L SJME_MP_L)),
 	
 	/* List interface. */
 	SJME_NVM_MLE_DEFINE(listNew,
