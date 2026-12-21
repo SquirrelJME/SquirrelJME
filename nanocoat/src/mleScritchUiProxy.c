@@ -724,6 +724,55 @@ fail_scritchNew:
 }
 
 #pragma endregion(panel)
+#pragma region(scrollPanel)
+
+SJME_NVM_MLE_FUNCTION_DECL(scrollPanelNew)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_scritchui_uiScrollPanel ui;
+	sjme_jbracketScritchUi bracket;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+
+	/* Create new panel. */
+	ui = NULL;
+	if (sjme_error_is(error = scritchUi->api->scrollPanelNew(scritchUi,
+		&ui)) || ui == NULL)
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_scritchNew;
+	}
+
+	/* Create wrapper object. */
+	bracket = NULL;
+	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
+		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_SCROLL_PANEL,
+		&bracket)))
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_bracketNew;
+	}
+
+	/* Return the created object. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)bracket;
+	return SJME_ERROR_NONE;
+
+fail_bracketNew:
+	if (bracket != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
+fail_scritchNew:
+	if (ui != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
+	return sjme_error_default(error);
+}
+
+#pragma endregion(scrollPanel)
 #pragma region(proxyHandler)
 
 /** The base argument type. */
@@ -833,6 +882,13 @@ SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 	/* Panel interface. */
 	SJME_NVM_MLE_DEFINE(panelNew,
 		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(Panel),
+			SJME_MDMP___NO_ARGS__),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_BASE_ARG)),
+	
+	/* Scroll panel interface. */
+	SJME_NVM_MLE_DEFINE(scrollPanelNew,
+		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(ScrollPanel),
 			SJME_MDMP___NO_ARGS__),
 		SJME_MP(SJME_MP_L,
 			SJME_MP_BASE_ARG)),
