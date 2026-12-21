@@ -169,6 +169,9 @@ typedef enum sjme_scritchui_serialType
 		
 	/** @link sjme_scritchui_menuItemNewFunc @endlink . */
 	SJME_SCRITCHUI_SERIAL_UI_MENU_ITEM_NEW,
+	
+	/** @link sjme_scritchui_menuItemSetKeyFunc @endlink . */
+	SJME_SCRITCHUI_SERIAL_UI_MENU_ITEM_SET_KEY,
 		
 	/** @link sjme_scritchui_menuNewFunc @endlink . */
 	SJME_SCRITCHUI_SERIAL_UI_MENU_NEW,
@@ -637,7 +640,12 @@ SDU_STRUCT_DEF(menuInsert,
 	
 SDU_STRUCT_DEF(menuItemNew,
 	SDX_VARP(sjme_scritchui_uiMenuItem, outMenuItem););
-
+	
+SDU_STRUCT_DEF(menuItemSetKey,
+	SDX_VAR(sjme_scritchui_uiMenuItem, menuItem);
+	SDX_VAR(sjme_jint, key);
+	SDX_VAR(sjme_jint, modifiers););
+	
 SDU_STRUCT_DEF(menuNew,
 	SDX_VARP(sjme_scritchui_uiMenu, outMenu););
 
@@ -1170,6 +1178,7 @@ typedef union sjme_scritchui_serialDataUnion
 	SJME_SCRITCHUI_SDU_DEF(menuBarNew);
 	SJME_SCRITCHUI_SDU_DEF(menuInsert);
 	SJME_SCRITCHUI_SDU_DEF(menuItemNew);
+	SJME_SCRITCHUI_SDU_DEF(menuItemSetKey);
 	SJME_SCRITCHUI_SDU_DEF(menuNew);
 	SJME_SCRITCHUI_SDU_DEF(menuRemove);
 	SJME_SCRITCHUI_SDU_DEF(menuRemoveAll);
@@ -1529,6 +1538,12 @@ sjme_errorCode sjme_scritchui_coreSerial_menuInsert(
 sjme_errorCode sjme_scritchui_coreSerial_menuItemNew(
 	sjme_attrInNotNull sjme_scritchui inState,
 	sjme_attrInOutNotNull sjme_scritchui_uiMenuItem* outMenuItem);
+	
+sjme_errorCode sjme_scritchui_coreSerial_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers);
 
 sjme_errorCode sjme_scritchui_coreSerial_menuNew(
 	sjme_attrInNotNull sjme_scritchui inState,

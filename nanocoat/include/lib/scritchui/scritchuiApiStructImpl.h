@@ -161,6 +161,9 @@ struct sjme_scritchui_implFunctions
 	/** Creates a new menu item. */
 	SJME_SCRITCHUI_QUICK_IMPL(menuItemNew);
 	
+	/** Sets the accelerator key for a menu item. */
+	SJME_SCRITCHUI_QUICK_SAME(menuItemSetKey);
+	
 	/** Creates a new menu. */
 	SJME_SCRITCHUI_QUICK_IMPL(menuNew);
 

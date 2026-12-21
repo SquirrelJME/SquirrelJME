@@ -88,7 +88,6 @@ sjme_errorCode sjme_scritchui_fb_menuItemNew(
 	
 	/* Recover wrapped state. */
 	wrappedState = inState->wrappedState;
-	
 	if (wrappedState == NULL)
 		return SJME_ERROR_ILLEGAL_STATE;
 	
@@ -106,6 +105,31 @@ sjme_errorCode sjme_scritchui_fb_menuItemNew(
 	
 	/* Success! */
 	return SJME_ERROR_NONE;
+}
+
+sjme_errorCode sjme_scritchui_fb_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers)
+{
+	sjme_scritchui wrappedState;
+	sjme_scritchui_uiMenuItem wrappedMenuItem;
+	
+	if (inState == NULL || menuItem == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Recover wrapped state. */
+	wrappedState = inState->wrappedState;
+	wrappedMenuItem =
+		menuItem->menuKind.common.handle[SJME_SUI_FB_H_WRAPPED];
+	
+	if (wrappedState == NULL || wrappedMenuItem == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* Forward to wrapped state. */
+	return wrappedState->apiInThread->menuItemSetKey(wrappedState,
+		wrappedMenuItem, key, modifiers);
 }
 
 sjme_errorCode sjme_scritchui_fb_menuNew(

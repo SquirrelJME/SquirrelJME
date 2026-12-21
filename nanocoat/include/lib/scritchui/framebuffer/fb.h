@@ -279,6 +279,12 @@ sjme_errorCode sjme_scritchui_fb_menuItemNew(
 	sjme_attrInNotNull sjme_scritchui inState,
 	sjme_attrInNotNull sjme_scritchui_uiMenuItem inMenuItem,
 	sjme_attrInNotNull const sjme_scritchui_impl_initParamMenuItem* init);
+	
+sjme_errorCode sjme_scritchui_fb_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers);
 
 sjme_errorCode sjme_scritchui_fb_menuNew(
 	sjme_attrInNotNull sjme_scritchui inState,

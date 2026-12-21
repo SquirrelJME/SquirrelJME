@@ -570,6 +570,13 @@ static sjme_thread_result sjme_attrThreadCall sjme_scritchui_serialDispatch(
 		(state,
 		as->menuItemNew.outMenuItem));
 			
+	SJME_SDU_CASE(menuItemSetKey,
+		SJME_SCRITCHUI_SERIAL_UI_MENU_ITEM_SET_KEY,
+		(state,
+		as->menuItemSetKey.menuItem,
+		as->menuItemSetKey.key,
+		as->menuItemSetKey.modifiers));
+			
 	SJME_SDU_CASE(menuNew,
 		SJME_SCRITCHUI_SERIAL_UI_MENU_NEW,
 		(state,
@@ -1821,6 +1828,24 @@ sjme_errorCode sjme_scritchui_coreSerial_menuItemNew(
 		(inState, outMenuItem));
 		
 	SJME_SDX_PASS(outMenuItem);
+	
+	/* Invoke and wait. */
+	SJME_SDX_WAIT;
+}
+
+sjme_errorCode sjme_scritchui_coreSerial_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers)
+{
+	SJME_SDU_CHUNK(menuItemSetKey,
+		SJME_SCRITCHUI_SERIAL_UI_MENU_ITEM_SET_KEY,
+		(inState, menuItem, key, modifiers));
+		
+	SJME_SDX_PASS(menuItem);
+	SJME_SDX_PASS(key);
+	SJME_SDX_PASS(modifiers);
 	
 	/* Invoke and wait. */
 	SJME_SDX_WAIT;

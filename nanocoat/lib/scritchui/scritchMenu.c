@@ -137,6 +137,31 @@ sjme_errorCode sjme_scritchui_core_menuInsert(
 	return inState->impl->menuInsert(inState, intoMenu, atIndex, childItem);
 }
 
+sjme_errorCode sjme_scritchui_core_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers)
+{
+	if (inState == NULL || menuItem == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	if (key < 0 || key > 65536 || 
+		(modifiers & (~SJME_SCRITCHINPUT_MODIFIER_MASK)) != 0)
+		return SJME_ERROR_INVALID_ARGUMENT;
+	
+	/* Set the current modifier for the item. */
+	menuItem->accelKey = key;
+	menuItem->accelMod = modifiers;
+	
+	/* If there is no native implementation of this, then just ignore this. */
+	if (inState->impl->menuItemSetKey == NULL)
+		return SJME_ERROR_NONE;
+	
+	/* Forward to native call. */
+	return inState->impl->menuItemSetKey(inState, menuItem, key, modifiers);
+}
+
 sjme_errorCode sjme_scritchui_core_menuItemNew(
 	sjme_attrInNotNull sjme_scritchui inState,
 	sjme_attrInOutNotNull sjme_scritchui_uiMenuItem* outMenuItem)

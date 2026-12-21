@@ -117,7 +117,16 @@ typedef enum sjme_scritchui_uiType
 	SJME_SCRITCHUI_TYPE_WINDOW,
 	
 	/** The number of possible types. */
-	SJME_SCRITCHUI_NUM_UI_TYPES
+	SJME_SCRITCHUI_NUM_UI_TYPES,
+	
+	/** Menu that has children. */
+	SJME_SCRITCHUI_TYPE_MENU_HAS_CHILDREN = -1,
+	
+	/** Menu that has parent. */
+	SJME_SCRITCHUI_TYPE_MENU_HAS_PARENT = -2,
+	
+	/** Menu kind. */
+	SJME_SCRITCHUI_TYPE_MENU_KIND = -3,
 } sjme_scritchui_uiType;
 
 /**

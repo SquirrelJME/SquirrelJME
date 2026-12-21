@@ -79,6 +79,7 @@ static const sjme_scritchui_implFunctions sjme_scritchui_win32Functions =
 	sjme_sm(.menuBarNew, sjme_scritchui_win32_menuBarNew),
 	sjme_sm(.menuInsert, sjme_scritchui_win32_menuInsert),
 	sjme_sm(.menuItemNew, sjme_scritchui_win32_menuItemNew),
+	sjme_sm(.menuItemSetKey, NULL),
 	sjme_sm(.menuNew, sjme_scritchui_win32_menuNew),
 	sjme_sm(.menuRemove, sjme_scritchui_win32_menuRemove),
 	sjme_sm(.panelEnableFocus, sjme_scritchui_win32_panelEnableFocus),

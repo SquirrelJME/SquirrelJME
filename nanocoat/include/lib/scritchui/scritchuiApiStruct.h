@@ -194,6 +194,9 @@ struct sjme_scritchui_apiFunctions
 	/** Creates a new menu item. */
 	SJME_SCRITCHUI_QUICK_API(menuItemNew);
 	
+	/** Sets the accelerator key for a menu item. */
+	SJME_SCRITCHUI_QUICK_API(menuItemSetKey);
+	
 	/** Creates a new menu. */
 	SJME_SCRITCHUI_QUICK_API(menuNew);
 	

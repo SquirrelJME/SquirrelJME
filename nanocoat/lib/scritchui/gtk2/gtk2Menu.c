@@ -166,6 +166,31 @@ sjme_errorCode sjme_scritchui_gtk2_menuItemNew(
 	return inState->implIntern->checkError(inState, SJME_ERROR_NONE);
 }
 
+sjme_errorCode sjme_scritchui_gtk2_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers)
+{
+	sjme_errorCode error;
+	GtkWidget* widget;
+	
+	if (inState == NULL || menuItem == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Obtain the widget. */
+	widget = menuItem->menuKind.common.handle[SJME_SUI_GTK2_H_WIDGET];
+	
+	/* Check for an accelerator update. */
+	if (sjme_error_is(error = inState->implIntern->accelUpdate(inState,
+		SJME_SUI_CAST_COMMON(menuItem),
+		widget, SJME_JNI_TRUE)))
+		return sjme_error_default(error);
+	
+	/* Success? */
+	return inState->implIntern->checkError(inState, SJME_ERROR_NONE);
+}
+
 sjme_errorCode sjme_scritchui_gtk2_menuNew(
 	sjme_attrInNotNull sjme_scritchui inState,
 	sjme_attrInNotNull sjme_scritchui_uiMenu inMenu,

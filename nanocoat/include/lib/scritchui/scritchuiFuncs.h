@@ -1119,6 +1119,28 @@ typedef sjme_errorCode (*sjme_scritchui_menuItemNewFunc)(
 	sjme_attrInOutNotNull sjme_scritchui_uiMenuItem* outMenuItem);
 
 /**
+ * Sets the accelerator key and modifier pair for the given menu item, which
+ * is used to activate the item.
+ *
+ * @param inState The ScritchUI state.
+ * @param menuItem The menu item to set the key for.
+ * @param key The ScritchUI key to set, if this is zero then this
+ * will be cleared.
+ * @param modifiers The modifiers for the accelerator, this is a mask
+ * of @link sjme_scritchinput_modifier @endlink .
+ * @return Any resultant errors, if any.
+ * @throws SJME_ERROR_INVALID_ARGUMENT If the key is out of bounds or if
+ * a modifier combination is not valid.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/20
+ */
+typedef sjme_errorCode (*sjme_scritchui_menuItemSetKeyFunc)(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers);
+	
+/**
  * Creates a new menu.
  * 
  * @param inState The input state.

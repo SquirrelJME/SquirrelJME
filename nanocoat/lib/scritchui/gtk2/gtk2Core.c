@@ -49,6 +49,7 @@ static const sjme_scritchui_implFunctions sjme_scritchui_gtkFunctions =
 	sjme_sm(.menuBarNew, sjme_scritchui_gtk2_menuBarNew),
 	sjme_sm(.menuInsert, sjme_scritchui_gtk2_menuInsert),
 	sjme_sm(.menuItemNew, sjme_scritchui_gtk2_menuItemNew),
+	sjme_sm(.menuItemSetKey, sjme_scritchui_gtk2_menuItemSetKey),
 	sjme_sm(.menuNew, sjme_scritchui_gtk2_menuNew),
 	sjme_sm(.menuRemove, sjme_scritchui_gtk2_menuRemove),
 	sjme_sm(.panelEnableFocus, sjme_scritchui_gtk2_panelEnableFocus),

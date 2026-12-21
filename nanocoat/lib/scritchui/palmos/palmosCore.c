@@ -48,6 +48,7 @@ static const sjme_scritchui_implFunctions sjme_scritchui_palmosFunctions =
 	sjme_sm(.menuBarNew, NULL),
 	sjme_sm(.menuInsert, NULL),
 	sjme_sm(.menuItemNew, NULL),
+	sjme_sm(.menuItemSetKey, NULL),
 	sjme_sm(.menuNew, NULL),
 	sjme_sm(.menuRemove, NULL),
 	sjme_sm(.panelEnableFocus, NULL),

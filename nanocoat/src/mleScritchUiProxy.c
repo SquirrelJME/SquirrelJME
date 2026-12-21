@@ -58,7 +58,78 @@ SJME_NVM_MLE_SCRITCH_UI_RETURN_THIS(window)
 #pragma endregion(returnThis)
 #pragma region(general)
 
+/** Self interface. */
 #define sjme_nvm_mle_selfInterface (argV[0].v.l)
+
+/** Recover the ScritchUI interface. */
+#define sjme_nvm_mle_recoverInterface() \
+	do { \
+	scritchUi = sjme_atomic_g(sjme_pointer, \
+		&SJME_F_S(inFrame)->globals.scritchUi); \
+	if (scritchUi == NULL) \
+		return sjme_error_mleCall(inFrame, SJME_ERROR_HEADLESS_DISPLAY); \
+	} while(0)
+
+static sjme_jboolean sjme_nvm_mle_scritchUiIsAR(
+	sjme_attrInNotNull sjme_jbracketScritchUi bracket,
+	sjme_attrInValue sjme_scritchui_uiType uiType)
+{
+	if (bracket == NULL)
+		return SJME_JNI_FALSE;
+	
+	/* This is not even a ScritchUI bracket? */
+	if (!sjme_nvm_isAR(bracket, SJME_NVM_STRUCT_BRACKET_SCRITCH_UI))
+		return SJME_JNI_FALSE;
+	
+	/* Pseudo type? */
+	if (uiType < 0)
+	{
+		/* A menu kind. */
+		if (uiType == SJME_SCRITCHUI_TYPE_MENU_KIND)
+			switch (bracket->type)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_BAR:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Menu type that has a parent? */
+		else if (uiType == SJME_SCRITCHUI_TYPE_MENU_HAS_PARENT)
+			switch (bracket->type)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_ITEM:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Menu type that has a child? */
+		else if (uiType == SJME_SCRITCHUI_TYPE_MENU_HAS_CHILDREN)
+			switch (bracket->type)
+			{
+				case SJME_SCRITCHUI_TYPE_MENU:
+				case SJME_SCRITCHUI_TYPE_MENU_BAR:
+					return SJME_JNI_TRUE;
+					
+				default:
+					return SJME_JNI_FALSE;
+			}
+		
+		/* Invalid type. */
+		return SJME_JNI_FALSE;
+	}
+	
+	/* Otherwise, must be an exact match. */
+	if (bracket->type == uiType)
+		return SJME_JNI_TRUE;
+	return SJME_JNI_FALSE;
+}
 
 static sjme_thread_result sjme_attrThreadCall
 	sjme_nvm_mle_scritchUiLoopExecute(
@@ -225,10 +296,7 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
 	sjme_scritchui scritchUi;
 	
 	/* Recover ScritchUI instance. */
-	scritchUi = sjme_atomic_g(sjme_pointer,
-		&SJME_F_S(inFrame)->globals.scritchUi);
-	if (scritchUi == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_HEADLESS_DISPLAY);
+	sjme_nvm_mle_recoverInterface();
 	
 	/* Forward to general dispatch. */
 	return sjme_nvm_mle_scritchUiLoopExecuteDispatch(inFrame, argV,
@@ -240,10 +308,7 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
 	sjme_scritchui scritchUi;
 	
 	/* Recover ScritchUI instance. */
-	scritchUi = sjme_atomic_g(sjme_pointer,
-		&SJME_F_S(inFrame)->globals.scritchUi);
-	if (scritchUi == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_HEADLESS_DISPLAY);
+	sjme_nvm_mle_recoverInterface();
 	
 	/* Forward to general dispatch. */
 	return sjme_nvm_mle_scritchUiLoopExecuteDispatch(inFrame, argV,
@@ -251,6 +316,308 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
 }
 
 #pragma endregion(event)
+#pragma region(list)
+
+SJME_NVM_MLE_FUNCTION_DECL(listNew)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_scritchui_uiList ui;
+	sjme_jbracketScritchUi bracket;
+	sjme_scritchui_choiceType choiceType;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	choiceType = argV[1].v.i;
+	if (choiceType < 0 || choiceType >= SJME_SCRITCHUI_NUM_CHOICE_TYPES)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_INVALID_ARGUMENT);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+
+	/* Create new panel. */
+	ui = NULL;
+	if (sjme_error_is(error = scritchUi->api->listNew(scritchUi,
+		&ui, choiceType)) || ui == NULL)
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_scritchNew;
+	}
+
+	/* Create wrapper object. */
+	bracket = NULL;
+	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
+		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_LIST,
+		&bracket)))
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_bracketNew;
+	}
+
+	/* Return the created object. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)bracket;
+	return SJME_ERROR_NONE;
+
+fail_bracketNew:
+	if (bracket != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
+fail_scritchNew:
+	if (ui != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
+	return sjme_error_default(error);
+}
+
+#pragma endregion(list)
+#pragma region(menu)
+
+SJME_NVM_MLE_FUNCTION_DECL(menuBarNew)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_scritchui_uiMenuBar ui;
+	sjme_jbracketScritchUi bracket;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+
+	/* Create new panel. */
+	ui = NULL;
+	if (sjme_error_is(error = scritchUi->api->menuBarNew(scritchUi,
+		&ui)) || ui == NULL)
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_scritchNew;
+	}
+
+	/* Create wrapper object. */
+	bracket = NULL;
+	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
+		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_MENU_BAR,
+		&bracket)))
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_bracketNew;
+	}
+
+	/* Return the created object. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)bracket;
+	return SJME_ERROR_NONE;
+
+fail_bracketNew:
+	if (bracket != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
+fail_scritchNew:
+	if (ui != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
+	return sjme_error_default(error);
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(menuInsert)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi intoBracket;
+	sjme_jbracketScritchUi itemBracket;
+	sjme_scritchui_uiMenuKind into, item;
+	sjme_jint at;
+	
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	intoBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	at = argV[2].v.i;
+	itemBracket = (sjme_jbracketScritchUi)argV[3].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(intoBracket,
+			SJME_SCRITCHUI_TYPE_MENU_HAS_CHILDREN) ||
+		!sjme_nvm_mle_scritchUiIsAR(itemBracket,
+			SJME_SCRITCHUI_TYPE_MENU_HAS_PARENT))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	into = (sjme_scritchui_uiMenuKind)sjme_atomic_g(sjme_pointer, 
+		&intoBracket->ref);
+	item = (sjme_scritchui_uiMenuKind)sjme_atomic_g(sjme_pointer,
+		&itemBracket->ref);
+	
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->menuInsert(scritchUi,
+		into, at, item)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(menuItemNew)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_scritchui_uiMenuItem ui;
+	sjme_jbracketScritchUi bracket;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+
+	/* Create new panel. */
+	ui = NULL;
+	if (sjme_error_is(error = scritchUi->api->menuItemNew(scritchUi,
+		&ui)) || ui == NULL)
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_scritchNew;
+	}
+
+	/* Create wrapper object. */
+	bracket = NULL;
+	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
+		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_MENU_ITEM,
+		&bracket)))
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_bracketNew;
+	}
+
+	/* Return the created object. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)bracket;
+	return SJME_ERROR_NONE;
+
+fail_bracketNew:
+	if (bracket != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
+fail_scritchNew:
+	if (ui != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
+	return sjme_error_default(error);
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(menuItemSetKey)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi itemBracket;
+	sjme_scritchui_uiMenuItem item;
+	sjme_jint key, modifier;
+	
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	itemBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	key = argV[2].v.i;
+	modifier = argV[3].v.i;
+	if (!sjme_nvm_mle_scritchUiIsAR(itemBracket,
+			SJME_SCRITCHUI_TYPE_MENU_ITEM))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	item = (sjme_scritchui_uiMenuItem)sjme_atomic_g(sjme_pointer,
+		&itemBracket->ref);
+	
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->menuItemSetKey(scritchUi,
+		item, key, modifier)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(menuNew)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_scritchui_uiMenu ui;
+	sjme_jbracketScritchUi bracket;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+
+	/* Create new panel. */
+	ui = NULL;
+	if (sjme_error_is(error = scritchUi->api->menuNew(scritchUi,
+		&ui)) || ui == NULL)
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_scritchNew;
+	}
+
+	/* Create wrapper object. */
+	bracket = NULL;
+	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
+		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_MENU,
+		&bracket)))
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_bracketNew;
+	}
+
+	/* Return the created object. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)bracket;
+	return SJME_ERROR_NONE;
+
+fail_bracketNew:
+	if (bracket != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
+fail_scritchNew:
+	if (ui != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
+	return sjme_error_default(error);
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(menuRemoveAll)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi fromMenuBracket;
+	sjme_scritchui_uiMenuKind fromMenu;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+	
+	/* Check arguments. */
+	fromMenuBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(fromMenuBracket,
+			SJME_SCRITCHUI_TYPE_MENU_KIND))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Recover actual items. */
+	fromMenu = (sjme_scritchui_uiMenuKind)sjme_atomic_g(sjme_pointer,
+		&fromMenuBracket->ref);
+
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->menuRemoveAll(scritchUi,
+		fromMenu)))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+#pragma endregion(menu)
 #pragma region(panel)
 
 SJME_NVM_MLE_FUNCTION_DECL(panelNew)
@@ -264,10 +631,7 @@ SJME_NVM_MLE_FUNCTION_DECL(panelNew)
 		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
 
 	/* Recover ScritchUI instance. */
-	scritchUi = sjme_atomic_g(sjme_pointer,
-		&SJME_F_S(inFrame)->globals.scritchUi);
-	if (scritchUi == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_HEADLESS_DISPLAY);
+	sjme_nvm_mle_recoverInterface();
 
 	/* Create new panel. */
 	ui = NULL;
@@ -305,6 +669,9 @@ fail_scritchNew:
 #pragma endregion(panel)
 #pragma region(proxyHandler)
 
+/** The base argument type. */
+#define SJME_MP_BASE_ARG SJME_MP_L
+
 SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 {
 	/* Self returning interfaces. */
@@ -336,25 +703,74 @@ SJME_NVM_MLE_SHELF_DECLARE(ScritchUiProxy) =
 		SJME_MD_SCRITCH_UI_INTERFACE(View)),
 	SJME_NVM_MLE_SCRITCH_UI_DEFINE_THIS(window,
 		SJME_MD_SCRITCH_UI_INTERFACE(Window)),
+	
+	/* List interface. */
+	SJME_NVM_MLE_DEFINE(listNew,
+		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(List),
+			SJME_MD_I),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_BASE_ARG SJME_MP_I)),
 
 	/* Event interface. */
 	SJME_NVM_MLE_DEFINE(loopExecute,
 		SJME_MD(SJME_MD_V,
 			SJME_MD_RUNNABLE),
 		SJME_MP(SJME_MP_V,
-			SJME_MP_L SJME_MP_L)),
+			SJME_MP_BASE_ARG SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(loopExecuteLater,
 		SJME_MD(SJME_MD_V,
 			SJME_MD_RUNNABLE),
 		SJME_MP(SJME_MP_V,
-			SJME_MP_L SJME_MP_L)),
+			SJME_MP_BASE_ARG SJME_MP_L)),
+	
+	/* Menu interface. */
+	SJME_NVM_MLE_DEFINE(menuBarNew,
+		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(MenuBar),
+			SJME_MDMP___NO_ARGS__),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_BASE_ARG)),
+	SJME_NVM_MLE_DEFINE(menuInsert,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(MenuHasChildren)
+			SJME_MD_I
+			SJME_MD_SCRITCH_UI_BRACKET(MenuHasParent)),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG 
+			SJME_MP_L
+			SJME_MP_I 
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(menuItemNew,
+		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(MenuItem),
+			SJME_MDMP___NO_ARGS__),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_BASE_ARG)),
+	SJME_NVM_MLE_DEFINE(menuItemSetKey,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(MenuItem)
+			SJME_MD_I
+			SJME_MD_I),
+		SJME_MP(SJME_MP_V,
+			SJME_MP_BASE_ARG
+			SJME_MP_I
+			SJME_MP_I)),
+	SJME_NVM_MLE_DEFINE(menuNew,
+		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(Menu),
+			SJME_MDMP___NO_ARGS__),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_BASE_ARG)),
+	SJME_NVM_MLE_DEFINE(menuRemoveAll,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_SCRITCH_UI_BRACKET(MenuHasChildren)),
+		SJME_MP(SJME_MD_V,
+			SJME_MP_BASE_ARG
+			SJME_MP_L)),
 
 	/* Panel interface. */
 	SJME_NVM_MLE_DEFINE(panelNew,
 		SJME_MD(SJME_MD_SCRITCH_UI_BRACKET(Panel),
 			SJME_MDMP___NO_ARGS__),
 		SJME_MP(SJME_MP_L,
-			SJME_MP_L)),
+			SJME_MP_BASE_ARG)),
 
 	SJME_NVM_MLE_STOP()
 };

@@ -289,6 +289,12 @@ sjme_errorCode sjme_scritchui_core_menuInsert(
 	sjme_attrInNotNull sjme_scritchui_uiMenuKind intoMenu,
 	sjme_attrInPositive sjme_jint atIndex,
 	sjme_attrInNotNull sjme_scritchui_uiMenuKind childItem);
+	
+sjme_errorCode sjme_scritchui_core_menuItemSetKey(
+	sjme_attrInNotNull sjme_scritchui inState,
+	sjme_attrInNotNull sjme_scritchui_uiMenuItem menuItem,
+	sjme_attrInRange(0, 65536) sjme_jint key,
+	sjme_attrInValue sjme_jint modifiers);
 
 sjme_errorCode sjme_scritchui_core_menuItemNew(
 	sjme_attrInNotNull sjme_scritchui inState,

@@ -51,6 +51,7 @@ const sjme_scritchui_implFunctions sjme_scritchui_fbFunctions =
 	sjme_sm(.menuBarNew, sjme_scritchui_fb_menuBarNew),
 	sjme_sm(.menuInsert, sjme_scritchui_fb_menuInsert),
 	sjme_sm(.menuItemNew, sjme_scritchui_fb_menuItemNew),
+	sjme_sm(.menuItemSetKey, sjme_scritchui_fb_menuItemSetKey),
 	sjme_sm(.menuNew, sjme_scritchui_fb_menuNew),
 	sjme_sm(.menuRemove, sjme_scritchui_fb_menuRemove),
 	sjme_sm(.panelEnableFocus, sjme_scritchui_fb_panelEnableFocus),
