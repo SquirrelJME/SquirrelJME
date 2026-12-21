@@ -293,24 +293,24 @@ public final class Class<T>
 	 * {@code b.getClass().isAssignableFrom(a.getClass()) == (a instanceof b)}
 	 * and {@code (Class<B>)a} does not throw {@link ClassCastException}.
 	 *
-	 * @param __cl The other class type.
+	 * @param __fromClass The other class type.
 	 * @return If the other class can be assigned to this one.
 	 * @throws NullPointerException On null arguments.
 	 * @since 2018/09/27
 	 */
 	@Api
 	@SuppressWarnings("EqualsBetweenInconvertibleTypes")
-	public boolean isAssignableFrom(Class<?> __cl)
+	public boolean isAssignableFrom(Class<?> __fromClass)
 		throws NullPointerException
 	{
-		if (__cl == null)
+		if (__fromClass == null)
 			throw new NullPointerException("NARG");
 		
 		// Quick determination if this is the same type
-		if (this == __cl)
+		if (this == __fromClass)
 			return true;
 			
-		return TypeShelf.isAssignableFrom(this, __cl);
+		return TypeShelf.isAssignableFrom(this, __fromClass);
 	}
 	
 	/**

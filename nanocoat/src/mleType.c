@@ -244,6 +244,39 @@ SJME_NVM_MLE_FUNCTION_DECL(interfaces)
 	return SJME_ERROR_NONE;
 }
 
+SJME_NVM_MLE_FUNCTION_DECL(isAssignableFrom)
+{
+	sjme_errorCode error;
+	sjme_jclass canAssignTo, fromClass;
+	
+	/* Both arguments must be classes. */
+	canAssignTo = (sjme_jclass)argV[0].v.l;
+	fromClass = (sjme_jclass)argV[1].v.l;
+	if (!sjme_nvm_isAR(canAssignTo, SJME_NVM_STRUCT_CLASS_INSTANCE) ||
+		!sjme_nvm_isAR(fromClass, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Return whether this is assignable or not */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
+		SJME_F_T(inFrame), canAssignTo, fromClass)))
+	{
+		/* Some other error? */
+		if (error != SJME_ERROR_CLASS_CAST)
+			return sjme_error_vmError(inFrame, error);
+		
+		/* No. */
+		argR->v.i = 0;
+	}
+	
+	/* Yes. */
+	else
+		argR->v.i = 1;
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
 SJME_NVM_MLE_FUNCTION_DECL(isPrimitive)
 {
 	sjme_jclass inType;
@@ -445,9 +478,11 @@ SJME_NVM_MLE_SHELF_DECLARE(TypeShelf) =
 	SJME_NVM_MLE_DEFINE(isArray,
 		SJME_MD(,),
 		""),
+#endif
 	SJME_NVM_MLE_DEFINE(isAssignableFrom,
-		SJME_MD(,),
-		""),
+		SJME_MD(SJME_MD_Z, SJME_MD_CLASS SJME_MD_CLASS),
+		SJME_MP(SJME_MP_I, SJME_MP_L SJME_MP_L)),
+#if 0
 	SJME_NVM_MLE_DEFINE(isClassInit,
 		SJME_MD(,),
 		""),

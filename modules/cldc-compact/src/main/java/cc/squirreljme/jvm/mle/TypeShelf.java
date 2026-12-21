@@ -214,16 +214,17 @@ public final class TypeShelf
 	 * {@code b.getClass().isAssignableFrom(a.getClass()) == (a instanceof b)}
 	 * and {@code (Class<B>)a} does not throw {@link ClassCastException}.
 	 * 
-	 * @param __this The basis class
-	 * @param __other The target class which is checked for assignment.
+	 * @param __canAssignTo The target class to be cast to.
+	 * @param __fromClass The target class which is checked for assignment.
 	 * @return If the given 
 	 * @throws MLECallError On null arguments.
 	 * @since 2021/02/07
 	 */
 	@CheckReturnValue
 	@SquirrelJMENativeApi(min = "0.4.0")
-	public static native boolean isAssignableFrom(@NotNull Class<?> __this,
-		@NotNull Class<?> __other)
+	public static native boolean isAssignableFrom(
+		@NotNull Class<?> __canAssignTo,
+		@NotNull Class<?> __fromClass)
 		throws MLECallError;
 	
 	/**

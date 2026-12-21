@@ -123,10 +123,10 @@ sjme_errorCode sjme_nvm_vmClass_loaderLoad(
  * @param contextThread The context thread.
  * @param canAssignTo Can @c fromClass be assigned to this class?
  * @param fromClass The class to check if this can be assigned to.
- * @return Any resultant error code, if any, will return
- * error @link SJME_ERROR_CLASS_CAST @endlink if this is not assignable.
- * @throws SJME_ERROR_CLASS_CAST ...?
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
+ * @return Any resultant error code, if any.
+ * @throws SJME_ERROR_CLASS_CAST If @code fromClass @endcode cannot be
+ * assigned to @code canAssignTo @endcode .
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
  * @since 2025/02/16
  */
 sjme_errorCode sjme_nvm_vmClass_isAssignableFrom(
