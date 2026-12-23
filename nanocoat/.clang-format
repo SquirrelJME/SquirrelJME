@@ -7,14 +7,19 @@ AlignConsecutiveAssignments: false
 AlignConsecutiveDeclarations: false
 AlignEscapedNewlines: DontAlign
 AlignOperands: false
-AlignTrailingComments: false
+AlignTrailingComments:
+  Kind: Leave
+  OverEmptyLines: 1
 AllowAllConstructorInitializersOnNextLine: false
-AllowShortBlocksOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
 AllowShortEnumsOnASingleLine: false
 AllowShortFunctionsOnASingleLine: None
 AllowShortIfStatementsOnASingleLine: false
+AllowShortCaseExpressionOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AllowShortNamespacesOnASingleLine: false
 AllowShortLambdasOnASingleLine: None
-AlwaysBreakAfterDefinitionReturnType: false
+AlwaysBreakAfterDefinitionReturnType: None
 AlwaysBreakTemplateDeclarations: No
 AttributeMacros:
   - JNICALL
@@ -56,7 +61,7 @@ AttributeMacros:
   - sjme_inline
   - sjme_noOptimize
   - sjme_packed
-BinPackParameters: false
+BinPackParameters: AlwaysOnePerLine
 BraceWrapping:
   AfterCaseLabel: true
   AfterClass: true
@@ -110,7 +115,7 @@ PenaltyBreakComment: 1000000
 PenaltyReturnTypeOnItsOwnLine: 10
 PointerAlignment: Left
 ReferenceAlignment: Left
-ReflowComments: false
+ReflowComments: Never
 SortIncludes: Never
 SpaceBeforeParensOptions:
   AfterControlStatements: true
@@ -135,24 +140,18 @@ SpacesInParensOptions:
 SpacesInParentheses: false
 Standard: c++11
 StatementAttributeLikeMacros:
-  - SJME_DEPRECATED
+  - sjme_attrDeprecated
+  - sjme_attrInRange
+  - sjme_attrOutRange
 StatementMacros:
-  - SJME_REFPTR_CODE_BEGIN
-  - SJME_REFPTR_CODE_END
-  - SJME_REFPTR_VAR
-  - SJME_SCRITCHUI_DISPATCH_DECL
-  - SJME_SCRITCHUI_DISPATCH_CASE
-  - SJME_SCRITCHUI_DISPATCH_SWITCH_BEGIN
-  - SJME_SCRITCHUI_DISPATCH_SWITCH_END
-  - SJME_SCRITCHUI_DISPATCH_GENERIC_LISTENER
-  - SJME_SCRITCHUI_SERIAL_CHUNK
-  - SJME_SCRITCHUI_SERIAL_PASS
-  - SJME_SCRITCHUI_INVOKE_WAIT
   - RECOVER_FONT
   - SJME_ATOMIC_FUNCTION
 TabWidth: 4
 TypenameMacros:
   - SJME_LIST_NAME
+  - sjme_atomic
+  - sjme_list
+  - sjme_phantom
 UseTab: Always
 WhitespaceSensitiveMacros:
   - SJME_TOKEN_STRING
@@ -160,7 +159,25 @@ WhitespaceSensitiveMacros:
   - SUD_STRUCT_DEF
   - SDU_VAR
   - SDU_VARP
-  - SJME_SCRITCHUI_SERIAL_CHUNK
   - sjme_error_is
-  - CHECK_AND_FORWARD
+BitFieldColonSpacing: Both
+MaxEmptyLinesToKeep: 3
+IndentPPDirectives: Leave
+KeepEmptyLinesAtEOF: true
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtEndOfBlock: false
+  AtStartOfFile: false
+  AtEndOfFile: true
+
+# Is this relative to spaces or tabs?
+ContinuationIndentWidth: 4
+
+# 23+
+NumericLiteralCase:
+  ExponentLetter: Lower
+  HexDigit: Upper
+  Prefix: Lower
+  Suffix: Upper
+AllowShortRecordOnASingleLine: Never
 ...

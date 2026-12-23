@@ -124,7 +124,7 @@ sjme_errorCode sjme_nvm_task_frameCommitPush(
 	/* Allocate a new commit. */
 	freeCommit = NULL;
 	if (sjme_error_is(error = sjme_alloc(SJME_F_S(contextFrame)->allocPool,
-		sizeof(*freeCommit), (sjme_pointer*)&freeCommit)) ||
+			sizeof(*freeCommit), (sjme_pointer*)&freeCommit)) ||
 		freeCommit == NULL)
 		return sjme_error_vmError(contextFrame, error);
 
@@ -182,7 +182,7 @@ sjme_errorCode sjme_nvm_task_frameHandler(
 		/* Out of range for this handler? */
 		if (pc < handler->range.start || pc >= handler->range.end)
 			continue;
-		
+
 		/* Is there an actual target class to handle? */
 		checkClass = NULL;
 		handlerClass = sjme_atomic_gP(sjme_nvm_class_poolEntryClass, 1,
@@ -393,7 +393,7 @@ sjme_errorCode sjme_nvm_task_frameLocalSetL(
 		/* Set as wide. */
 		info.chain.next->type = SJME_NVM_STORE_SLOT_MARKER_WIDE;
 	}
-	
+
 	/* If old type is not compatible, we just have to wipe the old value. */
 	if (info.chain.at->type != inValue->t)
 		if (info.rawP != NULL && info.rawLen > 0)
@@ -416,9 +416,9 @@ sjme_errorCode sjme_nvm_task_framePool(
 	sjme_attrInPositiveNonZero sjme_jint poolIndex,
 	sjme_attrOutNotNull sjme_nvm_class_poolEntry** outEntry,
 	sjme_attrInRange(0, SJME_NUM_CLASS_POOL_TYPE)
-		sjme_nvm_class_poolType inType,
+	sjme_nvm_class_poolType inType,
 	sjme_attrInRange(0, SJME_NUM_CLASS_POOL_TYPE)
-		sjme_nvm_class_poolType inTypeB,
+	sjme_nvm_class_poolType inTypeB,
 	...)
 {
 	sjme_list(sjme_nvm_class_poolEntry)* pool;
@@ -577,7 +577,9 @@ sjme_errorCode sjme_nvm_task_frameStackPop(
 
 		/* Slot width is incorrect? */
 		if (SJME_TYPEID_SLOTS_JAVA(temp.t) != (typeId ==
-			SJME_STACK_TYPE_WIDE ? 2 : 1))
+			SJME_STACK_TYPE_WIDE ?
+			2 :
+			1))
 			return sjme_error_vmError(inFrame, SJME_ERROR_STACK_INVALID_READ);
 	}
 
@@ -674,7 +676,7 @@ sjme_errorCode sjme_nvm_task_frameStackPush(
 		/* Set as wide. */
 		info.chain.next->type = SJME_NVM_STORE_SLOT_MARKER_WIDE;
 	}
-	
+
 	/* Wipe any pre-existing value here in the event it was not cleared. */
 	/* This is a stack push, which completely destroys anything that was */
 	/* here regardless. */
@@ -735,8 +737,8 @@ sjme_errorCode sjme_nvm_task_frameStackPushStringP(
 	memset(&value, 0, sizeof(value));
 	value.t = SJME_JAVA_TYPE_ID_OBJECT;
 	if (sjme_error_is(error = sjme_nvm_task_threadStringValueOfP(
-		SJME_F_T(inFrame),
-		SJME_AS_JSTRINGP(&value.v.l), inString)) ||
+			SJME_F_T(inFrame),
+			SJME_AS_JSTRINGP(&value.v.l), inString)) ||
 		value.v.l == NULL)
 		return sjme_error_vmError(inFrame, error);
 
@@ -819,17 +821,17 @@ sjme_errorCode sjme_nvm_task_frameWaitFor(
 	sjme_errorCode error;
 	sjme_nvm inState;
 	sjme_jvalueTyped push;
-	
+
 	if (inFrame == NULL || conditionFunc == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 
 	if (timeout < -1)
 		return SJME_ERROR_INVALID_ARGUMENT;
-	
+
 	/* Clear the push target. */
 	memset(&push, 0, sizeof(push));
 	push.t = SJME_JAVA_TYPE_ID_VOID;
-	
+
 	/* If we are cooperative threaded, call the condition immediately. */
 	inState = SJME_F_S(inFrame);
 	if (inState->threadModel == SJME_NVM_MLE_THREAD_SINGLE_COOP ||
@@ -839,14 +841,14 @@ sjme_errorCode sjme_nvm_task_frameWaitFor(
 		if (sjme_error_is(error = conditionFunc(inFrame, value, &push)))
 			return sjme_error_default(error);
 	}
-	
+
 	/* Otherwise, a bit more complicated. */
 	else
 	{
 		sjme_todo("Impl?");
 		return sjme_error_notImplemented(0);
 	}
-	
+
 	/* Push the value to the stack, if not NULL. */
 	if (push.t != SJME_JAVA_TYPE_ID_VOID)
 	{
@@ -854,7 +856,7 @@ sjme_errorCode sjme_nvm_task_frameWaitFor(
 			NULL, &push)))
 			return sjme_error_default(error);
 	}
-	
+
 	/* Success! */
 	return SJME_ERROR_NONE;
 }

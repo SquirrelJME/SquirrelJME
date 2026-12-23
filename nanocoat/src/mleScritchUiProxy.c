@@ -96,128 +96,6 @@ static sjme_jboolean sjme_nvm_mle_scritchUiIsAR(
 	return SJME_JNI_FALSE;
 }
 
-static sjme_thread_result sjme_attrThreadCall
-	sjme_nvm_mle_scritchUiLoopExecute(
-	sjme_attrInNotNull sjme_thread_parameter anything)
-{
-	sjme_errorCode error;
-	sjme_jobject runnable;
-	sjme_nvm nvmState;
-	sjme_nvm_task nvmTask;
-	sjme_nvm_thread uiThread;
-	sjme_jmethodID methodId;
-	sjme_nvm_frame nvmFrame;
-	sjme_jvalueTyped argV[2];
-
-	runnable = (sjme_jobject)anything;
-	if (runnable == NULL)
-		return SJME_THREAD_RESULT(SJME_ERROR_NULL_ARGUMENTS);
-
-	/* Recover phantom state and task. */
-	nvmState = sjme_atomic_g(sjme_nvm, &runnable->common.phantomState);
-	nvmTask = sjme_atomic_g(sjme_nvm_task, &runnable->phantomTask);
-	if (!sjme_nvm_isAR(nvmState, SJME_NVM_STRUCT_STATE) ||
-		!sjme_nvm_isAR(nvmTask, SJME_NVM_STRUCT_TASK))
-	{
-		error = SJME_ERROR_ILLEGAL_STATE;
-		goto fail_recover;
-	}
-
-	/* Recover the callback thread. */
-	uiThread = sjme_atomic_g(sjme_nvm_thread,
-		&nvmTask->globals.scritchUiThread);
-	if (!sjme_nvm_isAR(uiThread, SJME_NVM_STRUCT_THREAD_INSTANCE))
-	{
-		error = SJME_ERROR_ILLEGAL_STATE;
-		goto fail_recover;
-	}
-
-	/* Lookup the run method. */
-	methodId = NULL;
-	if (sjme_error_is(error = sjme_nvm_vmMethod_idByNameTypeU(
-		sjme_atomic_g(sjme_jclass, &runnable->isClass),
-		uiThread,
-		SJME_NVM_CLASS_MEMBER_INSTANCE,
-		SJME_JNI_TRUE,
-		"run", "()V",
-		&methodId)) || methodId == NULL)
-		goto fail_findMethod;
-
-	/* Setup arguments. */
-	memset(&argV, 0, sizeof(argV));
-	argV[0].t = SJME_JAVA_TYPE_ID_OBJECT;
-	argV[0].v.l = runnable;
-
-	/* Enter the call. */
-	nvmFrame = NULL;
-	if (sjme_error_is(error = sjme_nvm_task_threadEnter(uiThread,
-		&nvmFrame, methodId, SJME_NVM_CALL_VIRTUAL,
-		1, &argV[0])) || nvmFrame == NULL)
-		goto fail_enterFrame;
-
-	/* Explicitly tick the thread, we do not care for a return value. */
-	if (sjme_error_is(error = sjme_nvm_loop_tickExplicit(uiThread,
-		nvmFrame, NULL)))
-		goto fail_loopThread;
-
-	/* This was counted up before being passed here, so cleanup. */
-	if (runnable != NULL)
-		sjme_nvm_instance_countDown(runnable);
-
-	/* Success! */
-	return SJME_THREAD_RESULT(SJME_ERROR_NONE);
-
-fail_loopThread:
-fail_enterFrame:
-fail_findMethod:
-fail_recover:
-	/* This was counted up before being passed here, so cleanup. */
-	if (runnable != NULL)
-		sjme_nvm_instance_countDown(runnable);
-
-	return SJME_THREAD_RESULT(sjme_error_default(error));
-}
-
-static sjme_errorCode sjme_nvm_mle_scritchUiLoopExecuteDispatch(
-	sjme_attrInNotNull sjme_nvm_frame inFrame,
-	sjme_attrInNotNull sjme_jvalueTyped* argV,
-	sjme_attrInNotNull sjme_scritchui scritchUi,
-	sjme_attrInNotNull sjme_scritchui_loopExecuteFunc execFunc)
-{
-	sjme_errorCode error;
-	sjme_jobject runnable;
-	
-	if (inFrame == NULL || argV == NULL || scritchUi == NULL ||
-		execFunc == NULL)
-		return SJME_ERROR_NULL_ARGUMENTS;
-
-	runnable = argV[1].v.l;
-	if (sjme_nvm_mle_selfInterface == NULL || runnable == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
-
-	/* Not a runnable? */
-	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
-		SJME_F_T(inFrame),
-		sjme_nvm_task_commonClassR(SJME_F_T(inFrame),
-			SJME_NVM_COMMON_RUNNABLE),
-		sjme_atomic_g(sjme_jclass, &runnable->isClass))))
-	{
-		if (error != SJME_ERROR_CLASS_CAST)
-			return sjme_error_default(error);
-		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
-	}
-
-	/* Send it forward for execution, it does need to be counted so */
-	/* it does not get GCed between callbacks. */
-	if (sjme_error_is(error = execFunc(
-		scritchUi, sjme_nvm_mle_scritchUiLoopExecute,
-		sjme_weakUpR(sjme_jobject, runnable))))
-		return sjme_error_mleCall(inFrame, error);
-
-	/* Success! */
-	return SJME_ERROR_NONE;
-}
-
 static sjme_errorCode sjme_nvm_mle_scritchUiNew(
 	sjme_attrInNotNull sjme_nvm_frame inFrame,
 	sjme_attrInNotNull sjme_scritchui scritchUi,
@@ -504,6 +382,128 @@ SJME_NVM_MLE_FUNCTION_DECL(containerSetBounds)
 
 #pragma endregion(container)
 #pragma region(event)
+
+static sjme_thread_result sjme_attrThreadCall
+	sjme_nvm_mle_scritchUiLoopExecute(
+	sjme_attrInNotNull sjme_thread_parameter anything)
+{
+	sjme_errorCode error;
+	sjme_jobject runnable;
+	sjme_nvm nvmState;
+	sjme_nvm_task nvmTask;
+	sjme_nvm_thread uiThread;
+	sjme_jmethodID methodId;
+	sjme_nvm_frame nvmFrame;
+	sjme_jvalueTyped argV[2];
+
+	runnable = (sjme_jobject)anything;
+	if (runnable == NULL)
+		return SJME_THREAD_RESULT(SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover phantom state and task. */
+	nvmState = sjme_atomic_g(sjme_nvm, &runnable->common.phantomState);
+	nvmTask = sjme_atomic_g(sjme_nvm_task, &runnable->phantomTask);
+	if (!sjme_nvm_isAR(nvmState, SJME_NVM_STRUCT_STATE) ||
+		!sjme_nvm_isAR(nvmTask, SJME_NVM_STRUCT_TASK))
+	{
+		error = SJME_ERROR_ILLEGAL_STATE;
+		goto fail_recover;
+	}
+
+	/* Recover the callback thread. */
+	uiThread = sjme_atomic_g(sjme_nvm_thread,
+		&nvmTask->globals.scritchUiThread);
+	if (!sjme_nvm_isAR(uiThread, SJME_NVM_STRUCT_THREAD_INSTANCE))
+	{
+		error = SJME_ERROR_ILLEGAL_STATE;
+		goto fail_recover;
+	}
+
+	/* Lookup the run method. */
+	methodId = NULL;
+	if (sjme_error_is(error = sjme_nvm_vmMethod_idByNameTypeU(
+		sjme_atomic_g(sjme_jclass, &runnable->isClass),
+		uiThread,
+		SJME_NVM_CLASS_MEMBER_INSTANCE,
+		SJME_JNI_TRUE,
+		"run", "()V",
+		&methodId)) || methodId == NULL)
+		goto fail_findMethod;
+
+	/* Setup arguments. */
+	memset(&argV, 0, sizeof(argV));
+	argV[0].t = SJME_JAVA_TYPE_ID_OBJECT;
+	argV[0].v.l = runnable;
+
+	/* Enter the call. */
+	nvmFrame = NULL;
+	if (sjme_error_is(error = sjme_nvm_task_threadEnter(uiThread,
+		&nvmFrame, methodId, SJME_NVM_CALL_VIRTUAL,
+		1, &argV[0])) || nvmFrame == NULL)
+		goto fail_enterFrame;
+
+	/* Explicitly tick the thread, we do not care for a return value. */
+	if (sjme_error_is(error = sjme_nvm_loop_tickExplicit(uiThread,
+		nvmFrame, NULL)))
+		goto fail_loopThread;
+
+	/* This was counted up before being passed here, so cleanup. */
+	if (runnable != NULL)
+		sjme_nvm_instance_countDown(runnable);
+
+	/* Success! */
+	return SJME_THREAD_RESULT(SJME_ERROR_NONE);
+
+fail_loopThread:
+fail_enterFrame:
+fail_findMethod:
+fail_recover:
+	/* This was counted up before being passed here, so cleanup. */
+	if (runnable != NULL)
+		sjme_nvm_instance_countDown(runnable);
+
+	return SJME_THREAD_RESULT(sjme_error_default(error));
+}
+
+static sjme_errorCode sjme_nvm_mle_scritchUiLoopExecuteDispatch(
+	sjme_attrInNotNull sjme_nvm_frame inFrame,
+	sjme_attrInNotNull sjme_jvalueTyped* argV,
+	sjme_attrInNotNull sjme_scritchui scritchUi,
+	sjme_attrInNotNull sjme_scritchui_loopExecuteFunc execFunc)
+{
+	sjme_errorCode error;
+	sjme_jobject runnable;
+	
+	if (inFrame == NULL || argV == NULL || scritchUi == NULL ||
+		execFunc == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+
+	runnable = argV[1].v.l;
+	if (sjme_nvm_mle_selfInterface == NULL || runnable == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Not a runnable? */
+	if (sjme_error_is(error = sjme_nvm_vmClass_isAssignableFrom(
+		SJME_F_T(inFrame),
+		sjme_nvm_task_commonClassR(SJME_F_T(inFrame),
+			SJME_NVM_COMMON_RUNNABLE),
+		sjme_atomic_g(sjme_jclass, &runnable->isClass))))
+	{
+		if (error != SJME_ERROR_CLASS_CAST)
+			return sjme_error_default(error);
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	}
+
+	/* Send it forward for execution, it does need to be counted so */
+	/* it does not get GCed between callbacks. */
+	if (sjme_error_is(error = execFunc(
+		scritchUi, sjme_nvm_mle_scritchUiLoopExecute,
+		sjme_weakUpR(sjme_jobject, runnable))))
+		return sjme_error_mleCall(inFrame, error);
+
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
 
 SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
 {

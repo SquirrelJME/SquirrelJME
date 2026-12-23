@@ -671,8 +671,11 @@ typedef enum sjme_errorCode
 	/** Thread is waiting on multiple monitors. */
 	SJME_ERROR_DOUBLE_MONITOR_WAIT = -207,
 	
+	/** Not in a single threaded mode. */
+	SJME_ERROR_NOT_SINGLE_THREADED = -208,
+	
 	/** The number of error codes. */
-	SJME_NUM_ERROR_CODES = -208,
+	SJME_NUM_ERROR_CODES = -209,
 } sjme_errorCode;
 
 /**

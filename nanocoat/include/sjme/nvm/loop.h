@@ -46,7 +46,7 @@ sjme_errorCode sjme_nvm_loop_main(
 	sjme_attrOutNullable sjme_jint* exitCode);
 	
 /**
- * Ticks the virtual machine.
+ * Ticks the virtual machine through the scheduler system.
  *
  * @param inState The virtual machine to tick.
  * @param maxTics The number of ticks to execute before returning,
@@ -57,6 +57,8 @@ sjme_errorCode sjme_nvm_loop_main(
  * @param isTerminated Optional output to check if the VM terminated.
  * @param doYield Should this thread perform yielding?
  * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NOT_SINGLE_THREADED If this is called in a multithreaded
+ * mode.
  * @since 2025/01/05
  */
 sjme_errorCode sjme_nvm_loop_tick(

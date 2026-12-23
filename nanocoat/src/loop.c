@@ -14,6 +14,7 @@
 #include "sjme/nvm/jdwp.h"
 #include "sjme/debug.h"
 #include "sjme/nvm/boot.h"
+#include "sjme/nvm/cleanup.h"
 
 typedef struct sjme_nvm_loopTickState
 {
@@ -489,13 +490,18 @@ sjme_errorCode sjme_nvm_loop_tick(
 	sjme_errorCode error;
 	sjme_jint remaining;
 	sjme_nvm_thread runThread;
-	sjme_jboolean terminated;
+	sjme_jboolean terminated, preemptCoop;
 	
 	if (inState == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 
 	if (maxTics < -1 && maxTics != INT32_MIN)
 		return SJME_ERROR_INVALID_ARGUMENT;
+	
+	/* This cannot be called in multithreaded mode as this will run */
+	/* every thread through the schedular. */
+	if (inState->threadModel == SJME_NVM_MLE_THREAD_MULTI)
+		return SJME_ERROR_NOT_SINGLE_THREADED;
 
 	/* Use the default tic limit? That is, do not run forever? */
 	if ((maxTics == -1 || maxTics == INT32_MIN) &&
@@ -504,16 +510,42 @@ sjme_errorCode sjme_nvm_loop_tick(
 
 	/* Calculate initial remaining tics. */
 	remaining = (maxTics < 0 ? -1 : maxTics);
+	
+	/* Is this pre-emptive coop mode? */
+	preemptCoop = (inState->threadModel == SJME_NVM_MLE_THREAD_SINGLE_PREEMPT);
 
 	/* Keep ticking until nothing left is to be done. */
+	runThread = NULL;
 	while (remaining == -1 || remaining > 0)
 	{
-		/* Grab next thread to run. */
-		runThread = NULL;
-		terminated = SJME_JNI_FALSE;
-		if (sjme_error_is(error = sjme_nvm_task_taskScheduleNext(
-			inState, &runThread, &terminated)))
-			return sjme_error_vmError(inState, error);
+		/* Always clear the thread in preemptive mode as we always want to */
+		/* select a new thread to run. */
+		if (preemptCoop)
+			runThread = NULL;
+		
+		/* Otherwise, we are in single threaded mode and we really want to */
+		/* run this thread as much as we possibly can. */
+		else if (runThread != NULL)
+		{
+			/* If the thread is no longer scheduled, then it cannot run. */
+			/* This is also the case if it gets GCed. */
+			if (!sjme_nvm_isAR(runThread, 
+					SJME_NVM_STRUCT_THREAD_INSTANCE) ||
+				sjme_atomic_g(sjme_nvm_threadScheduleMode,
+					&runThread->schedule.mode) != SJME_NVM_THREAD_SCHEDULED)
+				runThread = NULL;
+		}
+		
+		/* Grab next thread to run, if no thread is selected. */
+		/* This will always be the case in preempt coop, whereas for single */
+		/* coop this is only the case when unscheduled. */
+		if (runThread == NULL)
+		{
+			terminated = SJME_JNI_FALSE;
+			if (sjme_error_is(error = sjme_nvm_task_taskScheduleNext(
+				inState, &runThread, &terminated)))
+				return sjme_error_vmError(inState, error);
+		}
 
 		/* Terminated? */
 		if (terminated)
