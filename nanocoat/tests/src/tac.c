@@ -137,13 +137,15 @@ int main(int argc, sjme_lpstr* argv)
 	{
 		/* Let other threads run. */
 		sjme_thread_yield();
-		
+
+#if defined(SJME_CONFIG_DEBUG_VERBOSE)
 		/* Ticker tape. */
 		sjme_emitB("--------------------------------------------------------");
 		
 		/* Emit a backtrace for the current test progress. */
 		sjme_nvm_task_stackTraceThread(
 			sjme_atomic_g(sjme_nvm_thread, &mainTask->globals.mainThread));
+#endif
 		
 		/* Tick the virtual machine. */
 		if (sjme_error_is(error = sjme_nvm_loop_tick(inState,
@@ -166,6 +168,8 @@ int main(int argc, sjme_lpstr* argv)
 			goto fail_loop;
 		}
 	}
+	
+	/* Ticker tape. */
 	sjme_messageB("--------------------------------------------------------");
 	
 	/* Destroy the VM before exit. */

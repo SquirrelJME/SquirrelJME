@@ -572,14 +572,13 @@ sjme_errorCode sjme_nvm_task_frameStackPop(
 	if (typeId != SJME_NUM_JAVA_TYPE_IDS && temp.t != typeId)
 	{
 		/* If not wanting wide or narrow, then invalid. */
-		if (typeId != SJME_STACK_TYPE_NARROW && typeId != SJME_STACK_TYPE_WIDE)
+		if (typeId != SJME_STACK_TYPE_NARROW &&
+			typeId != SJME_STACK_TYPE_WIDE)
 			return sjme_error_vmError(inFrame, SJME_ERROR_STACK_INVALID_READ);
 
 		/* Slot width is incorrect? */
 		if (SJME_TYPEID_SLOTS_JAVA(temp.t) != (typeId ==
-			SJME_STACK_TYPE_WIDE ?
-			2 :
-			1))
+			SJME_STACK_TYPE_WIDE ? 2 : 1))
 			return sjme_error_vmError(inFrame, SJME_ERROR_STACK_INVALID_READ);
 	}
 
