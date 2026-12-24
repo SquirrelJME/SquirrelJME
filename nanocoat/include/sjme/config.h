@@ -39,8 +39,6 @@
 	#include <stdlib.h>
 #endif
 
-#include <setjmp.h>
-
 /* Floating point header, determines if software floats should be used. */
 #if defined(SJME_CONFIG_HAS_FLOAT_H)
 	#include <float.h>
