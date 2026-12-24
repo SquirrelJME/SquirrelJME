@@ -507,15 +507,15 @@ public final class Debugging
 			}
 			
 			// The specifier to print along with the field index
-			boolean specifier = false,
-				hasArgIndex = false,
-				firstChar = false,
-				usePrefix = false,
-				zeroPadding = false;
-			int argIndex = 0,
-				baseArg = 0,
-				width = -1,
-				argCount = (__args == null ? 0 : __args.length);
+			boolean specifier = false;
+			boolean hasArgIndex = false;
+			boolean firstChar = false;
+			boolean usePrefix = false;
+			boolean zeroPadding = false;
+			int argIndex = 0;
+			int baseArg = 0;
+			int width = -1;
+			int argCount = (__args == null ? 0 : __args.length);
 			
 			// Print down the format
 			for (int i = 0, n = __format.length(); i < n; i++)

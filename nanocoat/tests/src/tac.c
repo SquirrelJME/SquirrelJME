@@ -147,7 +147,7 @@ int main(int argc, sjme_lpstr* argv)
 		
 		/* Tick the virtual machine. */
 		if (sjme_error_is(error = sjme_nvm_loop_tick(inState,
-			SJME_TEST_TICK_RATE,
+			SJME_TEST_TICK_RATE * 8,
 			NULL, &terminated, SJME_JNI_FALSE)))
 		{
 			/* Fail unless this was interrupted. */

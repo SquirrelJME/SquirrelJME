@@ -1060,6 +1060,10 @@ sjme_errorCode sjme_nvm_byteCode_calcLength(
  * the case if a method frame should be entered but another method such
  * as a static initializer must complete first.
  * 
+ * This must not be called after a @link sjme_nvm_task_frameStackPop() @endlink
+ * or a @link sjme_nvm_task_frameStackPush() @endlink , otherwise if a
+ * recycle occurs the stack will be corrupted.
+ * 
  * @param basisFrame The basis frame to check from.
  * @return The resultant value.
  * @since 2025/07/05

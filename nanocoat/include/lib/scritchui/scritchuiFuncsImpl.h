@@ -212,6 +212,18 @@ typedef sjme_errorCode (*sjme_scritchui_intern_bindFocusFunc)(
 	sjme_attrInNotNull sjme_scritchui_uiComponent atRover,
 	sjme_attrInNotNull sjme_scritchui_uiComponent bindComponent,
 	sjme_attrInValue sjme_jboolean isGrabbing);
+	
+/**
+ * Check cast of a given type.
+ * 
+ * @param inType The input type.
+ * @param inPtr The input pointer.
+ * @return Always @c inPtr .
+ * @since 2026/12/24
+ */
+typedef sjme_pointer (*sjme_scritchui_intern_checkCastFunc)(
+	sjme_attrInValue sjme_scritchui_uiType inType,
+	sjme_attrInNullable sjme_pointer inPtr);
 
 /**
  * Returns the maximum size of the container's components.
@@ -374,6 +386,35 @@ typedef sjme_errorCode (*sjme_scritchui_intern_initComponentFunc)(
 	sjme_attrInValue sjme_jboolean postCreate,
 	sjme_attrInRange(0, SJME_SCRITCHUI_NUM_UI_TYPES)
 		sjme_scritchui_uiType uiType);
+	
+/**
+ * Checks if the ScritchUI type is the given type.
+ * 
+ * @param inWhat The input pointer.
+ * @param inType The type to check against.
+ * @return The result of the check.
+ * @since 2026/12/24
+ */
+typedef sjme_jboolean (*sjme_scritchui_intern_isARFunc)(
+	sjme_attrInNullable sjme_pointer inWhat,
+	sjme_attrInRange(SJME_SCRITCHUI_TYPE_NUM_PSEUDO, 
+		SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType inType);
+	
+/**
+ * Checks if an ID is compatible.
+ * 
+ * @param against The type to check against, this cannot be a pseudo type.
+ * @param check The type to check.
+ * @return If the type is compatible.
+ * @since 2026/12/24
+ */
+typedef sjme_jboolean (*sjme_scritchui_intern_isCompatibleIdFunc)(
+	sjme_attrInRange(0, SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType against,
+	sjme_attrInRange(SJME_SCRITCHUI_TYPE_NUM_PSEUDO, 
+		SJME_SCRITCHUI_NUM_UI_TYPES) 
+		sjme_scritchui_uiType check);
 	
 /**
  * Drains and executes the entire loop queue.

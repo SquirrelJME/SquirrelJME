@@ -471,10 +471,7 @@ skip_captureReturn:
 	
 	/* Capture the return value? */
 	if (argRCopy != NULL)
-	{
-		sjme_todo("Impl?");
-		return sjme_error_notImplemented(0);
-	}
+		memmove(argRCopy, &inThread->returned, sizeof(*argRCopy));
 
 	/* Success! */
 	return SJME_ERROR_NONE;

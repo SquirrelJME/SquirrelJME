@@ -112,14 +112,11 @@ static sjme_errorCode sjme_nvm_byteCode_slowInvokeNotStatic(
 	if (invoke->callType == SJME_NVM_CALL_VIRTUAL)
 	{
 		/* Lookup again. */
-		if (sjme_error_is(error = sjme_nvm_vmMethod_idByNameType(
+		if (sjme_error_is(error = sjme_nvm_vmMethod_idById(
 			sjme_atomic_g(sjme_jclass, &invoke->instance->isClass),
 			SJME_F_T(invoke->inFrame),
-			SJME_NVM_CLASS_MEMBER_INSTANCE,
-			SJME_JNI_TRUE,
-			invoke->methodId->member.name->seq,
-			invoke->methodId->member.type->seq, &invoke->virtualId)) ||
-			invoke->virtualId == NULL)
+			invoke->methodId,
+			&invoke->virtualId)) || invoke->virtualId == NULL)
 			return sjme_error_vmError(invoke->inFrame, error);
 
 		/* Use this one instead. */

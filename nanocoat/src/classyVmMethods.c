@@ -13,6 +13,36 @@
 #include "sjme/nvm/instance.h"
 #include "sjme/nvm/task.h"
 
+sjme_errorCode sjme_nvm_vmMethod_idById(
+	sjme_attrInNotNull sjme_jclass inClass,
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jmethodID inId,
+	sjme_attrOutNotNull sjme_jmethodID* outId)
+{
+	sjme_errorCode error;
+	sjme_jmethodID result;
+	
+	if (inClass == NULL || contextThread == NULL || inId == NULL ||
+		outId == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Lookup again. */
+	result = NULL;
+	if (sjme_error_is(error = sjme_nvm_vmMethod_idByNameType(
+		inClass,
+		contextThread,
+		SJME_NVM_CLASS_MEMBER_INSTANCE,
+		SJME_JNI_TRUE,
+		inId->member.name->seq,
+		inId->member.type->seq,
+		&result)) || result == NULL)
+		return sjme_error_default(error);
+	
+	/* Success! */
+	*outId = result;
+	return SJME_ERROR_NONE;
+}
+
 sjme_errorCode sjme_nvm_vmMethod_idByInterface(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
 	sjme_attrInValue sjme_jboolean allowAbstract,

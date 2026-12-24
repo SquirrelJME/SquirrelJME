@@ -80,8 +80,12 @@ sjme_errorCode sjme_nvm_loop_tick(
  * a copy.
  * @return Any resultant error, if any.
  * @throws SJME_ERROR_ILLEGAL_STATE ...?
- * @throws SJME_ERROR_INVALID_ARGUMENT ...?
- * @throws SJME_ERROR_INVALID_EXPLICIT_NEST ...?
+ * @throws SJME_ERROR_INVALID_ARGUMENT If the thread is not an explicit thread
+ * and the current thread model is not single-threaded. This generally
+ * occurs if an attempt is made to run a multithreaded thread.
+ * @throws SJME_ERROR_INVALID_EXPLICIT_NEST The current thread is not an
+ * explicit thread and its native thread is not the current thread. This
+ * generally occurs if an attempt is made to run a multithreaded thread.
  * @throws SJME_ERROR_MINIMUM_FRAME_LEVEL ...?
  * @since 2026/10/05
  */

@@ -218,6 +218,7 @@ static const sjme_scritchui_apiFunctions sjme_scritchUI_coreFunctions =
 static const sjme_scritchui_internFunctions sjme_scritchUI_coreIntern =
 {
 	sjme_sm(.bindFocus, sjme_scritchui_core_intern_bindFocus),
+	sjme_sm(.checkCast, sjme_scritchui_checkCast),
 	sjme_sm(.containerMaxSize, sjme_scritchui_core_intern_containerMaxSize),
 	sjme_sm(.fontBuiltin, sjme_scritchui_core_intern_fontBuiltin),
 	sjme_sm(.fontIterate, sjme_scritchui_core_intern_fontIterate),
@@ -236,6 +237,8 @@ static const sjme_scritchui_internFunctions sjme_scritchUI_coreIntern =
 	sjme_sm(.getView, sjme_scritchui_core_intern_getView),
 	sjme_sm(.initCommon, sjme_scritchui_core_intern_initCommon),
 	sjme_sm(.initComponent, sjme_scritchui_core_intern_initComponent),
+	sjme_sm(.isAR, sjme_scritchui_isAR),
+	sjme_sm(.isCompatibleId, sjme_scritchui_isCompatibleId),
 	sjme_sm(.loopQueueDrain, sjme_scritchui_core_intern_loopQueueDrain),
 	sjme_sm(.loopQueuePush, sjme_scritchui_core_intern_loopQueuePush),
 	sjme_sm(.mapScreen, sjme_scritchui_core_intern_mapScreen),
@@ -684,8 +687,17 @@ sjme_jboolean sjme_scritchui_isCompatibleId(
 	/* Pseudo type? */
 	if (check < 0)
 	{
+		/* Anything. */
+		if (check == SJME_SCRITCHUI_TYPE_ANY)
+		{
+			if (against > SJME_SCRITCHUI_TYPE_RESERVED &&
+				against < SJME_SCRITCHUI_NUM_UI_TYPES)
+				return SJME_JNI_TRUE;
+			return SJME_JNI_FALSE;
+		}
+		
 		/* A choice. */
-		if (check == SJME_SCRITCHUI_TYPE_CHOICE)
+		else if (check == SJME_SCRITCHUI_TYPE_CHOICE)
 			switch (against)
 			{
 				case SJME_SCRITCHUI_TYPE_LIST:

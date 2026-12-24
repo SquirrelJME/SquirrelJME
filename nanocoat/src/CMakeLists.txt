@@ -80,6 +80,7 @@ squirreljme_multilib_add_library(Core
 	task.c
 	taskFrame.c
 	taskFrameExcept.c
+	taskOther.c
 	taskSchedule.c
 	taskStore.c
 	taskThread.c

@@ -146,8 +146,11 @@ typedef enum sjme_scritchui_uiType
 	/** Viewport kind. */
 	SJME_SCRITCHUI_TYPE_VIEW = -9,
 	
+	/** Anything. */
+	SJME_SCRITCHUI_TYPE_ANY = -10,
+	
 	/** Last pseudo type. */
-	SJME_SCRITCHUI_TYPE_NUM_PSEUDO = -10,
+	SJME_SCRITCHUI_TYPE_NUM_PSEUDO = -11,
 } sjme_scritchui_uiType;
 
 /**

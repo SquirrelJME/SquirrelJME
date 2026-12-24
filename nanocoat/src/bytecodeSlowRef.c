@@ -404,15 +404,10 @@ SJME_NVM_BYTECODE_SLOW(InstanceOf)
 		SJME_NVM_CLASS_POOL_TYPE_CLASS,
 		0)))
 		return sjme_error_vmError(inFrame, error);
-
-	/* Read in object to check. */
-	memset(&check, 0, sizeof(check));
-	memset(&commit, 0, sizeof(commit));
-	if (sjme_error_is(error = sjme_nvm_task_frameStackPop(inFrame,
-		SJME_JAVA_TYPE_ID_OBJECT, &commit, &check)))
-		return sjme_error_vmError(inFrame, error);
 	
 	/* Locate target class. */
+	/* This is always checked here, which makes SquirrelJME a more strict */
+	/* virtual machine. Some KVM variants will ignore this check. */
 	desireClass = NULL;
 	if (sjme_error_is(error = sjme_nvm_vmClass_loaderLoad(
 		SJME_F_CL(inFrame),
@@ -428,8 +423,16 @@ SJME_NVM_BYTECODE_SLOW(InstanceOf)
 		pcNew->type = SJME_NVM_BYTECODE_PC_RECYCLE;
 		return SJME_ERROR_NONE;
 	}
+	
+	/* Read in object to check. */
+	memset(&check, 0, sizeof(check));
+	memset(&commit, 0, sizeof(commit));
+	if (sjme_error_is(error = sjme_nvm_task_frameStackPop(inFrame,
+		SJME_JAVA_TYPE_ID_OBJECT, &commit, &check)))
+		return sjme_error_vmError(inFrame, error);
 
 	/* Is this the given class? */
+skip_isNull:
 	memset(&result, 0, sizeof(result));
 	if (check.v.l == NULL)
 		result.v.i = SJME_JNI_FALSE;

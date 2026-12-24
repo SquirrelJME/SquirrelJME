@@ -198,7 +198,7 @@ typedef sjme_errorCode (*sjme_scritchui_sizeListenerFunc)(
 typedef sjme_errorCode (*sjme_scritchui_sizeSuggestListenerFunc)(
 	sjme_attrInNotNull sjme_scritchui inState,
 	sjme_attrInNotNull sjme_scritchui_uiComponent inView,
-	sjme_attrInNotNull sjme_scritchui_uiComponent subComponent,
+	sjme_attrInNullable sjme_scritchui_uiComponent subComponent,
 	sjme_attrInNotNull const sjme_scritchui_dim* subDim);
 
 /**

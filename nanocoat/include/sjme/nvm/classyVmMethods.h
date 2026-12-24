@@ -91,6 +91,23 @@ struct sjme_jmethodIDBase
 };
 	
 /**
+ * Looks up a method ID by a method ID, this is always an instance method and
+ * is intended for virtual relookup.
+ * 
+ * @param inClass The class to look within.
+ * @param contextThread The context thread.
+ * @param inId The ID to lookup.
+ * @param outId The resultant ID.
+ * @return Any resultant error, if any.
+ * @since 2026/12/24
+ */
+sjme_errorCode sjme_nvm_vmMethod_idById(
+	sjme_attrInNotNull sjme_jclass inClass,
+	sjme_attrInNotNull sjme_nvm_thread contextThread,
+	sjme_attrInNotNull sjme_jmethodID inId,
+	sjme_attrOutNotNull sjme_jmethodID* outId);
+	
+/**
  * Looks up a method ID from an interface call.
  * 
  * @param contextThread The current context thread.

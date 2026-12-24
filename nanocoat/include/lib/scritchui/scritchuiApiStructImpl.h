@@ -226,6 +226,9 @@ struct sjme_scritchui_internFunctions
 {
 	/** Binds focus to a window. */
 	sjme_scritchui_intern_bindFocusFunc bindFocus;
+	
+	/** Check cast of a ScritchUI Object. */
+	sjme_scritchui_intern_checkCastFunc checkCast;
 
 	/** Gets the max size of a container. */
 	sjme_scritchui_intern_containerMaxSizeFunc containerMaxSize;
@@ -277,6 +280,12 @@ struct sjme_scritchui_internFunctions
 	
 	/** Common component initialization. */
 	sjme_scritchui_intern_initComponentFunc initComponent;
+	
+	/** Is the given ScritchUI object the given type? */
+	sjme_scritchui_intern_isARFunc isAR;
+	
+	/** Is the given type compatible? */
+	sjme_scritchui_intern_isCompatibleIdFunc isCompatibleId;
 	
 	/** Drains the given loop queue. */
 	sjme_scritchui_intern_loopQueueDrainFunc loopQueueDrain;

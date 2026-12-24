@@ -1038,6 +1038,171 @@ sjme_jclass sjme_nvm_task_commonClassR(
 		sjme_nvm_task_commonClassId commonId);
 
 /**
+ * Enters a thread frame followed by an explicit execution of that thread.
+ * 
+ * This effectively is a sequence
+ * of @link sjme_nvm_task_threadEnter() @endlink
+ * followed by @link sjme_nvm_loop_tickExplicit() @endlink .
+ * 
+ * @param inThread The thread to enter within.
+ * @param methodId The method being called.
+ * @param callType The type of call to perform.
+ * @param argRCopy The copy of the return value of the call, this is optional.
+ * Note that the return value will always be on the parent stack.
+ * @param argC The argument count.
+ * @param argV Argument values to the call.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_ARGUMENT_TYPE_MISMATCH If this is an instance call
+ * and the first argument is not an object type.
+ * @throws SJME_ERROR_INVALID_ARGUMENT As one of the called functions above.
+ * @throws SJME_ERROR_INVALID_EXPLICIT_NEST Same
+ * as @link sjme_nvm_loop_tickExplicit() @endlink .
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @throws SJME_ERROR_NULL_STACK_POINTER If this is an instance call and the
+ * first argument is null.
+ * @since 2026/12/24
+ */
+sjme_errorCode sjme_nvm_task_explicitEnter(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_jmethodID methodId,
+	sjme_attrInRange(0, SJME_NVM_NUM_METHOD_CALL_TYPE)
+		sjme_nvm_methodCallType callType,
+	sjme_attrInNullable sjme_jvalueTyped* argRCopy,
+	sjme_attrInPositive sjme_jint argC,
+	sjme_attrInNullable sjme_jvalueTyped* argV);
+	
+/**
+ * Looks up and then enters a thread frame followed by an explicit execution
+ * of that thread.
+ * 
+ * This effectively is a sequence
+ * of @link sjme_nvm_vmMethod_idByNameTypeU() @endlink
+ * followed by @link sjme_nvm_task_explicitEnter() @endlink .
+ * 
+ * @param inThread The thread to enter within.
+ * @param inClass The class to execute within.
+ * @param instanceType The instance type of the method.
+ * @param inName The name of the method.
+ * @param inType The type of the method.
+ * @param argRCopy The copy of the return value of the call, this is optional.
+ * Note that the return value will always be on the parent stack.
+ * @param argC The argument count.
+ * @param argV Argument values to the call.
+ * @return Any resultant error, if any.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/24
+ */
+sjme_errorCode sjme_nvm_task_explicitEnterA(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_lpcstr inClass,
+	sjme_attrInRange(0, SJME_ERROR_INVALID_ARGUMENT)
+		sjme_nvm_class_instanceType instanceType,
+	sjme_attrInNotNull sjme_lpcstr inName,
+	sjme_attrInNotNull sjme_lpcstr inType,
+	sjme_attrInNullable sjme_jvalueTyped* argRCopy,
+	sjme_attrInPositive sjme_jint argC,
+	sjme_attrInNullable sjme_jvalueTyped* argV);
+	
+/**
+ * Looks up and then enters a thread frame followed by an explicit execution
+ * of that thread.
+ * 
+ * This effectively is a sequence
+ * of @link sjme_nvm_vmMethod_idByNameTypeU() @endlink
+ * followed by @link sjme_nvm_task_explicitEnter() @endlink .
+ * 
+ * @param inThread The thread to enter within.
+ * @param inClass The class to execute within.
+ * @param instanceType The instance type of the method.
+ * @param inName The name of the method.
+ * @param inType The type of the method.
+ * @param argRCopy The copy of the return value of the call, this is optional.
+ * Note that the return value will always be on the parent stack.
+ * @param argC The argument count.
+ * @param argV Argument values to the call.
+ * @return Any resultant error, if any.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/24
+ */
+sjme_errorCode sjme_nvm_task_explicitEnterA(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_lpcstr inClass,
+	sjme_attrInRange(0, SJME_NVM_CLASS_NUM_INSTANCE_TYPE)
+		sjme_nvm_class_instanceType instanceType,
+	sjme_attrInNotNull sjme_lpcstr inName,
+	sjme_attrInNotNull sjme_lpcstr inType,
+	sjme_attrInNullable sjme_jvalueTyped* argRCopy,
+	sjme_attrInPositive sjme_jint argC,
+	sjme_attrInNullable sjme_jvalueTyped* argV);
+	
+/**
+ * Looks up and then enters a thread frame followed by an explicit execution
+ * of that thread.
+ * 
+ * This effectively is a sequence
+ * of @link sjme_nvm_vmMethod_idByNameTypeU() @endlink
+ * followed by @link sjme_nvm_task_explicitEnter() @endlink .
+ * 
+ * @param inThread The thread to enter within.
+ * @param inClass The class to execute within.
+ * @param instanceType The instance type of the method.
+ * @param inName The name of the method.
+ * @param inType The type of the method.
+ * @param argRCopy The copy of the return value of the call, this is optional.
+ * Note that the return value will always be on the parent stack.
+ * @param argC The argument count.
+ * @param argV Argument values to the call.
+ * @return Any resultant error, if any.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/24
+ */
+sjme_errorCode sjme_nvm_task_explicitEnterC(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInNotNull sjme_jclass inClass,
+	sjme_attrInRange(0, SJME_NVM_CLASS_NUM_INSTANCE_TYPE)
+		sjme_nvm_class_instanceType instanceType,
+	sjme_attrInNotNull sjme_lpcstr inName,
+	sjme_attrInNotNull sjme_lpcstr inType,
+	sjme_attrInNullable sjme_jvalueTyped* argRCopy,
+	sjme_attrInPositive sjme_jint argC,
+	sjme_attrInNullable sjme_jvalueTyped* argV);
+	
+/**
+ * Looks up and then enters a thread frame followed by an explicit execution
+ * of that thread.
+ * 
+ * This effectively is a sequence
+ * of @link sjme_nvm_vmMethod_idByNameTypeU() @endlink
+ * followed by @link sjme_nvm_task_explicitEnter() @endlink .
+ * 
+ * @param inThread The thread to enter within.
+ * @param commonClass The common class identifier.
+ * @param instanceType The instance type of the method.
+ * @param inName The name of the method.
+ * @param inType The type of the method.
+ * @param argRCopy The copy of the return value of the call, this is optional.
+ * Note that the return value will always be on the parent stack.
+ * @param argC The argument count.
+ * @param argV Argument values to the call.
+ * @return Any resultant error, if any.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/24
+ */
+sjme_errorCode sjme_nvm_task_explicitEnterCC(
+	sjme_attrInNotNull sjme_nvm_thread inThread,
+	sjme_attrInValue sjme_nvm_task_commonClassId commonClass,
+		sjme_nvm_class_instanceType instanceType,
+	sjme_attrInNotNull sjme_lpcstr inName,
+	sjme_attrInNotNull sjme_lpcstr inType,
+	sjme_attrInNullable sjme_jvalueTyped* argRCopy,
+	sjme_attrInPositive sjme_jint argC,
+	sjme_attrInNullable sjme_jvalueTyped* argV);
+	
+/**
  * Commits any pending garbage collection.
  * 
  * @param inFrame The frame to commit within.
