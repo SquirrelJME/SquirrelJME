@@ -289,11 +289,17 @@ public class Display
 			// Try changing the display first
 			javax.microedition.lcdui.Display display =
 				Display.__midpDisplay();
-			display.setCurrent((__frame == null ? null :
-				__frame.__displayable(Displayable.class)));
+			Displayable displayable =
+				__frame.__displayable(Displayable.class);
+			display.setCurrent((__frame == null ? null : displayable));
 			
 			// Is now the current frame
 			Display._currentFrame = __frame;
+			
+			// Some applications require an initial paint request as they do
+			// not request painting on their own
+			if (displayable instanceof Canvas)
+				((Canvas)displayable).repaint();
 		}
 	}
 	
