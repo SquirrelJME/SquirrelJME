@@ -899,6 +899,9 @@ struct sjme_nvm_class_codeInfoBase
 
 	/** Method byte code. */
 	sjme_byteCode* rawCode;
+	
+	/** Addresses to line numbers. */
+	sjme_byteCodeLine* lineNumbers;
 };
 
 /**

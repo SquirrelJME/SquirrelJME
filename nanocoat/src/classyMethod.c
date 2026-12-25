@@ -21,18 +21,82 @@ static sjme_errorCode sjme_nvm_class_codeAttrLineNumberTable(
 	sjme_attrInNotNull sjme_nvm_class_poolInfo inConstPool,
 	sjme_attrInNotNull sjme_nvm_stringPool inStringPool,
 	sjme_attrInNotNull sjme_pointer context,
-	sjme_attrInNotNull sjme_lpcstr attrName,
+	sjme_attrInNotNull sjme_charSeq attrName,
 	sjme_attrInNotNull sjme_stream_input attrStream,
 	sjme_attrInNotNullBuf(attrLen) sjme_pointer attrData,
 	sjme_attrInPositive sjme_jint attrLen)
 {
+	sjme_errorCode error;
+	sjme_nvm_class_codeInfo codeInfo;
+	sjme_jint rawCodeLen, i;
+	sjme_jshort numLines, pc, line;
+	sjme_byteCodeLine* result;
+	
+	codeInfo = context;
 	if (allocPool == NULL || inConstPool == NULL || inStringPool == NULL ||
-		context == NULL || attrName == NULL || attrData == NULL ||
+		codeInfo == NULL || attrName == NULL || attrData == NULL ||
 		attrStream == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	sjme_todo("Impl?");
-	return SJME_ERROR_NOT_IMPLEMENTED;
+	/* Read in number of lines. */
+	numLines = -1;
+	if (sjme_error_is(error = sjme_stream_inputReadValueJS(attrStream,
+		&numLines)))
+		return sjme_error_default(error);
+	
+	/* Ignore if there is no actual code or line info. */
+	/* or if there are just too many lines. */
+	rawCodeLen = codeInfo->rawCodeLen;
+	if (rawCodeLen <= 0 || codeInfo->rawCode == NULL || numLines <= 0)
+		return SJME_ERROR_NONE;
+	
+	/* Allocate result. */
+	result = NULL;
+	if (sjme_error_is(error = sjme_alloc(allocPool,
+		sizeof(*result) * numLines, (sjme_pointer*)&result)) ||
+		result == NULL)
+		goto fail_alloc;
+	
+	/* Initialize all lines as invalid, since not every instruction gets */
+	/* a line mapped. */
+	for (i = 0; i < numLines; i++)
+		result[i] = -1;
+	
+	/* Read in all lines. */
+	for (i = 0; i < numLines; i++)
+	{
+		/* Read in PC. */
+		pc = -1;
+		if (sjme_error_is(error = sjme_stream_inputReadValueJS(attrStream,
+			&pc)))
+			goto fail_readPc;
+		
+		/* Read in line. */
+		line = -1;
+		if (sjme_error_is(error = sjme_stream_inputReadValueJS(attrStream,
+			&line)))
+			goto fail_readLine;
+		
+		/* If this address or line is not valid, just ignore it. */
+		if (pc < 0 || pc >= rawCodeLen || line < 0)
+			continue;
+		
+		/* Set the line data here. */
+		result[pc] = line;
+	}
+	
+	/* Set line mapping. */
+	codeInfo->lineNumbers = result;
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+	
+fail_readPc:
+fail_readLine:
+fail_alloc:
+	if (result != NULL)
+		sjme_alloc_free(result);
+	return sjme_error_default(error);
 }
 
 static sjme_errorCode sjme_nvm_class_codeAttrStackMap(
@@ -75,9 +139,9 @@ static sjme_errorCode sjme_nvm_class_codeAttrStackMapTable(
 
 static const sjme_nvm_class_parseAttributeHandler sjme_nvm_class_codeAttr[] =
 {
-#if 0
 	{"LineNumberTable",
 		sjme_nvm_class_codeAttrLineNumberTable},
+#if 0
 	{"StackMap",
 		sjme_nvm_class_codeAttrStackMap},
 	{"StackMapTable",

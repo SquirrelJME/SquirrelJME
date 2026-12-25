@@ -52,6 +52,9 @@ typedef sjme_jint sjme_staticLinkageType;
 
 /** Single byte code storage type. */
 typedef sjme_jubyte sjme_byteCode;
+	
+/** Single byte code line reference. */
+typedef sjme_jshort sjme_byteCodeLine;
 
 /**
  * Represents an identifier to an interface.
