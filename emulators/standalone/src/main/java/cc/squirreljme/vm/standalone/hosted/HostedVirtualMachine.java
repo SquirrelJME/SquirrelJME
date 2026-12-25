@@ -17,6 +17,7 @@ import cc.squirreljme.emulator.vm.VirtualMachine;
 import cc.squirreljme.jdwp.host.JDWPHostFactory;
 import cc.squirreljme.jvm.mle.RuntimeShelf;
 import cc.squirreljme.jvm.mle.constants.VMDescriptionType;
+import cc.squirreljme.jvm.mle.exceptions.MLECallError;
 import cc.squirreljme.runtime.cldc.debug.Debugging;
 import cc.squirreljme.vm.NameOverrideClassLibrary;
 import cc.squirreljme.vm.VMClassLibrary;
@@ -169,8 +170,16 @@ public class HostedVirtualMachine
 				// -Xlibraries and used with for example i-mode software it
 				// will not be able to find the JAM because it technically
 				// is in the wrong location
-				path = HostedUtils.implodeJar(tempJars,
-					lib, actualName);
+				try
+				{
+					path = HostedUtils.implodeJar(tempJars, lib, actualName);
+				}
+				
+				// Failed to implode this, so ignore it
+				catch (IOException|MLECallError ignored)
+				{
+					continue;
+				}
 				
 				// Map between the two
 				libPaths.add(path);
