@@ -513,7 +513,8 @@ sjme_errorCode sjme_nvm_loop_tick(
 
 	/* Keep ticking until nothing left is to be done. */
 	runThread = NULL;
-	while (remaining == -1 || remaining > 0)
+	terminated = SJME_JNI_FALSE;
+	while ((remaining == -1 || remaining > 0) && !terminated)
 	{
 		/* Always clear the thread in preemptive mode as we always want to */
 		/* select a new thread to run. */
@@ -538,7 +539,6 @@ sjme_errorCode sjme_nvm_loop_tick(
 		/* coop this is only the case when unscheduled. */
 		if (runThread == NULL)
 		{
-			terminated = SJME_JNI_FALSE;
 			if (sjme_error_is(error = sjme_nvm_task_taskScheduleNext(
 				inState, &runThread, &terminated)))
 				return sjme_error_vmError(inState, error);
@@ -566,13 +566,17 @@ sjme_errorCode sjme_nvm_loop_tick(
 		/* Otherwise execute the single thread. */
 		if (sjme_error_is(error = sjme_nvm_loop_tickThread(
 			runThread, remaining, -1,
-			&remaining, isTerminated)))
+			&remaining, &terminated)))
 		{
 			/* Forced monitor preemption is valid. */
 			if (error != SJME_ERROR_MONITOR_FORCE_PREEMPT)
 				return sjme_error_vmError(runThread, error);
 		}
 	}
+	
+	/* Terminated? */
+	if (terminated && isTerminated != NULL)
+		*isTerminated = SJME_JNI_TRUE;
 
 	/* Success! */
 	return SJME_ERROR_NONE;
