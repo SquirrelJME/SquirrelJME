@@ -127,10 +127,6 @@ public final class LockFlush
 	 */
 	public void unlock(boolean __forced)
 	{
-		// If we are in the event loop, do not lock
-		if (NativeScritchUIShelf.nativeInterface().eventLoop().inLoop())
-			return;
-		
 		// Count down
 		int count;
 		synchronized (this)
