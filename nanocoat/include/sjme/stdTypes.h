@@ -117,17 +117,13 @@ typedef enum sjme_basicTypeId
  * 
  * @since 2023/07/25
  */
-typedef enum sjme_jboolean
-{
-	/** This is an integer enum. */
-	sjme_enumInt(sjme_jboolean),
-
-	/** False. */
-	SJME_JNI_FALSE = 0,
+typedef sjme_jbyteNative sjme_jboolean;
 	
-	/** True. */
-	SJME_JNI_TRUE = 1
-} sjme_jboolean;
+/** False. */
+#define SJME_JNI_FALSE ((sjme_jboolean)0)
+	
+/** True. */
+#define SJME_JNI_TRUE ((sjme_jboolean)1)
 
 /**
  * Byte type.
