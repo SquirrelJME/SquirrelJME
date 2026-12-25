@@ -99,16 +99,24 @@ public final class DoJaRuntime
 		if (__key == null)
 			throw new NullPointerException("NARG");
 		
+		// Determine the full system property key
+		String sysKey = IModeProperty.ADF_PROPERTY_PREFIX + "." + __key;
+		
 		// Get from system first
-		String sys = System.getProperty(
-			IModeProperty.DOJA_PROFILE_PROPERTY + "." + __key);
-		if (sys != null)
-			return sys;
+		String result = System.getProperty(sysKey);
+		if (result != null)
+			return result;
 		
 		// Otherwise from the stored map
+		Map<String, String> properties = DoJaRuntime._PROPERTIES;
 		synchronized (DoJaRuntime.class)
 		{
-			return DoJaRuntime._PROPERTIES.get(__key);
+			// Prefer basic keys first, then use longer format keys
+			result = properties.get(__key);
+			if (result == null || result.isEmpty())
+				result = properties.get(sysKey);
+			
+			return result;
 		}
 	}
 	
@@ -175,11 +183,11 @@ public final class DoJaRuntime
 		
 		// Setup version based on the current profile
 		String profile = DoJaRuntime.getProperty(
-			IModeProperty.ADF_PROPERTY_PREFIX);
+			IModeProperty.DOJA_PROFILE_PROPERTY);
 		if (profile != null && !profile.isEmpty())
 			version = new Profile(profile.trim()).version();
 		else
-			version = new SuiteVersion(5, 1);
+			version = DoJaRuntime.__profile();
 		
 		// Cache and use it
 		DoJaRuntime._VERSION = version;
@@ -212,5 +220,91 @@ public final class DoJaRuntime
 	{
 		return DoJaRuntime.isDoJa() &&
 			DoJaRuntime.version().atLeast(__major, __minor);	
+	}
+	
+	/**
+	 * Returns the DoJa profile used via the direct profile, or a heuristic.
+	 * This is used to determine if an application is DoJa 1.0 or newer.
+	 *
+	 * @return The DoJa profile.
+	 * @since 2026/12/25
+	 */
+	private static SuiteVersion __profile()
+	{
+		// Profile specified directly? Use that
+		// This will be for any DoJa 2.0+ application
+		// This can be specified for DoJa 1.0 however it is ignored on those
+		// devices, it is only intended for older apps that are "ported"
+		String profile = DoJaRuntime.getProperty(
+			IModeProperty._PROFILE_VER);
+		if (profile != null && !profile.isEmpty())
+			return new Profile(profile.trim()).version();
+		
+		// Obtain properties needed for the following checks...
+		String appMainTitle = DoJaRuntime.getProperty(
+			IModeProperty._APP_MAIN_TITLE);
+		String deniedMultiApp = DoJaRuntime.getProperty(
+			IModeProperty._DENIED_MULTI_APP);
+		
+		// DoJa 5.1 adds the capability to set a main title
+		// And to deny multi-applications, hopefully they do
+		// not deny multi-phasic applications
+		if ((appMainTitle != null && !appMainTitle.isEmpty()) ||
+			(deniedMultiApp != null && !deniedMultiApp.isEmpty()))
+			return new SuiteVersion(5, 1);
+		
+		// Obtain properties needed for the following checks...
+		String appIcon = DoJaRuntime.getProperty(
+			IModeProperty._APP_ICON);
+		
+		// DoJa 4.0 adds icons! Fancy!
+		if ((appIcon != null && !appIcon.isEmpty()))
+			return new SuiteVersion(4, 0);
+		
+		// Obtain properties needed for the following checks...
+		String scratchPad = DoJaRuntime.getProperty(
+			IModeProperty._SP_SIZE);
+		String launchApp = DoJaRuntime.getProperty(
+			IModeProperty._LAUNCH_APP);
+		String launchByApp = DoJaRuntime.getProperty(
+			IModeProperty._LAUNCH_BY_APP);
+		
+		// DoJa 3.0 adds support for multiple scratchpads
+		if ((scratchPad != null && scratchPad.indexOf(',') > 0) ||
+			(launchApp != null && !launchApp.isEmpty()) ||
+			(launchByApp != null && !launchByApp.isEmpty()))
+			return new SuiteVersion(3, 0);
+		
+		// Obtain properties needed for the following checks...
+		String getUtn = DoJaRuntime.getProperty(
+			IModeProperty._GET_UTN);
+		
+		// This exists in DoJa 2.1+
+		if ((getUtn != null && !getUtn.isEmpty()))
+			return new SuiteVersion(2, 1);
+		
+		// Obtain properties needed for the following checks...
+		String configNew = DoJaRuntime.getProperty(
+			IModeProperty._CONFIGURATION_VER);
+		String useBrowser = DoJaRuntime.getProperty(
+			IModeProperty._USE_BROWSER);
+		String useTelephone = DoJaRuntime.getProperty(
+			IModeProperty._USE_TELEPHONE);
+		String myConcierge = DoJaRuntime.getProperty(
+			IModeProperty._MY_CONCIERGE);
+		String drawArea = DoJaRuntime.getProperty(
+			IModeProperty._DRAW_AREA);
+		
+		// The new config key existing is at least DoJa 2.0+
+		// Along with the use of some specific functions
+		if ((configNew != null && !configNew.isEmpty()) ||
+			(useBrowser != null && !useBrowser.isEmpty()) ||
+			(useTelephone != null && !useTelephone.isEmpty()) ||
+			(myConcierge != null && !myConcierge.isEmpty()) ||
+			(drawArea != null && !drawArea.isEmpty()))
+			return new SuiteVersion(2, 0);
+		
+		// All heuristics failed, so assume original DoJa
+		return new SuiteVersion(1, 0);
 	}
 }

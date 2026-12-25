@@ -325,10 +325,11 @@ public class IModeApplication
 		rv.put(Application.OVERRIDE_ENCODING, "shift-jis");
 		rv.put(Application.OVERRIDE_LOCALE, "ja-JP");
 		
-		// Set the profile used
+		// Set the profile used, but only for microedition, when launched
+		// Formerly the DoJa profile was also set, however that is now in
+		// DoJaRuntime instead
 		String profile = this.__profile();
 		rv.put(Application.MICROEDITION_PROFILES, profile);
-		rv.put(IModeProperty.DOJA_PROFILE_PROPERTY, profile);
 		
 		// Scratch pad sizes
 		String spSize = adfProps.get(IModeProperty._SP_SIZE);

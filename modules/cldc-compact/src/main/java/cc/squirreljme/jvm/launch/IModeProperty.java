@@ -48,6 +48,10 @@ public interface IModeProperty
 	String _APP_ICON =
 		"AppIcon";
 	
+	/** Main application title. */
+	String _APP_MAIN_TITLE = 
+		"AppMainTitle";
+	
 	/** The application name. */
 	String _APP_NAME =
 		"AppName";
@@ -76,6 +80,10 @@ public interface IModeProperty
 	String _CONFIGURATION_VER =
 		"ConfigurationVer";
 	
+	/** Can or cannot run as a multi-application. */
+	String _DENIED_MULTI_APP =
+		"DeniedMultiApp";
+	
 	/** Boot class for DoJa. */
 	String _DOJA_BOOT_CLASS =
 		"com.nttdocomo.ui.__AppLaunch__";
@@ -83,6 +91,10 @@ public interface IModeProperty
 	/** Draw area. */
 	String _DRAW_AREA =
 		"DrawArea";
+	
+	/** App can get the unique identifier of the device. */
+	String _GET_UTN = 
+		"GetUtn";
 	
 	/** KVM Version, same as {@link #_CONFIGURATION_VER}. */
 	String _KVM_VER =
@@ -95,6 +107,10 @@ public interface IModeProperty
 	/** Application can launch other applications. */
 	String _LAUNCH_APP = 
 		"LaunchApp";
+	
+	/** Application can control being launched by other applications. */
+	String _LAUNCH_BY_APP = 
+		"LaunchByApp";
 	
 	/** Launch at given time. */
 	String _LAUNCH_AT =
@@ -111,6 +127,14 @@ public interface IModeProperty
 	/** Use browser (DoJa 2.0+). */
 	String _USE_BROWSER =
 		"UseBrowser";
+	
+	/** My Concierge (DoJa 2.0+). */
+	String _MY_CONCIERGE =
+		"MyConcierge";
+	
+	/** Use Telephone (DoJa 2.0+). */
+	String _USE_TELEPHONE =
+		"UseTelephone";
 	
 	/** Scratch pad sizes. */
 	String _SP_SIZE =

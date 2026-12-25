@@ -16,6 +16,7 @@ import cc.squirreljme.jvm.mle.scritchui.brackets.ScritchScreenBracket;
 import cc.squirreljme.jvm.mle.scritchui.brackets.ScritchWindowBracket;
 import cc.squirreljme.runtime.cldc.util.StringUtils;
 import cc.squirreljme.runtime.midlet.ActiveMidlet;
+import cc.squirreljme.runtime.midlet.DoJaRuntime;
 import javax.microedition.midlet.MIDlet;
 
 /**
@@ -163,37 +164,34 @@ public abstract class DisplayScale
 				return rv;
 		}
 		
-		// DoJa with a defined screen size
-		String doJaSize = System.getProperty(
-			"cc.squirreljme.imode.adf.DrawArea");
-		if (doJaSize != null)
+		// Are we running a DoJa application?
+		if (DoJaRuntime.isDoJa())
 		{
-			rv = DisplayScale.__dojaDrawArea(doJaSize);
-			if (rv != null)
-				return rv;
-		}
-		
-		// DoJa specific phone model
-		String dojaTargetDevice = System.getProperty(
-			IModeProperty.ADF_PROPERTY_PREFIX + "." + 
+			// DoJa with a defined screen size
+			String doJaSize = DoJaRuntime.getProperty(
+				IModeProperty._DRAW_AREA);
+			if (doJaSize != null)
+			{
+				rv = DisplayScale.__dojaDrawArea(doJaSize);
+				if (rv != null)
+					return rv;
+			}
+			
+			// DoJa specific phone model
+			String dojaTargetDevice = DoJaRuntime.getProperty(
 				IModeProperty._TARGET_DEVICE);
-		if (dojaTargetDevice != null && dojaTargetDevice.isEmpty())
-		{
-			rv = DisplayScale.__dojaTargetDevice(
-				dojaTargetDevice.toLowerCase());
-			if (rv != null)
-				return rv;
-		}
-		
-		// DoJa profile
-		String dojaProfile = System.getProperty(
-			IModeProperty.DOJA_PROFILE_PROPERTY);
-		if (dojaProfile != null && !dojaProfile.isEmpty())
-		{
-			rv = DisplayScale.__dojaProfile(
-				dojaProfile.trim().toLowerCase());
-			if (rv != null)
-				return rv;
+			if (dojaTargetDevice != null && dojaTargetDevice.isEmpty())
+			{
+				rv = DisplayScale.__dojaTargetDevice(
+					dojaTargetDevice.toLowerCase());
+				if (rv != null)
+					return rv;
+			}
+			
+			// Otherwise, base it on the DoJa version
+			if (DoJaRuntime.versionLeast(2, 0))
+				return new DisplayFixedFlatScale(240, 240);
+			return new DisplayFixedFlatScale(240, 160);
 		}
 		
 		// Use default otherwise
@@ -419,27 +417,6 @@ public abstract class DisplayScale
 		
 		// Not found
 		return null;
-	}
-	
-	/**
-	 * Returns the device size based on the DoJa profile.
-	 *
-	 * @param __profile The profile to use.
-	 * @return The resultant screen size based on the profile.
-	 * @throws NullPointerException On null arguments.
-	 * @since 2025/04/10
-	 */
-	private static DisplayScale __dojaProfile(String __profile)
-		throws NullPointerException
-	{
-		if (__profile == null)
-			throw new NullPointerException("NARG");
-		
-		if (__profile.equalsIgnoreCase("DoJa-1.0"))
-			return new DisplayFixedFlatScale(240, 160);
-		
-		// Use this otherwise
-		return new DisplayFixedFlatScale(240, 240);
 	}
 	
 	/**
