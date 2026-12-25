@@ -244,6 +244,25 @@ SJME_NVM_MLE_FUNCTION_DECL(interfaces)
 	return SJME_ERROR_NONE;
 }
 
+SJME_NVM_MLE_FUNCTION_DECL(isArray)
+{
+	sjme_jclass inType;
+	sjme_nvm_class_info info;
+	
+	/* Must be an actual class type. */
+	inType = (sjme_jclass)argV[0].v.l;
+	if (!sjme_nvm_isAR(inType, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Is there class info for this? */
+	info = sjme_atomic_g(sjme_nvm_class_info, &inType->info);
+
+	/* Does the info say this is an array? */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = ((info != NULL && info->isArray) ? 1 : 0);
+	return SJME_ERROR_NONE;
+}
+
 SJME_NVM_MLE_FUNCTION_DECL(isAssignableFrom)
 {
 	sjme_errorCode error;
@@ -274,6 +293,62 @@ SJME_NVM_MLE_FUNCTION_DECL(isAssignableFrom)
 		argR->v.i = 1;
 	
 	/* Success! */
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(isClassInit)
+{
+	sjme_jclass inType;
+	
+	/* Must be an actual class type. */
+	inType = (sjme_jclass)argV[0].v.l;
+	if (!sjme_nvm_isAR(inType, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* This is only true when loading is fully done. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = (sjme_atomic_g(sjme_jint,
+		&inType->isInitialized) == SJME_VM_CLASS_INIT_LOAD_DONE ? 1 : 0);
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(isEnum)
+{
+	sjme_jclass inType;
+	sjme_nvm_class_info info;
+	
+	/* Must be an actual class type. */
+	inType = (sjme_jclass)argV[0].v.l;
+	if (!sjme_nvm_isAR(inType, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Is there class info for this? */
+	info = sjme_atomic_g(sjme_nvm_class_info, &inType->info);
+
+	/* This depends on the class flags. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = ((info != NULL &&
+		SJME_NVM_ACC_IS(info->flags, ENUM)) ? 1 : 0);
+	return SJME_ERROR_NONE;
+}
+
+SJME_NVM_MLE_FUNCTION_DECL(isInterface)
+{
+	sjme_jclass inType;
+	sjme_nvm_class_info info;
+	
+	/* Must be an actual class type. */
+	inType = (sjme_jclass)argV[0].v.l;
+	if (!sjme_nvm_isAR(inType, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return SJME_ERROR_MLE_CALL;
+	
+	/* Is there class info for this? */
+	info = sjme_atomic_g(sjme_nvm_class_info, &inType->info);
+
+	/* This depends on the class flags. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = ((info != NULL &&
+		SJME_NVM_ACC_IS(info->flags, INTERFACE)) ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
 
@@ -474,25 +549,21 @@ SJME_NVM_MLE_SHELF_DECLARE(TypeShelf) =
 	SJME_NVM_MLE_DEFINE(interfaces,
 		SJME_MD(SJME_MD_A(SJME_MD_CLASS), SJME_MD_CLASS),
 		SJME_MP(SJME_MP_L, SJME_MP_L)),
-#if 0
 	SJME_NVM_MLE_DEFINE(isArray,
-		SJME_MD(,),
-		""),
-#endif
+		SJME_MD(SJME_MD_Z, SJME_MD_CLASS),
+		SJME_MP(SJME_MP_I, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(isAssignableFrom,
 		SJME_MD(SJME_MD_Z, SJME_MD_CLASS SJME_MD_CLASS),
 		SJME_MP(SJME_MP_I, SJME_MP_L SJME_MP_L)),
-#if 0
 	SJME_NVM_MLE_DEFINE(isClassInit,
-		SJME_MD(,),
-		""),
+		SJME_MD(SJME_MD_Z, SJME_MD_CLASS),
+		SJME_MP(SJME_MP_I, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(isEnum,
-		SJME_MD(,),
-		""),
+		SJME_MD(SJME_MD_Z, SJME_MD_CLASS),
+		SJME_MP(SJME_MP_I, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(isInterface,
-		SJME_MD(,),
-		""),
-#endif
+		SJME_MD(SJME_MD_Z, SJME_MD_CLASS),
+		SJME_MP(SJME_MP_I, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(isPrimitive,
 		SJME_MD(SJME_MD_Z, SJME_MD_CLASS),
 		SJME_MP(SJME_MP_I, SJME_MP_L)),
