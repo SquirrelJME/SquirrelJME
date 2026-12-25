@@ -117,7 +117,7 @@ typedef enum sjme_basicTypeId
  * 
  * @since 2023/07/25
  */
-typedef sjme_jbyteNative sjme_jboolean;
+typedef sjme_jubyteNative sjme_jboolean;
 	
 /** False. */
 #define SJME_JNI_FALSE ((sjme_jboolean)0)
