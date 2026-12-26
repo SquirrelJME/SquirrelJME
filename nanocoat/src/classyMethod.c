@@ -47,20 +47,20 @@ static sjme_errorCode sjme_nvm_class_codeAttrLineNumberTable(
 	/* Ignore if there is no actual code or line info. */
 	/* or if there are just too many lines. */
 	rawCodeLen = codeInfo->rawCodeLen;
-	if (rawCodeLen <= 0 || codeInfo->rawCode == NULL || numLines <= 0)
+	if (rawCodeLen <= 0 || numLines <= 0)
 		return SJME_ERROR_NONE;
 	
 	/* Allocate result. */
 	result = NULL;
 	if (sjme_error_is(error = sjme_alloc(allocPool,
-		sizeof(*result) * numLines, (sjme_pointer*)&result)) ||
+		sizeof(*result) * (rawCodeLen + 1), (sjme_pointer*)&result)) ||
 		result == NULL)
 		goto fail_alloc;
 	
 	/* Initialize all lines as invalid, since not every instruction gets */
 	/* a line mapped. */
-	for (i = 0; i < numLines; i++)
-		result[i] = -1;
+	for (pc = 0; pc < rawCodeLen; pc++)
+		result[pc] = -1;
 	
 	/* Read in all lines. */
 	for (i = 0; i < numLines; i++)
@@ -386,6 +386,9 @@ static sjme_errorCode sjme_nvm_class_methodAttrCode(
 		}
 	}
 	
+	/* Raw code length is needed for attribute parsing. */
+	result->rawCodeLen = codeLen;
+	
 	/* Parse attributes. */
 	if (sjme_error_is(error = sjme_nvm_class_parseAttributes(
 		allocPool, attrStream, inConstPool, inStringPool,
@@ -393,7 +396,6 @@ static sjme_errorCode sjme_nvm_class_methodAttrCode(
 		goto fail_parseAttributes;
 	
 	/* Allocate code. */
-	result->rawCodeLen = codeLen;
 	if (sjme_error_is(error = sjme_alloc_copy(
 		allocPool, codeLen, (sjme_pointer*)&result->rawCode, rawCode)) ||
 		result->rawCode == NULL)
