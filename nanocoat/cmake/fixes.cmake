@@ -22,9 +22,8 @@ message(STATUS "Prefix Path: ${CMAKE_PREFIX_PATH}")
 message(STATUS "Library Path (System): ${CMAKE_SYSTEM_LIBRARY_PATH}")
 message(STATUS "Prefix Path (System): ${CMAKE_SYSTEM_PREFIX_PATH}")
 
-# Debugging? SDCC does not like extra debugging info
-if(SQUIRRELJME_IS_RELEASE OR
-	"${SQUIRRELJME_SYSTEM}" STREQUAL "sdcc")
+# Debugging?
+if(SQUIRRELJME_IS_RELEASE)
 	add_compile_definitions(SJME_CONFIG_RELEASE=1)
 elseif(SQUIRRELJME_IS_DEBUG)
 	add_compile_definitions(SJME_CONFIG_DEBUG=1)

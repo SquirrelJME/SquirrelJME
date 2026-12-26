@@ -7,9 +7,17 @@
 # ---------------------------------------------------------------------------
 # DESCRIPTION: Pre-fixes before project()
 
-# Debugging?
-if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR
-	CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+# Is this a debugging or release build?
+# For SDCC force a release build
+if("${CMAKE_BUILD_TYPE}" STREQUAL "" OR
+	"${CMAKE_BUILD_TYPE}" STREQUAL "Default" OR
+	"${CMAKE_BUILD_TYPE}" STREQUAL "Release" OR
+	"${CMAKE_BUILD_TYPE}" STREQUAL "MinSizeRel" OR
+	"${SQUIRRELJME_SYSTEM}" STREQUAL "sdcc")
+	set(SQUIRRELJME_IS_DEBUG FALSE)
+	set(SQUIRRELJME_IS_RELEASE TRUE)
+elseif("${CMAKE_BUILD_TYPE}" STREQUAL "Debug" OR
+	"${CMAKE_BUILD_TYPE}" STREQUAL "RelWithDebInfo")
 	set(SQUIRRELJME_IS_DEBUG TRUE)
 	set(SQUIRRELJME_IS_RELEASE FALSE)
 else()
