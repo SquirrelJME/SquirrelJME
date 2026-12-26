@@ -150,9 +150,16 @@ SJME_NVM_MLE_FUNCTION_DECL(createVMThread)
 
 SJME_NVM_MLE_FUNCTION_DECL(currentExitCode)
 {
-	/* This is just a read of the value. */
+	sjme_nvm_task inTask;
+	
+	/* Recover task. */
+	inTask = SJME_F_K(inFrame);
+	if (inTask == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* This is just a read of the exit code value. */
 	argR->t = SJME_BASIC_TYPE_ID_INTEGER;
-	argR->v.i = sjme_atomic_g(sjme_jint, &SJME_F_K(inFrame)->exitCode);
+	argR->v.i = sjme_atomic_g(sjme_jint, &inTask->exitCode);
 	return SJME_ERROR_NONE;
 }
 
@@ -186,8 +193,20 @@ SJME_NVM_MLE_FUNCTION_DECL(currentVMThread)
 
 SJME_NVM_MLE_FUNCTION_DECL(equals)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_thread a, b;
+	
+	/* These most must be threads. */
+	a = (sjme_nvm_thread)argV[0].v.l;
+	b = (sjme_nvm_thread)argV[1].v.l;
+	if (a == NULL || b == NULL ||
+		!sjme_nvm_isAR(a, SJME_NVM_STRUCT_THREAD_INSTANCE) ||
+		!sjme_nvm_isAR(b, SJME_NVM_STRUCT_THREAD_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Are these exactly the same thread pointer? */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = (a == b ? 1 : 0);
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(javaThreadClearInterrupt)
@@ -213,11 +232,6 @@ SJME_NVM_MLE_FUNCTION_DECL(mainClass)
 	sjme_errorCode error;
 	sjme_nvm_task task;
 	sjme_jclass mainClass;
-	sjme_jarray mainArgs;
-	sjme_jmethodID mainMethod;
-	sjme_nvm_frame ignoreFrame;
-	sjme_jvalueTyped mainArgV[1];
-	sjme_jint i, n;
 
 	/* Recover task. */
 	task = sjme_atomic_g(sjme_nvm_task, &inFrame->inTask);
@@ -250,8 +264,17 @@ SJME_NVM_MLE_FUNCTION_DECL(mainClass)
 
 SJME_NVM_MLE_FUNCTION_DECL(model)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm inState;
+	
+	/* Recover state. */
+	inState = SJME_F_S(inFrame);
+	if (inState == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* This is directly the thread model value. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = (sjme_jint)inState->threadModel;
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(runProcessMain)
@@ -324,8 +347,19 @@ SJME_NVM_MLE_FUNCTION_DECL(runProcessMain)
 
 SJME_NVM_MLE_FUNCTION_DECL(setCurrentExitCode)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_task inTask;
+	
+	/* Recover task. */
+	inTask = SJME_F_K(inFrame);
+	if (inTask == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* Just directly set the exit code, atomically naturally. */
+	sjme_atomic_s(sjme_jint, &inTask->exitCode,
+		argV[0].v.i);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(setTrace)
@@ -336,26 +370,91 @@ SJME_NVM_MLE_FUNCTION_DECL(setTrace)
 
 SJME_NVM_MLE_FUNCTION_DECL(sleep)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	sjme_jint milli, nanos;
+	sjme_nvm inState;
+	
+	/* Recover state. */
+	inState = SJME_F_S(inFrame);
+	if (inState == NULL)
+		return SJME_ERROR_ILLEGAL_STATE;
+	
+	/* Get both millis and nanos. */
+	milli = argV[0].v.i;
+	nanos = argV[1].v.i;
+	
+	/* Out of range? */
+	if (milli < 0 || nanos < 0 || nanos > INT32_C(999999))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_INVALID_ARGUMENT);
+	
+	/* For multithreaded, just call yield/sleep directly as there is no */
+	/* actual scheduling system. */
+	if (inState->threadModel == SJME_NVM_MLE_THREAD_MULTI)
+	{
+		/* Do we yield or sleep? */
+		if (milli == 0 && nanos == 0)
+			sjme_thread_yield();
+		else
+			sjme_thread_sleep(milli, nanos);
+		
+		/* Success! */
+		return SJME_ERROR_NONE;
+	}
+	
+	/* Otherwise, this thread is always unscheduled. */
+	if (sjme_error_is(error = sjme_nvm_task_taskScheduleOut(inState,
+		SJME_F_T(inFrame), NULL, milli, nanos)))
+		return sjme_error_vmError(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(toJavaThread)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_thread thread;
+	
+	/* Must be a thread. */
+	thread = (sjme_nvm_thread)argV[0].v.l;
+	if (thread == NULL ||
+		!sjme_nvm_isAR(thread, SJME_NVM_STRUCT_THREAD_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Native threads are VM threads. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)thread;
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(toVMThread)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_thread thread;
+	
+	/* Must be a thread. */
+	thread = (sjme_nvm_thread)argV[0].v.l;
+	if (!sjme_nvm_isAR(thread, SJME_NVM_STRUCT_THREAD_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Native threads are VM threads. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)thread;
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadId)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_thread thread;
+	
+	/* Must be a VMThread. */
+	thread = (sjme_nvm_thread)argV[0].v.l;
+	if (thread == NULL || !sjme_nvm_isAR(thread,
+		SJME_NVM_STRUCT_THREAD_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+
+	/* Just get the thread ID. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = thread->threadId;
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadInterrupt)
@@ -366,8 +465,26 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadInterrupt)
 
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsAlive)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_thread thread;
+	sjme_nvm_thread_startType startType;
+	
+	/* Must be a VMThread. */
+	thread = (sjme_nvm_thread)argV[0].v.l;
+	if (thread == NULL || !sjme_nvm_isAR(thread,
+		SJME_NVM_STRUCT_THREAD_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Depends on the start type. */
+	startType = sjme_atomic_g(sjme_nvm_thread_startType,
+		&thread->start);
+
+	/* Finished and finishing threads are considered not alive, finishing */
+	/* because they are in the process of being forcibly unrolled. */
+	/* Note that threads in the never started state are considered alive. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = (startType == SJME_NVM_THREAD_START_FINISHING ||
+		startType == SJME_NVM_THREAD_START_FINISHED ? 0 : 1);
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsMain)
@@ -378,7 +495,7 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsMain)
 	thread = (sjme_nvm_thread)argV[0].v.l;
 	if (thread == NULL || !sjme_nvm_isAR(thread,
 		SJME_NVM_STRUCT_THREAD_INSTANCE))
-		return SJME_ERROR_MLE_CALL;
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
 
 	/* Is a simple flag get. */
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
@@ -388,8 +505,23 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsMain)
 
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsStarted)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_nvm_thread thread;
+	sjme_nvm_thread_startType startType;
+	
+	/* Must be a VMThread. */
+	thread = (sjme_nvm_thread)argV[0].v.l;
+	if (thread == NULL || !sjme_nvm_isAR(thread,
+		SJME_NVM_STRUCT_THREAD_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Depends on the start type. */
+	startType = sjme_atomic_g(sjme_nvm_thread_startType,
+		&thread->start);
+
+	/* Only if this is not the never type, was this ever started. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = (startType > SJME_NVM_THREAD_START_NEVER ? 1 : 0);
+	return SJME_ERROR_NONE;
 }
 
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadSetPriority)
