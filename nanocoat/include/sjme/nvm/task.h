@@ -753,6 +753,9 @@ typedef struct sjme_nvm_task_globals
 
 	/** The thread for running ScritchUI events. */
 	sjme_atomic(sjme_nvm_thread) scritchUiThread;
+
+	/** The next "unique" atomic tick value. */
+	sjme_atomic(sjme_jint) atomicTick;
 } sjme_nvm_task_globals;
 
 typedef enum sjme_nvm_task_threadCountType

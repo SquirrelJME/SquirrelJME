@@ -91,18 +91,6 @@ typedef struct sjme_nvm_loopTickState
 	sjme_jboolean forceCheckPop;
 } sjme_nvm_loopTickState;
 
-static sjme_inline void sjme_nvm_loopYield(
-	sjme_attrInNotNull sjme_nvm inState)
-{
-	/* If not in low power mode, just yield. */
-	if (inState == NULL || !inState->bootParamCopy->lowPower)
-		sjme_thread_yield();
-	
-	/* Otherwise, explicitly sleep. */
-	else
-		sjme_thread_sleep(1, 0);
-}
-
 static sjme_inline void sjme_nvm_loopTryYield(
 	sjme_attrInNotNull sjme_nvm inState)
 {
@@ -123,7 +111,7 @@ static sjme_inline void sjme_nvm_loopTryYield(
 	/* Yield instead of a longer sleep delay? */
 	yieldTime = ++schedule->yieldTimer; 
 	if (yieldTime < schedule->yieldMax)
-		sjme_nvm_loopYield(inState);
+		sjme_nvm_loop_yield(inState);
 
 	/* Sleep instead of yield. */
 	else
@@ -434,7 +422,7 @@ sjme_errorCode sjme_nvm_loop_tickExplicit(
 				return sjme_error_default(error);
 
 			/* Yield to let other threads run. */
-			sjme_nvm_loopYield(inState);
+			sjme_nvm_loop_yield(inState);
 		}
 
 		/* Always capture the return value at the end, if desired. */
@@ -460,7 +448,7 @@ sjme_errorCode sjme_nvm_loop_tickExplicit(
 		}
 
 		/* Yield to let other threads run. */
-		sjme_nvm_loopYield(inState);
+		sjme_nvm_loop_yield(inState);
 	}
 
 skip_captureReturn:
@@ -969,4 +957,22 @@ fail_any:
 
 	/* Fail. */
 	return sjme_error_vmError(inThread, sjme_error_default(error));
+}
+
+sjme_errorCode sjme_nvm_loop_yield(
+	sjme_attrInNotNull sjme_nvm inState)
+{
+	if (inState == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* If not in low power mode, just yield. */
+	if (inState == NULL || !inState->bootParamCopy->lowPower)
+		sjme_thread_yield();
+	
+	/* Otherwise, explicitly sleep. */
+	else
+		sjme_thread_sleep(1, 0);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }

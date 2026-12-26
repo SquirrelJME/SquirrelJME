@@ -117,6 +117,17 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 	sjme_attrOutNullable sjme_jint* ticRemainder,
 	sjme_attrOutNullable sjme_jboolean* isTerminated);
 	
+/**
+ * Performs a general yield.
+ * 
+ * @param inState The state to yield within.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2026/12/25
+ */
+sjme_errorCode sjme_nvm_loop_yield(
+	sjme_attrInNotNull sjme_nvm inState);
+	
 /*--------------------------------------------------------------------------*/
 
 /* Anti-C++. */

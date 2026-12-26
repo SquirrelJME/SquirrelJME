@@ -93,7 +93,8 @@ sjme_errorCode sjme_nvm_instance_proxyClassA(
 			SJME_NVM_ACC_IS(SJME_CL_I(checkClass)->flags, FINAL) ||
 			SJME_NVM_ACC_IS(SJME_CL_I(checkClass)->flags, ANNOTATION) ||
 			SJME_NVM_ACC_IS(SJME_CL_I(checkClass)->flags, ENUM) ||
-			SJME_NVM_ACC_IS(SJME_CL_I(checkClass)->flags, SPECIAL_VM_SYNTHETIC) ||
+			SJME_NVM_ACC_IS(SJME_CL_I(checkClass)->flags, 
+				SPECIAL_VM_SYNTHETIC) ||
 			SJME_CL_I(checkClass)->isArray)
 			return SJME_ERROR_INVALID_CLASS_FLAGS;
 
