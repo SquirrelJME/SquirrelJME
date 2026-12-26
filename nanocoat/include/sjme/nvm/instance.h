@@ -78,15 +78,15 @@ struct sjme_jobjectBase
 
 	/** The task which owns this object. */
 	sjme_phantom(sjme_nvm_task) phantomTask;
-	
-	/** Special value, if needed. */
-	sjme_atomic(sjme_intPointer) special;
 };
 
 struct sjme_jthrowableBase
 {
 	/** Object base. */
 	sjme_jobjectBase object;
+	
+	/** Stack trace array. */
+	sjme_atomic(sjme_jarray) stackTrace;
 };
 
 struct sjme_jbracketJarPackageBase
@@ -166,6 +166,12 @@ struct sjme_jbracketTraceBase
 
 		/** The last instruction vector. */
 		sjme_byteCode lastIv;
+		
+		/** The instruction address. */
+		sjme_intPointer address;
+		
+		/** The source line of code. */
+		sjme_jint sourceLine;
 	} capture;
 };
 

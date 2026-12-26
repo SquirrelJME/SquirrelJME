@@ -674,8 +674,11 @@ typedef enum sjme_errorCode
 	/** Not in a single threaded mode. */
 	SJME_ERROR_NOT_SINGLE_THREADED = -208,
 	
+	/** Breakpoint hit. */
+	SJME_ERROR_BREAKPOINT = -209,
+	
 	/** The number of error codes. */
-	SJME_NUM_ERROR_CODES = -209,
+	SJME_NUM_ERROR_CODES = -210,
 } sjme_errorCode;
 
 /**

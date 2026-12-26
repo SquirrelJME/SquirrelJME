@@ -212,6 +212,14 @@ sjme_errorCode sjme_nvm_task_commonClass(
 		case SJME_NVM_COMMON_CLASS:
 			commonName = "Ljava/lang/Class;";
 			break;
+		
+		case SJME_NVM_COMMON_ERROR:
+			commonName = "Ljava/lang/Error;";
+			break;
+		
+		case SJME_NVM_COMMON_EXCEPTION:
+			commonName = "Ljava/lang/Exception;";
+			break;
 			
 		case SJME_NVM_COMMON_EXCEPTION_ARITHMETIC:
 			commonName = "Ljava/lang/ArithmeticException;";
@@ -530,7 +538,7 @@ sjme_errorCode sjme_nvm_task_stackTraceStep(
 			if (info->sourceFile != NULL)
 				sjme_emitB(" | IN %s (%s)",
 					sjme_charSeq_tempUtf(info->runtimeName->seq),
-					info->sourceFile);
+					sjme_charSeq_tempUtf(info->sourceFile->seq));
 			else
 				sjme_emitB(" | IN %s",
 					sjme_charSeq_tempUtf(info->runtimeName->seq));
@@ -683,8 +691,8 @@ sjme_errorCode sjme_nvm_task_stackTraceThrowable(
 					&inThrowable->object.isClass)->fieldName));
 
 	/* There may be trace points in this. */
-	pointArray = (sjme_jarray)sjme_atomic_g(sjme_intPointer, 
-		&inThrowable->object.special);
+	pointArray = sjme_atomic_g(sjme_jarray, 
+		&inThrowable->stackTrace);
 	if (pointArray != NULL)
 	{
 		/* Not an array? */

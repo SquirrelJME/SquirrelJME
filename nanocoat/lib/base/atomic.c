@@ -35,6 +35,9 @@
 #define sjme_atomic_type sjme_jobject
 #include "sjme/atomicTemplateC.h" /* NOLINT */
 
+#define sjme_atomic_type sjme_jarray
+#include "sjme/atomicTemplateC.h" /* NOLINT */
+
 #define sjme_atomic_type sjme_jclass
 #include "sjme/atomicTemplateC.h" /* NOLINT */
 

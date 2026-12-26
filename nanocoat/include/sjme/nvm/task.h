@@ -591,6 +591,12 @@ typedef enum sjme_nvm_task_commonClassId
 	 */
 	SJME_NVM_COMMON_VERY_IMPORTANT,
 
+	/** @code java.lang.Error @endcode . */
+	SJME_NVM_COMMON_ERROR,
+
+	/** @code java.lang.Exception @endcode . */
+	SJME_NVM_COMMON_EXCEPTION,
+
 	/** @code java.lang.Throwable @endcode . */
 	SJME_NVM_COMMON_THROWABLE,
 

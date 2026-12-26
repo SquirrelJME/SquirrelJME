@@ -82,6 +82,10 @@ extern "C"
 
 /** Class type. */
 #define SJME_MD_L(name) "L" name ";"
+	
+/** Bracket type. */
+#define SJME_MD_BRACKET(name) \
+	SJME_MD_L("cc/squirreljme/jvm/mle/brackets/" #name "Bracket")
 
 /** Array of booleans. */
 #define SJME_MD_AZ SJME_MD_A(SJME_MD_Z)
@@ -110,16 +114,8 @@ extern "C"
 /** Class. */
 #define SJME_MD_CLASS SJME_MD_L("java/lang/Class")
 
-/** Jar package. */
-#define SJME_MD_JAR_PACKAGE \
-	SJME_MD_L("cc/squirreljme/jvm/mle/brackets/JarPackageBracket")
-
 /** Object. */
 #define SJME_MD_OBJECT SJME_MD_L("java/lang/Object")
-
-/** Pipe descriptor. */
-#define SJME_MD_PIPE \
-	SJME_MD_L("cc/squirreljme/jvm/mle/brackets/PipeBracket")
 
 /** Reference. */
 #define SJME_MD_REFERENCE SJME_MD_L("java/lang/ref/Reference")
@@ -133,22 +129,11 @@ extern "C"
 /** String. */
 #define SJME_MD_STRING SJME_MD_L("java/lang/String")
 
-/** Task. */
-#define SJME_MD_TASK SJME_MD_L("cc/squirreljme/jvm/mle/brackets/TaskBracket")
-
 /** Thread. */
 #define SJME_MD_THREAD SJME_MD_L("java/lang/Thread")
 
 /** Throwable. */
 #define SJME_MD_THROWABLE SJME_MD_L("java/lang/Throwable")
-
-/** Trace point. */
-#define SJME_MD_TRACE \
-	SJME_MD_L("cc/squirreljme/jvm/mle/brackets/TracePointBracket")
-
-/** VM Thread. */
-#define SJME_MD_VM_THREAD \
-	SJME_MD_L("cc/squirreljme/jvm/mle/brackets/VMThreadBracket")
 
 /** ScritchUI Class. */
 #define SJME_MD_SCRITCH_UI(name) \

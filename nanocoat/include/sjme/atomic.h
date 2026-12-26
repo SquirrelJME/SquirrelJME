@@ -98,6 +98,9 @@ extern "C" {
 #define sjme_atomic_type sjme_jobject
 #include "sjme/atomicTemplate.h" /* NOLINT */
 
+#define sjme_atomic_type sjme_jarray
+#include "sjme/atomicTemplate.h" /* NOLINT */
+
 #define sjme_atomic_type sjme_jclass
 #include "sjme/atomicTemplate.h" /* NOLINT */
 

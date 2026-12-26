@@ -906,6 +906,9 @@ static sjme_errorCode sjme_nvm_vmClass_checkLoadStandard(
 			"java/lang/Thread"))
 			inClass->special |= SJME_NVM_ACC_SPECIAL_THREAD_CLASS;
 		else if (sjme_charSeq_equalsUtfR(info->name->seq,
+			"java/lang/Throwable"))
+			inClass->special |= SJME_NVM_ACC_SPECIAL_THROWABLE_CLASS;
+		else if (sjme_charSeq_equalsUtfR(info->name->seq,
 			"java/lang/__Start__"))
 			inClass->special |= SJME_NVM_ACC_SPECIAL_START_CLASS;
 	}
@@ -1089,7 +1092,7 @@ sjme_errorCode sjme_nvm_vmClass_checkInit(
 	sjme_errorCode error;
 	sjme_nvm_class_info info;
 	sjme_nvm_vmClass_loader loader;
-	sjme_jint i, n, j, numFields;
+	sjme_jint i, n, j, numFields, superSpecial;
 	sjme_jclass superClass, interface;
 	sjme_list(sjme_jclass)* interfaces;
 	sjme_alloc_pool allocPool;
@@ -1174,9 +1177,11 @@ sjme_errorCode sjme_nvm_vmClass_checkInit(
 	if (info->superName != NULL)
 	{
 		/* Find super class. */
+		/* As we are initializing this class, the super-class needs to be */
+		/* initialized first! */
 		if (sjme_error_is(error = sjme_nvm_vmClass_loaderLoad(
 			loader, &superClass, contextThread, info->superName->seq,
-			SJME_JNI_FALSE)) ||
+			SJME_JNI_TRUE)) ||
 			superClass == NULL)
 			goto fail_findSuper;
 		
@@ -1186,9 +1191,15 @@ sjme_errorCode sjme_nvm_vmClass_checkInit(
 
 		/* If the super-class is Thread, set that this is a Thread */
 		/* subclass. Otherwise, also inherit being a Thread subclass. */
-		if (SJME_NVM_ACC_IS(superClass->special, SPECIAL_THREAD_CLASS) ||
-			SJME_NVM_ACC_IS(superClass->special, SPECIAL_THREAD_SUBCLASS))
+		superSpecial = superClass->special;
+		if (SJME_NVM_ACC_IS(superSpecial, SPECIAL_THREAD_CLASS) ||
+			SJME_NVM_ACC_IS(superSpecial, SPECIAL_THREAD_SUBCLASS))
 			inClass->special |= SJME_NVM_ACC_SPECIAL_THREAD_SUBCLASS;
+		
+		/* Ditto for Throwable itself, as it has the stack trace field. */
+		else if (SJME_NVM_ACC_IS(superSpecial, SPECIAL_THROWABLE_CLASS) ||
+			SJME_NVM_ACC_IS(superSpecial, SPECIAL_THROWABLE_SUBCLASS))
+			inClass->special |= SJME_NVM_ACC_SPECIAL_THROWABLE_SUBCLASS;
 	}
 	
 	/* If there are interfaces, they need to be found as well. */
@@ -1307,6 +1318,8 @@ sjme_errorCode sjme_nvm_vmClass_checkInit(
 			allocSize = sizeof(sjme_jobjectBase);
 		else if (SJME_NVM_ACC_IS(inClass->special, SPECIAL_THREAD_CLASS))
 			allocSize = sizeof(sjme_nvm_threadBase);
+		else if (SJME_NVM_ACC_IS(inClass->special, SPECIAL_THROWABLE_CLASS))
+			allocSize = sizeof(sjme_jthrowableBase);
 		else
 			allocSize = superClass->fields[i].allocSize;
 	

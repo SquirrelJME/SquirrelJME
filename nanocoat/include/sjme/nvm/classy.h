@@ -298,6 +298,14 @@ typedef sjme_jint sjme_nvm_class_specialFlags;
 #define SJME_NVM_ACC_SPECIAL_THREAD_SUBCLASS \
 	((sjme_nvm_class_specialFlags)INT32_C(0x01000000))
 
+/** Is @code java.lang.Throwable @endcode. */
+#define SJME_NVM_ACC_SPECIAL_THROWABLE_CLASS \
+	((sjme_nvm_class_specialFlags)INT32_C(0x02000000))
+
+/** Is a subclass of @code java.lang.Throwable @endcode. */
+#define SJME_NVM_ACC_SPECIAL_THROWABLE_SUBCLASS \
+	((sjme_nvm_class_specialFlags)INT32_C(0x04000000))
+
 /**
  * The type that a constant pool entry may be.
  *
@@ -632,7 +640,7 @@ struct sjme_nvm_class_infoBase
 	sjme_list(sjme_nvm_class_annotation)* annotations;
 	
 	/** The source file of this class, if it is known. */
-	sjme_lpcstr sourceFile;
+	sjme_nvm_stringPool_string sourceFile;
 };
 
 /**
