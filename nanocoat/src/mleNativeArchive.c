@@ -65,5 +65,42 @@ SJME_NVM_MLE_FUNCTION_DECL(entryUncompressedSize)
 
 SJME_NVM_MLE_SHELF_DECLARE(NativeArchiveShelf) =
 {
+	SJME_NVM_MLE_DEFINE(archiveClose,
+		SJME_MD(SJME_MD_V,
+			SJME_MD_BRACKET(NativeArchive)),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(archiveEntry,
+		SJME_MD(SJME_MD_BRACKET(NativeArchiveEntry),
+			SJME_MD_BRACKET(NativeArchive)
+			SJME_MD_STRING),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_L
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(archiveOpenZip,
+		SJME_MD(SJME_MD_BRACKET(NativeArchive),
+			SJME_MD_A(SJME_MD_B)
+			SJME_MD_I
+			SJME_MD_I),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_L
+			SJME_MP_I
+			SJME_MP_I)),
+	SJME_NVM_MLE_DEFINE(entryIsDirectory,
+		SJME_MD(SJME_MD_Z,
+			SJME_MD_BRACKET(NativeArchiveEntry)),
+		SJME_MP(SJME_MP_I,
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(entryOpen,
+		SJME_MD(SJME_MD_L("java/io/InputStream"),
+			SJME_MD_BRACKET(NativeArchiveEntry)),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_L)),
+	SJME_NVM_MLE_DEFINE(entryUncompressedSize,
+		SJME_MD(SJME_MD_J,
+			SJME_MD_BRACKET(NativeArchiveEntry)),
+		SJME_MP(SJME_MP_J,
+			SJME_MP_L)),
+
 	SJME_NVM_MLE_STOP()
 };
