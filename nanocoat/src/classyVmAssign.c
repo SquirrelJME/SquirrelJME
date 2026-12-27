@@ -145,6 +145,13 @@ sjme_errorCode sjme_nvm_vmClass_isAssignableFrom(
 	/* Same exact class is simple. */
 	if (canAssignTo == fromClass)
 		return SJME_ERROR_NONE;
+	
+	/* If the source or target class is a primitive type, then nothing */
+	/* can be assigned to those, except themselves... of which the prior */
+	/* check would end up being true anyway. */
+	if (SJME_NVM_ACC_IS(canAssignTo->special, SPECIAL_PRIMITIVE) ||
+		SJME_NVM_ACC_IS(fromClass->special, SPECIAL_PRIMITIVE))
+		return SJME_ERROR_CLASS_CAST;
 
 	/* Everything can be assigned to object! */
 	if (canAssignTo == sjme_nvm_task_commonClassR(contextThread,
