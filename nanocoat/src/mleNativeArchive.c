@@ -68,7 +68,7 @@ SJME_NVM_MLE_SHELF_DECLARE(NativeArchiveShelf) =
 	SJME_NVM_MLE_DEFINE(archiveClose,
 		SJME_MD(SJME_MD_V,
 			SJME_MD_BRACKET(NativeArchive)),
-		SJME_MP(SJME_MP_L,
+		SJME_MP(SJME_MP_V,
 			SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(archiveEntry,
 		SJME_MD(SJME_MD_BRACKET(NativeArchiveEntry),

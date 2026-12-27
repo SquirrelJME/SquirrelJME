@@ -146,6 +146,9 @@ __argToMp() {
 		D)
 			printf 'SJME_MP_D'
 			;;
+		V)
+			printf 'SJME_MP_V'
+			;;
 	
 		# Assume objects otherwise
 		*)
