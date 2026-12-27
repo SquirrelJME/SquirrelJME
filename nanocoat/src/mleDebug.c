@@ -218,7 +218,7 @@ SJME_NVM_MLE_FUNCTION_DECL(pointJavaOperation)
 #pragma endregion(pointJavaOperation)
 
 #pragma region(pointJavaLine)
-SJME_NVM_MLE_FUNCTION_DECL(pointJavaLine)
+SJME_NVM_MLE_FUNCTION_DECL(pointLine)
 {
 	sjme_jbracketTrace trace;
 	
@@ -565,7 +565,7 @@ SJME_NVM_MLE_SHELF_DECLARE(DebugShelf) =
 	SJME_NVM_MLE_DEFINE(pointJavaOperation,
 		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(TracePoint)),
 		SJME_MP(SJME_MP_I, SJME_MP_L)),
-	SJME_NVM_MLE_DEFINE(pointJavaLine,
+	SJME_NVM_MLE_DEFINE(pointLine,
 		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(TracePoint)),
 		SJME_MP(SJME_MP_I, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(pointMethodName,
