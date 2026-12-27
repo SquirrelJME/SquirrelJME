@@ -27,6 +27,7 @@
 #define SJME_CXX_MLESHELVES_H
 extern "C"
 {
+
 #endif /* #ifdef SJME_CXX_IS_EXTERNED */
 #endif /* #ifdef __cplusplus */
 
@@ -40,7 +41,7 @@ extern "C"
 
 /** Long type. */
 #define SJME_MJ SJME_JAVA_TYPE_ID_LONG
-	
+
 /** Void type. */
 #define SJME_MV SJME_JAVA_TYPE_ID_VOID
 
@@ -55,10 +56,10 @@ extern "C"
 
 /** Boolean type. */
 #define SJME_MD_Z "Z"
-	
+
 /** Byte type. */
 #define SJME_MD_B "B"
-	
+
 /** Short type. */
 #define SJME_MD_S "S"
 
@@ -82,7 +83,7 @@ extern "C"
 
 /** Class type. */
 #define SJME_MD_L(name) "L" name ";"
-	
+
 /** Bracket type. */
 #define SJME_MD_BRACKET(name) \
 	SJME_MD_L("cc/squirreljme/jvm/mle/brackets/" #name "Bracket")
@@ -134,6 +135,14 @@ extern "C"
 
 /** Throwable. */
 #define SJME_MD_THROWABLE SJME_MD_L("java/lang/Throwable")
+
+/** Audio stream renderer. */
+#define SJME_MD_AUDIO_STREAM_RENDERER \
+	SJME_MD_L("cc/squirreljme/jvm/mle/callbacks/AudioStreamRenderer")
+
+/** Audio stream player. */
+#define SJME_MD_AUDIO_STREAM_PLAYER \
+	SJME_MD_L("cc/squirreljme/jvm/mle/callbacks/AudioStreamPlayer")
 
 /** ScritchUI Class. */
 #define SJME_MD_SCRITCH_UI(name) \
@@ -227,6 +236,8 @@ extern "C"
 
 extern SJME_NVM_MLE_SHELF_DECLARE(AtomicShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(AudioStreamShelf);
+extern SJME_NVM_MLE_SHELF_DECLARE(BucketShelf);
+extern SJME_NVM_MLE_SHELF_DECLARE(DatagramShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(DebugShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(MathShelf);
@@ -246,7 +257,7 @@ extern SJME_NVM_MLE_SHELF_DECLARE(TaskShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(TerminalShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(ThreadShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(TypeShelf);
-	
+
 /*--------------------------------------------------------------------------*/
 
 /* Anti-C++. */

@@ -47,6 +47,8 @@ squirreljme_multilib_add_library(Core
 	mle.c
 	mleAtomic.c
 	mleAudio.c
+	mleBucket.c
+	mleDatagram.c
 	mleDebug.c
 	mleJarPackage.c
 	mleMath.c
