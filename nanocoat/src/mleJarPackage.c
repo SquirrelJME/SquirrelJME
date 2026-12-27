@@ -143,6 +143,14 @@ SJME_NVM_MLE_FUNCTION_DECL(libraries)
 }
 #pragma endregion(libraries)
 
+#pragma region(libraryId)
+SJME_NVM_MLE_FUNCTION_DECL(libraryId)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(libraryId)
+
 #pragma region(libraryPath)
 SJME_NVM_MLE_FUNCTION_DECL(libraryPath)
 {
