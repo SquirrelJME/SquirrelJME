@@ -23,6 +23,7 @@
 static const sjme_nvm_mle sjme_nvm_mleShelves[] =
 {
 	SJME_NVM_MLE_SHELF_DEF(AtomicShelf),
+	SJME_NVM_MLE_SHELF_DEF(AudioStreamShelf),
 	SJME_NVM_MLE_SHELF_DEF(DebugShelf),
 	SJME_NVM_MLE_SHELF_DEF(JarPackageShelf),
 	SJME_NVM_MLE_SHELF_DEF(MathShelf),

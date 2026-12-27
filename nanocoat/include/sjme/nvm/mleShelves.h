@@ -226,6 +226,7 @@ extern "C"
 	const sjme_nvm_mleShelf SJME_NVM_MLE_SHELF_NAME(what)[]
 
 extern SJME_NVM_MLE_SHELF_DECLARE(AtomicShelf);
+extern SJME_NVM_MLE_SHELF_DECLARE(AudioStreamShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(DebugShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf);
 extern SJME_NVM_MLE_SHELF_DECLARE(MathShelf);

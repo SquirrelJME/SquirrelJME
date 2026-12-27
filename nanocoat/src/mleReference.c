@@ -74,6 +74,14 @@ fail_beenInit:
 }
 #pragma endregion(weakInit)
 
+#pragma region(weakIsEnqueued)
+SJME_NVM_MLE_FUNCTION_DECL(weakIsEnqueued)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(weakIsEnqueued)
+
 #pragma region(weakGet)
 SJME_NVM_MLE_FUNCTION_DECL(weakGet)
 {

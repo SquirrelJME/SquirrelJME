@@ -403,18 +403,6 @@ public final class ObjectShelf
 		throws MLECallError;
 	
 	/**
-	 * Returns the length of the array if this object is an array.
-	 *
-	 * @param __object The object to get the length of.
-	 * @return The length of the array or a negative value if this is not an
-	 * array.
-	 * @since 2020/06/09
-	 */
-	@CheckReturnValue
-	@SquirrelJMENativeApi(min = "0.4.0")
-	public static native int arrayLength(@NotNull Object __object);
-	
-	/**
 	 * Copies and converts an integer array to a byte array.
 	 *
 	 * @param __source The source integer array.
@@ -434,6 +422,18 @@ public final class ObjectShelf
 		@Range(from = 0, to = Integer.MAX_VALUE) int __destOff,
 		@Range(from = 0, to = Integer.MAX_VALUE) int __len)
 		throws MLECallError;
+	
+	/**
+	 * Returns the length of the array if this object is an array.
+	 *
+	 * @param __object The object to get the length of.
+	 * @return The length of the array or a negative value if this is not an
+	 * array.
+	 * @since 2020/06/09
+	 */
+	@CheckReturnValue
+	@SquirrelJMENativeApi(min = "0.4.0")
+	public static native int arrayLength(@NotNull Object __object);
 	
 	/**
 	 * Allocates a new array.

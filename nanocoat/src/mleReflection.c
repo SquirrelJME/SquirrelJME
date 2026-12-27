@@ -15,6 +15,14 @@
 	#define SJME_NVM_MLE_SHELF ReferenceShelf
 #pragma endregion(mleInfo)
 
+#pragma region(invokeMain)
+SJME_NVM_MLE_FUNCTION_DECL(invokeMain)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(invokeMain)
+
 SJME_NVM_MLE_SHELF_DECLARE(ReflectionShelf) =
 {
 	SJME_NVM_MLE_STOP()

@@ -64,23 +64,6 @@ SJME_NVM_MLE_FUNCTION_DECL(binaryPackageName)
 }
 #pragma endregion(binaryPackageName)
 
-#pragma region(classToType)
-SJME_NVM_MLE_FUNCTION_DECL(classToType)
-{
-	sjme_jclass inType;
-
-	/* Must be an actual object type. */
-	inType = (sjme_jclass)argV[0].v.l;
-	if (!sjme_nvm_isAR(inType, SJME_NVM_STRUCT_CLASS_INSTANCE))
-		return SJME_ERROR_MLE_CALL;
-	
-	/* Note that types in NanoCoat are just pure classes, so they are 1:1. */
-	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
-	argR->v.l = (sjme_jobject)inType;
-	return SJME_ERROR_NONE;
-}
-#pragma endregion(classToType)
-
 #pragma region(component)
 SJME_NVM_MLE_FUNCTION_DECL(component)
 {
@@ -98,6 +81,38 @@ SJME_NVM_MLE_FUNCTION_DECL(component)
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(component)
+
+#pragma region(componentRoot)
+SJME_NVM_MLE_FUNCTION_DECL(componentRoot)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentRoot)
+
+#pragma region(dimensions)
+SJME_NVM_MLE_FUNCTION_DECL(dimensions)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(dimensions)
+
+#pragma region(enumValues)
+SJME_NVM_MLE_FUNCTION_DECL(enumValues)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(enumValues)
+
+#pragma region(equals)
+SJME_NVM_MLE_FUNCTION_DECL(equals)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(equals)
 
 #pragma region(findType)
 SJME_NVM_MLE_FUNCTION_DECL(findType)
@@ -568,9 +583,6 @@ SJME_NVM_MLE_SHELF_DECLARE(TypeShelf) =
 		SJME_MP(SJME_MP_L, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(binaryPackageName,
 		SJME_MD(SJME_MD_STRING, SJME_MD_CLASS),
-		SJME_MP(SJME_MP_L, SJME_MP_L)),
-	SJME_NVM_MLE_DEFINE(classToType,
-		SJME_MD(SJME_MD_CLASS, SJME_MD_CLASS),
 		SJME_MP(SJME_MP_L, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(component,
 		SJME_MD(SJME_MD_CLASS, SJME_MD_CLASS),

@@ -72,6 +72,7 @@ SJME_NVM_MLE_FUNCTION_DECL(available)
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(available)
 
 #pragma region(close)
 SJME_NVM_MLE_FUNCTION_DECL(close)

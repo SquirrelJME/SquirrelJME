@@ -201,6 +201,14 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayFill, generic)
 }
 #pragma endregion(arrayFillgeneric)
 
+#pragma region(arrayIntsToBytes)
+SJME_NVM_MLE_FUNCTION_DECL(arrayIntsToBytes)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(arrayIntsToBytes)
+
 #pragma region(arrayLength)
 SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 {
@@ -228,6 +236,22 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(arrayLength)
+
+#pragma region(arrayNew)
+SJME_NVM_MLE_FUNCTION_DECL(arrayNew)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(arrayNew)
+
+#pragma region(arrayShortsToBytes)
+SJME_NVM_MLE_FUNCTION_DECL(arrayShortsToBytes)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(arrayShortsToBytes)
 
 #pragma region(holdsLock)
 SJME_NVM_MLE_FUNCTION_DECL(holdsLock)
@@ -294,6 +318,22 @@ SJME_NVM_MLE_FUNCTION_DECL(identityHashCode)
 }
 #pragma endregion(identityHashCode)
 
+#pragma region(isArray)
+SJME_NVM_MLE_FUNCTION_DECL(isArray)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(isArray)
+
+#pragma region(isInstance)
+SJME_NVM_MLE_FUNCTION_DECL(isInstance)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(isInstance)
+
 #pragma region(newInstance)
 SJME_NVM_MLE_FUNCTION_DECL(newInstance)
 {
@@ -326,6 +366,22 @@ SJME_NVM_MLE_FUNCTION_DECL(newInstance)
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(newInstance)
+
+#pragma region(notify)
+SJME_NVM_MLE_FUNCTION_DECL(notify)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(notify)
+
+#pragma region(wait)
+SJME_NVM_MLE_FUNCTION_DECL(wait)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(wait)
 
 /** Duplicate defines for arrayCopy. */
 #define SJME_NVM_MLE_DEFINE_ARRAY_COPY(name, type) \

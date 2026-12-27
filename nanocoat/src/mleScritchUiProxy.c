@@ -244,6 +244,148 @@ static sjme_errorCode sjme_nvm_mle_scritchUiSetListener(
 }
 
 #pragma endregion(general)
+#pragma region(choice)
+
+#pragma region(choiceDelete)
+SJME_NVM_MLE_FUNCTION_DECL(choiceDelete)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceDelete)
+
+#pragma region(choiceDeleteAll)
+SJME_NVM_MLE_FUNCTION_DECL(choiceDeleteAll)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceDeleteAll)
+
+#pragma region(choiceGetSelectedIndex)
+SJME_NVM_MLE_FUNCTION_DECL(choiceGetSelectedIndex)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceGetSelectedIndex)
+
+#pragma region(choiceInsert)
+SJME_NVM_MLE_FUNCTION_DECL(choiceInsert)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceInsert)
+
+#pragma region(choiceLength)
+SJME_NVM_MLE_FUNCTION_DECL(choiceLength)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceLength)
+
+#pragma region(choiceSetEnabled)
+SJME_NVM_MLE_FUNCTION_DECL(choiceSetEnabled)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceSetEnabled)
+
+#pragma region(choiceSetImage)
+SJME_NVM_MLE_FUNCTION_DECL(choiceSetImage)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceSetImage)
+
+#pragma region(choiceSetSelected)
+SJME_NVM_MLE_FUNCTION_DECL(choiceSetSelected)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceSetSelected)
+
+#pragma region(choiceSetString)
+SJME_NVM_MLE_FUNCTION_DECL(choiceSetString)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(choiceSetString)
+
+#pragma endregion(choice)
+#pragma region(component)
+
+#pragma region(componentGetParent)
+SJME_NVM_MLE_FUNCTION_DECL(componentGetParent)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentGetParent)
+
+#pragma region(componentGetHeight)
+SJME_NVM_MLE_FUNCTION_DECL(componentGetHeight)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentGetHeight)
+
+#pragma region(componentRevalidate)
+SJME_NVM_MLE_FUNCTION_DECL(componentRevalidate)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentRevalidate)
+
+#pragma region(componentSetActivateListener)
+SJME_NVM_MLE_FUNCTION_DECL(componentSetActivateListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentSetActivateListener)
+
+#pragma region(componentSetSizeListener)
+SJME_NVM_MLE_FUNCTION_DECL(componentSetSizeListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentSetSizeListener)
+
+#pragma region(componentSetValueUpdateListener)
+SJME_NVM_MLE_FUNCTION_DECL(componentSetValueUpdateListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentSetValueUpdateListener)
+
+#pragma region(componentSetVisibleListener)
+SJME_NVM_MLE_FUNCTION_DECL(componentSetVisibleListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentSetVisibleListener)
+
+#pragma region(componentWidth)
+SJME_NVM_MLE_FUNCTION_DECL(componentWidth)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentWidth)
+
+#pragma endregion(component)
 #pragma region(container)
 
 #pragma region(containerAdd)
@@ -451,7 +593,227 @@ SJME_NVM_MLE_FUNCTION_DECL(containerSetBounds)
 #pragma endregion(containerSetBounds)
 
 #pragma endregion(container)
-#pragma region(event)
+#pragma region(environment)
+
+#pragma region(builtinFonts)
+SJME_NVM_MLE_FUNCTION_DECL(builtinFonts)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(builtinFonts)
+
+#pragma region(fontByFace)
+SJME_NVM_MLE_FUNCTION_DECL(fontByFace)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(fontByFace)
+
+#pragma region(fontDerive)
+SJME_NVM_MLE_FUNCTION_DECL(fontDerive)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(fontDerive)
+
+#pragma region(isInhibitingSleep)
+SJME_NVM_MLE_FUNCTION_DECL(isInhibitingSleep)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(isInhibitingSleep)
+
+#pragma region(lookAndFeel)
+SJME_NVM_MLE_FUNCTION_DECL(lookAndFeel)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(lookAndFeel)
+
+#pragma region(screens)
+SJME_NVM_MLE_FUNCTION_DECL(screens)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(screens)
+
+#pragma region(setInhibitSleep)
+SJME_NVM_MLE_FUNCTION_DECL(setInhibitSleep)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(setInhibitSleep)
+
+#pragma region(windowManagerType)
+SJME_NVM_MLE_FUNCTION_DECL(windowManagerType)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowManagerType)
+
+#pragma endregion(environment)
+#pragma region(label)
+
+#pragma region(labelSetString)
+SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_jbracketScritchUi labelBracket;
+	sjme_scritchui_uiCommon label;
+	sjme_jstring string;
+	sjme_charSeq seq;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	/* Check arguments. */
+	labelBracket = (sjme_jbracketScritchUi)argV[1].v.l;
+	string = (sjme_jstring)argV[2].v.l;
+	if (!sjme_nvm_mle_scritchUiIsAR(scritchUi, labelBracket,
+			SJME_SCRITCHUI_TYPE_LABEL))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* The passed string may be null. */
+	if (string != NULL &&
+		!sjme_nvm_isAR(string, SJME_NVM_STRUCT_STRING_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Recover actual items. */
+	label = (sjme_scritchui_uiCommon)sjme_atomic_g(sjme_pointer,
+		&labelBracket->ref);
+	
+	/* Has the sequence ever been initialized? */
+	seq = NULL;
+	if (string != NULL)
+	{
+		seq = sjme_atomic_g(sjme_charSeq, &string->seq);
+		if (seq == NULL)
+			return SJME_ERROR_MLE_CALL;
+	}
+
+	/* Forward call. */
+	if (sjme_error_is(error = scritchUi->api->labelSetString(scritchUi,
+		label, (string == NULL ? NULL : sjme_charSeq_tempUtf(seq)))))
+		return sjme_error_mleCall(inFrame, error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
+}
+#pragma endregion(labelSetString)
+
+#pragma endregion(label)
+#pragma region(laf)
+
+#pragma region(lafFont)
+SJME_NVM_MLE_FUNCTION_DECL(lafFont)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(lafFont)
+
+#pragma region(lafElementColor)
+SJME_NVM_MLE_FUNCTION_DECL(lafElementColor)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(lafElementColor)
+
+#pragma region(lafFocusBorderStyle)
+SJME_NVM_MLE_FUNCTION_DECL(lafFocusBorderStyle)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(lafFocusBorderStyle)
+
+#pragma region(lafImageSize)
+SJME_NVM_MLE_FUNCTION_DECL(lafImageSize)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(lafImageSize)
+
+#pragma region(lafPlatformFlags)
+SJME_NVM_MLE_FUNCTION_DECL(lafPlatformFlags)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(lafPlatformFlags)
+
+#pragma endregion(laf)
+#pragma region(list)
+
+#pragma region(listNew)
+SJME_NVM_MLE_FUNCTION_DECL(listNew)
+{
+	sjme_errorCode error;
+	sjme_scritchui scritchUi;
+	sjme_scritchui_uiList ui;
+	sjme_jbracketScritchUi bracket;
+	sjme_scritchui_choiceType choiceType;
+
+	if (sjme_nvm_mle_selfInterface == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
+
+	/* Recover ScritchUI instance. */
+	sjme_nvm_mle_recoverInterface();
+	
+	choiceType = argV[1].v.i;
+	if (choiceType < 0 || choiceType >= SJME_SCRITCHUI_NUM_CHOICE_TYPES)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_INVALID_ARGUMENT);
+
+	/* Create new panel. */
+	ui = NULL;
+	if (sjme_error_is(error = scritchUi->api->listNew(scritchUi,
+		&ui, choiceType)) || ui == NULL)
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_scritchNew;
+	}
+
+	/* Create wrapper object. */
+	bracket = NULL;
+	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
+		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_LIST,
+		&bracket)))
+	{
+		error = sjme_error_mleCall(inFrame, error);
+		goto fail_bracketNew;
+	}
+
+	/* Return the created object. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)bracket;
+	return SJME_ERROR_NONE;
+
+fail_bracketNew:
+	if (bracket != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
+fail_scritchNew:
+	if (ui != NULL)
+		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
+	return sjme_error_default(error);
+}
+#pragma endregion(listNew)
+
+#pragma endregion(list)
+#pragma region(loop)
 
 static sjme_thread_result sjme_attrThreadCall
 	sjme_nvm_mle_scritchUiLoopExecute(
@@ -557,6 +919,22 @@ static sjme_errorCode sjme_nvm_mle_scritchUiLoopExecuteDispatch(
 	return SJME_ERROR_NONE;
 }
 
+#pragma region(inLoop)
+SJME_NVM_MLE_FUNCTION_DECL(inLoop)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(inLoop)
+
+#pragma region(iterate)
+SJME_NVM_MLE_FUNCTION_DECL(iterate)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(iterate)
+
 #pragma region(loopExecute)
 SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
 {
@@ -585,117 +963,15 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
 }
 #pragma endregion(loopExecuteLater)
 
-#pragma endregion(event)
-#pragma region(label)
-
-#pragma region(labelSetString)
-SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
+#pragma region(loopExecuteWait)
+SJME_NVM_MLE_FUNCTION_DECL(loopExecuteWait)
 {
-	sjme_errorCode error;
-	sjme_scritchui scritchUi;
-	sjme_jbracketScritchUi labelBracket;
-	sjme_scritchui_uiCommon label;
-	sjme_jstring string;
-	sjme_charSeq seq;
-
-	if (sjme_nvm_mle_selfInterface == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
-
-	/* Recover ScritchUI instance. */
-	sjme_nvm_mle_recoverInterface();
-	
-	/* Check arguments. */
-	labelBracket = (sjme_jbracketScritchUi)argV[1].v.l;
-	string = (sjme_jstring)argV[2].v.l;
-	if (!sjme_nvm_mle_scritchUiIsAR(scritchUi, labelBracket,
-			SJME_SCRITCHUI_TYPE_LABEL))
-		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
-	
-	/* The passed string may be null. */
-	if (string != NULL &&
-		!sjme_nvm_isAR(string, SJME_NVM_STRUCT_STRING_INSTANCE))
-		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
-	
-	/* Recover actual items. */
-	label = (sjme_scritchui_uiCommon)sjme_atomic_g(sjme_pointer,
-		&labelBracket->ref);
-	
-	/* Has the sequence ever been initialized? */
-	seq = NULL;
-	if (string != NULL)
-	{
-		seq = sjme_atomic_g(sjme_charSeq, &string->seq);
-		if (seq == NULL)
-			return SJME_ERROR_MLE_CALL;
-	}
-
-	/* Forward call. */
-	if (sjme_error_is(error = scritchUi->api->labelSetString(scritchUi,
-		label, (string == NULL ? NULL : sjme_charSeq_tempUtf(seq)))))
-		return sjme_error_mleCall(inFrame, error);
-	
-	/* Success! */
-	return SJME_ERROR_NONE;
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
 }
-#pragma endregion(labelSetString)
+#pragma endregion(loopExecuteWait)
 
-#pragma endregion(label)
-#pragma region(list)
-
-#pragma region(listNew)
-SJME_NVM_MLE_FUNCTION_DECL(listNew)
-{
-	sjme_errorCode error;
-	sjme_scritchui scritchUi;
-	sjme_scritchui_uiList ui;
-	sjme_jbracketScritchUi bracket;
-	sjme_scritchui_choiceType choiceType;
-
-	if (sjme_nvm_mle_selfInterface == NULL)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_NULL_ARGUMENTS);
-
-	/* Recover ScritchUI instance. */
-	sjme_nvm_mle_recoverInterface();
-	
-	choiceType = argV[1].v.i;
-	if (choiceType < 0 || choiceType >= SJME_SCRITCHUI_NUM_CHOICE_TYPES)
-		return sjme_error_mleCall(inFrame, SJME_ERROR_INVALID_ARGUMENT);
-
-	/* Create new panel. */
-	ui = NULL;
-	if (sjme_error_is(error = scritchUi->api->listNew(scritchUi,
-		&ui, choiceType)) || ui == NULL)
-	{
-		error = sjme_error_mleCall(inFrame, error);
-		goto fail_scritchNew;
-	}
-
-	/* Create wrapper object. */
-	bracket = NULL;
-	if (sjme_error_is(sjme_nvm_mle_scritchUiNew(inFrame, scritchUi,
-		SJME_SUI_CAST_COMMON(ui), SJME_SCRITCHUI_TYPE_LIST,
-		&bracket)))
-	{
-		error = sjme_error_mleCall(inFrame, error);
-		goto fail_bracketNew;
-	}
-
-	/* Return the created object. */
-	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
-	argR->v.l = (sjme_jobject)bracket;
-	return SJME_ERROR_NONE;
-
-fail_bracketNew:
-	if (bracket != NULL)
-		sjme_closeable_close(SJME_AS_CLOSEABLE(bracket));
-fail_scritchNew:
-	if (ui != NULL)
-		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
-	return sjme_error_default(error);
-}
-#pragma endregion(listNew)
-
-#pragma endregion(list)
+#pragma endregion(loop)
 #pragma region(menu)
 
 #pragma region(menuBarNew)
@@ -956,6 +1232,25 @@ SJME_NVM_MLE_FUNCTION_DECL(menuRemoveAll)
 #pragma endregion(menuRemoveAll)
 
 #pragma endregion(menu)
+#pragma region(paintable)
+
+#pragma region(componentRepaint)
+SJME_NVM_MLE_FUNCTION_DECL(componentRepaint)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentRepaint)
+
+#pragma region(componentSetPaintListener)
+SJME_NVM_MLE_FUNCTION_DECL(componentSetPaintListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(componentSetPaintListener)
+
+#pragma endregion(paintable)
 #pragma region(panel)
 
 #pragma region(panelNew)
@@ -1007,6 +1302,49 @@ fail_scritchNew:
 #pragma endregion(panelNew)
 
 #pragma endregion(panel)
+#pragma region(screen)
+
+#pragma region(screenDpi)
+SJME_NVM_MLE_FUNCTION_DECL(screenDpi)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(screenDpi)
+
+#pragma region(screenGetBounds)
+SJME_NVM_MLE_FUNCTION_DECL(screenGetBounds)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(screenGetBounds)
+
+#pragma region(screenIsBuiltIn)
+SJME_NVM_MLE_FUNCTION_DECL(screenIsBuiltIn)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(screenIsBuiltIn)
+
+#pragma region(screenIsPortrait)
+SJME_NVM_MLE_FUNCTION_DECL(screenIsPortrait)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(screenIsPortrait)
+
+#pragma region(screenId)
+SJME_NVM_MLE_FUNCTION_DECL(screenId)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(screenId)
+
+#pragma endregion(screen)
 #pragma region(scrollPanel)
 
 #pragma region(scrollPanelNew)
@@ -1368,6 +1706,105 @@ SJME_NVM_MLE_FUNCTION_DECL(viewSetViewListener)
 #pragma endregion(viewSetViewListener)
 
 #pragma endregion(view)
+#pragma region(window)
+
+#pragma region(windowCallAttention)
+SJME_NVM_MLE_FUNCTION_DECL(windowCallAttention)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowCallAttention)
+
+#pragma region(windowContentMinimumSize)
+SJME_NVM_MLE_FUNCTION_DECL(windowContentMinimumSize)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowContentMinimumSize)
+
+#pragma region(windowHasFocus)
+SJME_NVM_MLE_FUNCTION_DECL(windowHasFocus)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowHasFocus)
+
+#pragma region(windowIsVisible)
+SJME_NVM_MLE_FUNCTION_DECL(windowIsVisible)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowIsVisible)
+
+#pragma region(windowInputTypes)
+SJME_NVM_MLE_FUNCTION_DECL(windowInputTypes)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowInputTypes)
+
+#pragma region(windowNew)
+SJME_NVM_MLE_FUNCTION_DECL(windowNew)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowNew)
+
+#pragma region(windowSetCloseListener)
+SJME_NVM_MLE_FUNCTION_DECL(windowSetCloseListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowSetCloseListener)
+
+#pragma region(windowSetFlags)
+SJME_NVM_MLE_FUNCTION_DECL(windowSetFlags)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowSetFlags)
+
+#pragma region(windowSetMenuBar)
+SJME_NVM_MLE_FUNCTION_DECL(windowSetMenuBar)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowSetMenuBar)
+
+#pragma region(windowSetMenuItemActivateListener)
+SJME_NVM_MLE_FUNCTION_DECL(windowSetMenuItemActivateListener)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowSetMenuItemActivateListener)
+
+#pragma region(windowSetState)
+SJME_NVM_MLE_FUNCTION_DECL(windowSetState)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowSetState)
+
+#pragma region(windowSetVisible)
+SJME_NVM_MLE_FUNCTION_DECL(windowSetVisible)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(windowSetVisible)
+
+#pragma endregion(window)
 #pragma region(proxyHandler)
 
 /** The base argument type. */

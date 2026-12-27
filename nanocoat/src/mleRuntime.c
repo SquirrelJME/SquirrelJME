@@ -19,6 +19,14 @@
 	#define SJME_NVM_MLE_SHELF RuntimeShelf
 #pragma endregion(mleInfo)
 
+#pragma region(browseLocal)
+SJME_NVM_MLE_FUNCTION_DECL(browseLocal)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(browseLocal)
+
 #pragma region(byteOrder)
 SJME_NVM_MLE_FUNCTION_DECL(byteOrder)
 {
@@ -33,6 +41,14 @@ SJME_NVM_MLE_FUNCTION_DECL(byteOrder)
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(byteOrder)
+
+#pragma region(compatibilityId)
+SJME_NVM_MLE_FUNCTION_DECL(compatibilityId)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(compatibilityId)
 
 #pragma region(currentTimeMillis)
 SJME_NVM_MLE_FUNCTION_DECL(currentTimeMillis)
@@ -87,8 +103,8 @@ SJME_NVM_MLE_FUNCTION_DECL(exit)
 #pragma region(garbageCollect)
 SJME_NVM_MLE_FUNCTION_DECL(garbageCollect)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	/* SquirrelJME is reference counted, so this does nothing. */
+	return SJME_ERROR_NONE;
 }
 #pragma endregion(garbageCollect)
 
