@@ -17,6 +17,7 @@
 	#define SJME_NVM_MLE_SHELF ObjectShelf
 #pragma endregion(mleInfo)
 
+#pragma region(arrayClone)
 SJME_NVM_MLE_FUNCTION_DECL(arrayClone)
 {
 	sjme_errorCode error;
@@ -89,13 +90,17 @@ fail_noComponentType:
 	sjme_thread_spinLockRelease(&array->object.common.lock, NULL);
 	return sjme_error_vmError(inFrame, error);
 }
+#pragma endregion(arrayClone)
 
+#pragma region(arrayCopyboolean)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayCopy, boolean)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(arrayCopyboolean)
 
+#pragma region(arrayCopygeneric)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayCopy, generic)
 {
 	sjme_jarray src, dst;
@@ -134,13 +139,17 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayCopy, generic)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(arrayCopygeneric)
 
+#pragma region(arrayFillboolean)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayFill, boolean)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(arrayFillboolean)
 
+#pragma region(arrayFillgeneric)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayFill, generic)
 {
 #define MAX_BYTES 8
@@ -190,7 +199,9 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(arrayFill, generic)
 	return SJME_ERROR_NONE;
 #undef MAX_BYTES
 }
+#pragma endregion(arrayFillgeneric)
 
+#pragma region(arrayLength)
 SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 {
 	sjme_jarray array;
@@ -216,7 +227,9 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(arrayLength)
 
+#pragma region(holdsLock)
 SJME_NVM_MLE_FUNCTION_DECL(holdsLock)
 {
 	sjme_errorCode error;
@@ -259,7 +272,9 @@ SJME_NVM_MLE_FUNCTION_DECL(holdsLock)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(holdsLock)
 
+#pragma region(identityHashCode)
 SJME_NVM_MLE_FUNCTION_DECL(identityHashCode)
 {
 	sjme_jobject object;
@@ -277,7 +292,9 @@ SJME_NVM_MLE_FUNCTION_DECL(identityHashCode)
 	argR->v.i = argV->v.l->identityHash;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(identityHashCode)
 
+#pragma region(newInstance)
 SJME_NVM_MLE_FUNCTION_DECL(newInstance)
 {
 	sjme_errorCode error;
@@ -308,6 +325,7 @@ SJME_NVM_MLE_FUNCTION_DECL(newInstance)
 	argR->v.l = result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(newInstance)
 
 /** Duplicate defines for arrayCopy. */
 #define SJME_NVM_MLE_DEFINE_ARRAY_COPY(name, type) \

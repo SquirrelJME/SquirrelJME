@@ -17,6 +17,7 @@
 	#define SJME_NVM_MLE_SHELF DebugShelf
 #pragma endregion(mleInfo)
 
+#pragma region(breakpoint)
 SJME_NVM_MLE_FUNCTION_DECL(breakpoint)
 {
 #if defined(SJME_CONFIG_DEBUG)
@@ -27,7 +28,9 @@ SJME_NVM_MLE_FUNCTION_DECL(breakpoint)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(breakpoint)
 
+#pragma region(getThrowableTrace)
 SJME_NVM_MLE_FUNCTION_DECL(getThrowableTrace)
 {
 	sjme_jthrowable throwable;
@@ -60,7 +63,9 @@ SJME_NVM_MLE_FUNCTION_DECL(getThrowableTrace)
 	/* Success!. */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(getThrowableTrace)
 
+#pragma region(pointAddress)
 SJME_NVM_MLE_FUNCTION_DECL(pointAddress)
 {
 	sjme_jbracketTrace trace;
@@ -76,7 +81,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointAddress)
 	argR->v.j.full = trace->capture.address;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointAddress)
 
+#pragma region(pointClass)
 SJME_NVM_MLE_FUNCTION_DECL(pointClass)
 {
 	sjme_errorCode error;
@@ -122,7 +129,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointClass)
 	argR->v.l = (sjme_jobject)result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointClass)
 
+#pragma region(pointFile)
 SJME_NVM_MLE_FUNCTION_DECL(pointFile)
 {
 	sjme_errorCode error;
@@ -170,7 +179,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointFile)
 	argR->v.l = (sjme_jobject)result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointFile)
 
+#pragma region(pointJavaAddress)
 SJME_NVM_MLE_FUNCTION_DECL(pointJavaAddress)
 {
 	sjme_jbracketTrace trace;
@@ -186,7 +197,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointJavaAddress)
 	argR->v.j.full = trace->capture.lastPc;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointJavaAddress)
 
+#pragma region(pointJavaOperation)
 SJME_NVM_MLE_FUNCTION_DECL(pointJavaOperation)
 {
 	sjme_jbracketTrace trace;
@@ -202,7 +215,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointJavaOperation)
 	argR->v.j.full = trace->capture.lastIv;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointJavaOperation)
 
+#pragma region(pointJavaLine)
 SJME_NVM_MLE_FUNCTION_DECL(pointJavaLine)
 {
 	sjme_jbracketTrace trace;
@@ -218,7 +233,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointJavaLine)
 	argR->v.j.full = trace->capture.sourceLine;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointJavaLine)
 
+#pragma region(pointMethodName)
 SJME_NVM_MLE_FUNCTION_DECL(pointMethodName)
 {
 	sjme_errorCode error;
@@ -264,7 +281,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointMethodName)
 	argR->v.l = (sjme_jobject)result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointMethodName)
 
+#pragma region(pointMethodType)
 SJME_NVM_MLE_FUNCTION_DECL(pointMethodType)
 {
 	sjme_errorCode error;
@@ -310,7 +329,9 @@ SJME_NVM_MLE_FUNCTION_DECL(pointMethodType)
 	argR->v.l = (sjme_jobject)result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(pointMethodType)
 
+#pragma region(traceStack)
 SJME_NVM_MLE_FUNCTION_DECL(traceStack)
 {
 	sjme_errorCode error;
@@ -448,7 +469,9 @@ fail_allocBracket:
 	
 	return sjme_error_vmError(inFrame, error);
 }
+#pragma endregion(traceStack)
 
+#pragma region(traceThrowable)
 SJME_NVM_MLE_FUNCTION_DECL(traceThrowable)
 {
 	sjme_errorCode error;
@@ -483,7 +506,9 @@ SJME_NVM_MLE_FUNCTION_DECL(traceThrowable)
 	argR->v.l = result.v.l;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(traceThrowable)
 
+#pragma region(verbose)
 SJME_NVM_MLE_FUNCTION_DECL(verbose)
 {
 	/* Not supported. */
@@ -493,7 +518,9 @@ SJME_NVM_MLE_FUNCTION_DECL(verbose)
 	argR->v.i = 0;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(verbose)
 
+#pragma region(verboseInternalThread)
 SJME_NVM_MLE_FUNCTION_DECL(verboseInternalThread)
 {
 	/* Not supported. */
@@ -503,7 +530,9 @@ SJME_NVM_MLE_FUNCTION_DECL(verboseInternalThread)
 	argR->v.i = 0;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(verboseInternalThread)
 
+#pragma region(verboseStop)
 SJME_NVM_MLE_FUNCTION_DECL(verboseStop)
 {
 	/* Not supported. */
@@ -511,6 +540,7 @@ SJME_NVM_MLE_FUNCTION_DECL(verboseStop)
 	/* checked against. There also are the debug macros at compile time. */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(verboseStop)
 
 SJME_NVM_MLE_SHELF_DECLARE(DebugShelf) =
 {

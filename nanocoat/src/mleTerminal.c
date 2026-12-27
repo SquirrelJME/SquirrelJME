@@ -48,6 +48,7 @@ static sjme_jint sjme_nvm_mleFunc_mleTerminal_mapIoException(
 	return SJME_ERROR_NONE;
 }
 
+#pragma region(available)
 SJME_NVM_MLE_FUNCTION_DECL(available)
 {
 	sjme_errorCode error;
@@ -72,6 +73,7 @@ SJME_NVM_MLE_FUNCTION_DECL(available)
 	return SJME_ERROR_NONE;
 }
 
+#pragma region(close)
 SJME_NVM_MLE_FUNCTION_DECL(close)
 {
 	sjme_errorCode error;
@@ -92,7 +94,9 @@ SJME_NVM_MLE_FUNCTION_DECL(close)
 	argR->v.i = 0;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(close)
 
+#pragma region(flush)
 SJME_NVM_MLE_FUNCTION_DECL(flush)
 {
 	sjme_errorCode error;
@@ -116,7 +120,9 @@ SJME_NVM_MLE_FUNCTION_DECL(flush)
 	argR->v.i = 0;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(flush)
 
+#pragma region(fromStandard)
 SJME_NVM_MLE_FUNCTION_DECL(fromStandard)
 {
 	sjme_errorCode error;
@@ -200,7 +206,9 @@ fail_badAlloc:
 	sjme_thread_spinLockRelease(&globals->lock, NULL);
 	return sjme_error_vmError(inFrame, error);
 }
+#pragma endregion(fromStandard)
 
+#pragma region(readsingle)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(read, single)
 {
 	sjme_errorCode error;
@@ -225,7 +233,9 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(read, single)
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(readsingle)
 
+#pragma region(readmulti)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(read, multi)
 {
 	sjme_errorCode error;
@@ -263,7 +273,9 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(read, multi)
 	argR->v.i = readCount;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(readmulti)
 
+#pragma region(writesingle)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(write, single)
 {
 	sjme_errorCode error;
@@ -291,7 +303,9 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(write, single)
 	argR->v.i = 1;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(writesingle)
 
+#pragma region(writemulti)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(write, multi)
 {
 	sjme_errorCode error;
@@ -327,6 +341,7 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(write, multi)
 	argR->v.i = len;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(writemulti)
 
 SJME_NVM_MLE_SHELF_DECLARE(TerminalShelf) =
 {

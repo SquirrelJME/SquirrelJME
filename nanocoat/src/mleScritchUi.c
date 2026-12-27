@@ -15,6 +15,7 @@
 	#define SJME_NVM_MLE_SHELF NativeScritchUIShelf
 #pragma endregion(mleInfo)
 
+#pragma region(nativeInterface)
 SJME_NVM_MLE_FUNCTION_DECL(nativeInterface)
 {
 	sjme_errorCode error;
@@ -69,6 +70,7 @@ SJME_NVM_MLE_FUNCTION_DECL(nativeInterface)
 	argR->v.l = singleton;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(nativeInterface)
 
 SJME_NVM_MLE_SHELF_DECLARE(NativeScritchUIShelf) =
 {

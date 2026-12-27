@@ -57,6 +57,7 @@ static sjme_errorCode sjme_nvm_mleFunc_waitForUpdateCheck(
 	return SJME_ERROR_NOT_MATCHED;
 }
 
+#pragma region(aliveThreadCount)
 SJME_NVM_MLE_FUNCTION_DECL(aliveThreadCount)
 {
 	sjme_jboolean includeMain, includeDaemon;
@@ -86,7 +87,9 @@ SJME_NVM_MLE_FUNCTION_DECL(aliveThreadCount)
 	argR->v.i = count;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(aliveThreadCount)
 
+#pragma region(createVMThread)
 SJME_NVM_MLE_FUNCTION_DECL(createVMThread)
 {
 	sjme_errorCode error;
@@ -147,7 +150,9 @@ SJME_NVM_MLE_FUNCTION_DECL(createVMThread)
 	argR->v.l = (sjme_jobject)thread;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(createVMThread)
 
+#pragma region(currentExitCode)
 SJME_NVM_MLE_FUNCTION_DECL(currentExitCode)
 {
 	sjme_nvm_task inTask;
@@ -162,7 +167,9 @@ SJME_NVM_MLE_FUNCTION_DECL(currentExitCode)
 	argR->v.i = sjme_atomic_g(sjme_jint, &inTask->exitCode);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(currentExitCode)
 
+#pragma region(currentJavaThread)
 SJME_NVM_MLE_FUNCTION_DECL(currentJavaThread)
 {
 	sjme_errorCode error;
@@ -176,7 +183,9 @@ SJME_NVM_MLE_FUNCTION_DECL(currentJavaThread)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(currentJavaThread)
 
+#pragma region(currentVMThread)
 SJME_NVM_MLE_FUNCTION_DECL(currentVMThread)
 {
 	sjme_errorCode error;
@@ -190,7 +199,9 @@ SJME_NVM_MLE_FUNCTION_DECL(currentVMThread)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(currentVMThread)
 
+#pragma region(equals)
 SJME_NVM_MLE_FUNCTION_DECL(equals)
 {
 	sjme_nvm_thread a, b;
@@ -208,25 +219,33 @@ SJME_NVM_MLE_FUNCTION_DECL(equals)
 	argR->v.i = (a == b ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(equals)
 
+#pragma region(javaThreadClearInterrupt)
 SJME_NVM_MLE_FUNCTION_DECL(javaThreadClearInterrupt)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(javaThreadClearInterrupt)
 
+#pragma region(javaThreadRunnable)
 SJME_NVM_MLE_FUNCTION_DECL(javaThreadRunnable)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(javaThreadRunnable)
 
+#pragma region(javaThreadSetDaemon)
 SJME_NVM_MLE_FUNCTION_DECL(javaThreadSetDaemon)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(javaThreadSetDaemon)
 
+#pragma region(mainClass)
 SJME_NVM_MLE_FUNCTION_DECL(mainClass)
 {
 	sjme_errorCode error;
@@ -261,7 +280,9 @@ SJME_NVM_MLE_FUNCTION_DECL(mainClass)
 	argR->v.l = SJME_AS_JOBJECT(mainClass);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(mainClass)
 
+#pragma region(model)
 SJME_NVM_MLE_FUNCTION_DECL(model)
 {
 	sjme_nvm inState;
@@ -276,7 +297,9 @@ SJME_NVM_MLE_FUNCTION_DECL(model)
 	argR->v.i = (sjme_jint)inState->threadModel;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(model)
 
+#pragma region(runProcessMain)
 SJME_NVM_MLE_FUNCTION_DECL(runProcessMain)
 {
 	sjme_errorCode error;
@@ -344,7 +367,9 @@ SJME_NVM_MLE_FUNCTION_DECL(runProcessMain)
 		&ignoreFrame, mainMethod, SJME_NVM_CALL_NON_VIRTUAL,
 		1, mainArgV);
 }
+#pragma endregion(runProcessMain)
 
+#pragma region(setCurrentExitCode)
 SJME_NVM_MLE_FUNCTION_DECL(setCurrentExitCode)
 {
 	sjme_nvm_task inTask;
@@ -361,13 +386,17 @@ SJME_NVM_MLE_FUNCTION_DECL(setCurrentExitCode)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(setCurrentExitCode)
 
+#pragma region(setTrace)
 SJME_NVM_MLE_FUNCTION_DECL(setTrace)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(setTrace)
 
+#pragma region(sleep)
 SJME_NVM_MLE_FUNCTION_DECL(sleep)
 {
 	sjme_errorCode error;
@@ -409,7 +438,9 @@ SJME_NVM_MLE_FUNCTION_DECL(sleep)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(sleep)
 
+#pragma region(toJavaThread)
 SJME_NVM_MLE_FUNCTION_DECL(toJavaThread)
 {
 	sjme_nvm_thread thread;
@@ -425,7 +456,9 @@ SJME_NVM_MLE_FUNCTION_DECL(toJavaThread)
 	argR->v.l = (sjme_jobject)thread;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(toJavaThread)
 
+#pragma region(toVMThread)
 SJME_NVM_MLE_FUNCTION_DECL(toVMThread)
 {
 	sjme_nvm_thread thread;
@@ -440,7 +473,9 @@ SJME_NVM_MLE_FUNCTION_DECL(toVMThread)
 	argR->v.l = (sjme_jobject)thread;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(toVMThread)
 
+#pragma region(vmThreadId)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadId)
 {
 	sjme_nvm_thread thread;
@@ -456,13 +491,17 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadId)
 	argR->v.i = thread->threadId;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmThreadId)
 
+#pragma region(vmThreadInterrupt)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadInterrupt)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(vmThreadInterrupt)
 
+#pragma region(vmThreadIsAlive)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsAlive)
 {
 	sjme_nvm_thread thread;
@@ -486,7 +525,9 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsAlive)
 		startType == SJME_NVM_THREAD_START_FINISHED ? 0 : 1);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmThreadIsAlive)
 
+#pragma region(vmThreadIsMain)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsMain)
 {
 	sjme_nvm_thread thread;
@@ -502,7 +543,9 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsMain)
 	argR->v.i = !!thread->isMain;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmThreadIsMain)
 
+#pragma region(vmThreadIsStarted)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsStarted)
 {
 	sjme_nvm_thread thread;
@@ -523,25 +566,33 @@ SJME_NVM_MLE_FUNCTION_DECL(vmThreadIsStarted)
 	argR->v.i = (startType > SJME_NVM_THREAD_START_NEVER ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmThreadIsStarted)
 
+#pragma region(vmThreadSetPriority)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadSetPriority)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(vmThreadSetPriority)
 
+#pragma region(vmThreadStart)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadStart)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(vmThreadStart)
 
+#pragma region(vmThreadTask)
 SJME_NVM_MLE_FUNCTION_DECL(vmThreadTask)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(vmThreadTask)
 
+#pragma region(waitForUpdate)
 SJME_NVM_MLE_FUNCTION_DECL(waitForUpdate)
 {
 	sjme_errorCode error;
@@ -621,6 +672,7 @@ SJME_NVM_MLE_FUNCTION_DECL(waitForUpdate)
 	argR->v.i = 0;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(waitForUpdate)
 
 SJME_NVM_MLE_SHELF_DECLARE(ThreadShelf) =
 {

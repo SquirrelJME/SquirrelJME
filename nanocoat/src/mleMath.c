@@ -15,6 +15,7 @@
 	#define SJME_NVM_MLE_SHELF MathShelf
 #pragma endregion(mleInfo)
 
+#pragma region(doublePack)
 SJME_NVM_MLE_FUNCTION_DECL(doublePack)
 {
 	/* Combine to double. */
@@ -23,7 +24,9 @@ SJME_NVM_MLE_FUNCTION_DECL(doublePack)
 	argR->v.d.bits.hi = argV[1].v.i;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(doublePack)
 
+#pragma region(doubleUnpackHigh)
 SJME_NVM_MLE_FUNCTION_DECL(doubleUnpackHigh)
 {
 	/* Only take the high part. */
@@ -31,7 +34,9 @@ SJME_NVM_MLE_FUNCTION_DECL(doubleUnpackHigh)
 	argR->v.i = argV[0].v.d.bits.hi;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(doubleUnpackHigh)
 
+#pragma region(doubleUnpackLow)
 SJME_NVM_MLE_FUNCTION_DECL(doubleUnpackLow)
 {
 	/* Only take the low part. */
@@ -39,7 +44,9 @@ SJME_NVM_MLE_FUNCTION_DECL(doubleUnpackLow)
 	argR->v.i = argV[0].v.d.bits.lo;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(doubleUnpackLow)
 
+#pragma region(longPack)
 SJME_NVM_MLE_FUNCTION_DECL(longPack)
 {
 	/* Combine to long. */
@@ -48,7 +55,9 @@ SJME_NVM_MLE_FUNCTION_DECL(longPack)
 	argR->v.j.part.hi = argV[1].v.i;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(longPack)
 
+#pragma region(longUnpackHigh)
 SJME_NVM_MLE_FUNCTION_DECL(longUnpackHigh)
 {
 	/* Only take the high part. */
@@ -56,7 +65,9 @@ SJME_NVM_MLE_FUNCTION_DECL(longUnpackHigh)
 	argR->v.i = argV[0].v.j.part.hi;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(longUnpackHigh)
 
+#pragma region(longUnpackLow)
 SJME_NVM_MLE_FUNCTION_DECL(longUnpackLow)
 {
 	/* Only take the low part. */
@@ -64,7 +75,9 @@ SJME_NVM_MLE_FUNCTION_DECL(longUnpackLow)
 	argR->v.i = argV[0].v.j.part.lo;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(longUnpackLow)
 
+#pragma region(rawDoubleToLong)
 SJME_NVM_MLE_FUNCTION_DECL(rawDoubleToLong)
 {
 	/* Directly remap bits. */
@@ -72,7 +85,9 @@ SJME_NVM_MLE_FUNCTION_DECL(rawDoubleToLong)
 	argR->v.j.full = argV[0].v.d.longBits;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(rawDoubleToLong)
 
+#pragma region(rawFloatToInt)
 SJME_NVM_MLE_FUNCTION_DECL(rawFloatToInt)
 {
 	/* Directly remap bits. */
@@ -80,7 +95,9 @@ SJME_NVM_MLE_FUNCTION_DECL(rawFloatToInt)
 	argR->v.i = argV[0].v.f.bits;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(rawFloatToInt)
 
+#pragma region(rawIntToFloat)
 SJME_NVM_MLE_FUNCTION_DECL(rawIntToFloat)
 {
 	/* Directly remap bits. */
@@ -88,7 +105,9 @@ SJME_NVM_MLE_FUNCTION_DECL(rawIntToFloat)
 	argR->v.f.bits = argV[0].v.i;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(rawIntToFloat)
 
+#pragma region(rawLongToDouble)
 SJME_NVM_MLE_FUNCTION_DECL(rawLongToDouble)
 {
 	/* Directly remap bits. */
@@ -96,6 +115,7 @@ SJME_NVM_MLE_FUNCTION_DECL(rawLongToDouble)
 	argR->v.d.longBits = argV[0].v.j.full;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(rawLongToDouble)
 
 SJME_NVM_MLE_SHELF_DECLARE(MathShelf) =
 {

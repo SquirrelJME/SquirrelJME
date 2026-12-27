@@ -246,6 +246,7 @@ static sjme_errorCode sjme_nvm_mle_scritchUiSetListener(
 #pragma endregion(general)
 #pragma region(container)
 
+#pragma region(containerAdd)
 SJME_NVM_MLE_FUNCTION_DECL(containerAdd)
 {
 	sjme_errorCode error;
@@ -282,7 +283,9 @@ SJME_NVM_MLE_FUNCTION_DECL(containerAdd)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(containerAdd)
 
+#pragma region(containerGetFrame)
 SJME_NVM_MLE_FUNCTION_DECL(containerGetFrame)
 {
 	sjme_errorCode error;
@@ -367,7 +370,9 @@ SJME_NVM_MLE_FUNCTION_DECL(containerGetFrame)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(containerGetFrame)
 
+#pragma region(containerRemoveAll)
 SJME_NVM_MLE_FUNCTION_DECL(containerRemoveAll)
 {
 	sjme_errorCode error;
@@ -399,7 +404,9 @@ SJME_NVM_MLE_FUNCTION_DECL(containerRemoveAll)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(containerRemoveAll)
 
+#pragma region(containerSetBounds)
 SJME_NVM_MLE_FUNCTION_DECL(containerSetBounds)
 {
 	sjme_errorCode error;
@@ -441,6 +448,7 @@ SJME_NVM_MLE_FUNCTION_DECL(containerSetBounds)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(containerSetBounds)
 
 #pragma endregion(container)
 #pragma region(event)
@@ -549,6 +557,7 @@ static sjme_errorCode sjme_nvm_mle_scritchUiLoopExecuteDispatch(
 	return SJME_ERROR_NONE;
 }
 
+#pragma region(loopExecute)
 SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
 {
 	sjme_scritchui scritchUi;
@@ -560,7 +569,9 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecute)
 	return sjme_nvm_mle_scritchUiLoopExecuteDispatch(inFrame, argV,
 		scritchUi, scritchUi->api->loopExecute);
 }
+#pragma endregion(loopExecute)
 
+#pragma region(loopExecuteLater)
 SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
 {
 	sjme_scritchui scritchUi;
@@ -572,10 +583,12 @@ SJME_NVM_MLE_FUNCTION_DECL(loopExecuteLater)
 	return sjme_nvm_mle_scritchUiLoopExecuteDispatch(inFrame, argV,
 		scritchUi, scritchUi->api->loopExecuteLater);
 }
+#pragma endregion(loopExecuteLater)
 
 #pragma endregion(event)
 #pragma region(label)
 
+#pragma region(labelSetString)
 SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
 {
 	sjme_errorCode error;
@@ -624,10 +637,12 @@ SJME_NVM_MLE_FUNCTION_DECL(labelSetString)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(labelSetString)
 
 #pragma endregion(label)
 #pragma region(list)
 
+#pragma region(listNew)
 SJME_NVM_MLE_FUNCTION_DECL(listNew)
 {
 	sjme_errorCode error;
@@ -678,10 +693,12 @@ fail_scritchNew:
 		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
 	return sjme_error_default(error);
 }
+#pragma endregion(listNew)
 
 #pragma endregion(list)
 #pragma region(menu)
 
+#pragma region(menuBarNew)
 SJME_NVM_MLE_FUNCTION_DECL(menuBarNew)
 {
 	sjme_errorCode error;
@@ -727,7 +744,9 @@ fail_scritchNew:
 		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
 	return sjme_error_default(error);
 }
+#pragma endregion(menuBarNew)
 
+#pragma region(menuInsert)
 SJME_NVM_MLE_FUNCTION_DECL(menuInsert)
 {
 	sjme_errorCode error;
@@ -767,7 +786,9 @@ SJME_NVM_MLE_FUNCTION_DECL(menuInsert)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(menuInsert)
 
+#pragma region(menuItemNew)
 SJME_NVM_MLE_FUNCTION_DECL(menuItemNew)
 {
 	sjme_errorCode error;
@@ -813,7 +834,9 @@ fail_scritchNew:
 		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
 	return sjme_error_default(error);
 }
+#pragma endregion(menuItemNew)
 
+#pragma region(menuItemSetKey)
 SJME_NVM_MLE_FUNCTION_DECL(menuItemSetKey)
 {
 	sjme_errorCode error;
@@ -848,7 +871,9 @@ SJME_NVM_MLE_FUNCTION_DECL(menuItemSetKey)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(menuItemSetKey)
 
+#pragma region(menuNew)
 SJME_NVM_MLE_FUNCTION_DECL(menuNew)
 {
 	sjme_errorCode error;
@@ -894,7 +919,9 @@ fail_scritchNew:
 		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
 	return sjme_error_default(error);
 }
+#pragma endregion(menuNew)
 
+#pragma region(menuRemoveAll)
 SJME_NVM_MLE_FUNCTION_DECL(menuRemoveAll)
 {
 	sjme_errorCode error;
@@ -926,10 +953,12 @@ SJME_NVM_MLE_FUNCTION_DECL(menuRemoveAll)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(menuRemoveAll)
 
 #pragma endregion(menu)
 #pragma region(panel)
 
+#pragma region(panelNew)
 SJME_NVM_MLE_FUNCTION_DECL(panelNew)
 {
 	sjme_errorCode error;
@@ -975,10 +1004,12 @@ fail_scritchNew:
 		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
 	return sjme_error_default(error);
 }
+#pragma endregion(panelNew)
 
 #pragma endregion(panel)
 #pragma region(scrollPanel)
 
+#pragma region(scrollPanelNew)
 SJME_NVM_MLE_FUNCTION_DECL(scrollPanelNew)
 {
 	sjme_errorCode error;
@@ -1024,6 +1055,7 @@ fail_scritchNew:
 		sjme_closeable_close(SJME_AS_CLOSEABLE(ui));
 	return sjme_error_default(error);
 }
+#pragma endregion(scrollPanelNew)
 
 #pragma endregion(scrollPanel)
 #pragma region(view)
@@ -1133,6 +1165,7 @@ static sjme_errorCode sjme_nvm_mle_scritchUiViewWrapper(
 #undef NUM_ARGS
 }
 
+#pragma region(viewGetView)
 SJME_NVM_MLE_FUNCTION_DECL(viewGetView)
 {
 	sjme_errorCode error;
@@ -1180,7 +1213,9 @@ SJME_NVM_MLE_FUNCTION_DECL(viewGetView)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(viewGetView)
 
+#pragma region(viewSetArea)
 SJME_NVM_MLE_FUNCTION_DECL(viewSetArea)
 {
 	sjme_errorCode error;
@@ -1218,7 +1253,9 @@ SJME_NVM_MLE_FUNCTION_DECL(viewSetArea)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(viewSetArea)
 
+#pragma region(viewSetView)
 SJME_NVM_MLE_FUNCTION_DECL(viewSetView)
 {
 	sjme_errorCode error;
@@ -1256,7 +1293,9 @@ SJME_NVM_MLE_FUNCTION_DECL(viewSetView)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(viewSetView)
 
+#pragma region(viewSetSizeSuggestListener)
 SJME_NVM_MLE_FUNCTION_DECL(viewSetSizeSuggestListener)
 {
 	sjme_scritchui scritchUi;
@@ -1290,7 +1329,9 @@ SJME_NVM_MLE_FUNCTION_DECL(viewSetSizeSuggestListener)
 			sjme_nvm_mle_scritchUiSizeSuggestWrapper,
 		SJME_NVM_COMMON_SCRITCH_UI_TYPE_SIZE_SUGGEST_LISTENER);
 }
+#pragma endregion(viewSetSizeSuggestListener)
 
+#pragma region(viewSetViewListener)
 SJME_NVM_MLE_FUNCTION_DECL(viewSetViewListener)
 {
 	sjme_scritchui scritchUi;
@@ -1324,6 +1365,7 @@ SJME_NVM_MLE_FUNCTION_DECL(viewSetViewListener)
 			sjme_nvm_mle_scritchUiViewWrapper,
 		SJME_NVM_COMMON_SCRITCH_UI_TYPE_VIEW_LISTENER);
 }
+#pragma endregion(viewSetViewListener)
 
 #pragma endregion(view)
 #pragma region(proxyHandler)

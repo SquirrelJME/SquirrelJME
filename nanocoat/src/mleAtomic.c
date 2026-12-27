@@ -16,6 +16,7 @@
 	#define SJME_NVM_MLE_SHELF AtomicShelf
 #pragma endregion(mleInfo)
 
+#pragma region(gcLock)
 SJME_NVM_MLE_FUNCTION_DECL(gcLock)
 {
 	/* NanoCoat does not have a GC, everything is reference counted. */
@@ -23,13 +24,17 @@ SJME_NVM_MLE_FUNCTION_DECL(gcLock)
 	argR->v.i = INT32_C(0x53716B21);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(gcLock)
 
+#pragma region(gcUnlock)
 SJME_NVM_MLE_FUNCTION_DECL(gcUnlock)
 {
 	/* NanoCoat does not have a GC, everything is reference counted. */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(gcUnlock)
 
+#pragma region(spinLock)
 SJME_NVM_MLE_FUNCTION_DECL(spinLock)
 {
 	sjme_errorCode error;
@@ -68,7 +73,9 @@ SJME_NVM_MLE_FUNCTION_DECL(spinLock)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(spinLock)
 
+#pragma region(tick)
 SJME_NVM_MLE_FUNCTION_DECL(tick)
 {
 	sjme_nvm_task inTask;
@@ -84,6 +91,7 @@ SJME_NVM_MLE_FUNCTION_DECL(tick)
 		&inTask->globals.atomicTick, 1) + 1;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(tick)
 
 SJME_NVM_MLE_SHELF_DECLARE(AtomicShelf) =
 {

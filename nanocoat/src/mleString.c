@@ -17,6 +17,7 @@
 	#define SJME_NVM_MLE_SHELF StringShelf
 #pragma endregion(mleInfo)
 
+#pragma region(stringCharAt)
 SJME_NVM_MLE_FUNCTION_DECL(stringCharAt)
 {
 	sjme_errorCode error;
@@ -53,7 +54,9 @@ SJME_NVM_MLE_FUNCTION_DECL(stringCharAt)
 	argR->v.i = ((sjme_jint)result) & INT32_C(0xFFFF);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(stringCharAt)
 
+#pragma region(stringEquals)
 SJME_NVM_MLE_FUNCTION_DECL(stringEquals)
 {
 	sjme_jstring a, b;
@@ -77,7 +80,9 @@ SJME_NVM_MLE_FUNCTION_DECL(stringEquals)
 	argR->v.i = (sjme_charSeq_equalsR(seqA, seqB) ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(stringEquals)
 
+#pragma region(stringHash)
 SJME_NVM_MLE_FUNCTION_DECL(stringHash)
 {
 	sjme_jstring string;
@@ -98,7 +103,9 @@ SJME_NVM_MLE_FUNCTION_DECL(stringHash)
 	argR->v.i = sjme_charSeq_hashR(seq);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(stringHash)
 
+#pragma region(stringInitchars)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringInit, chars)
 {
 	sjme_errorCode error;
@@ -175,25 +182,33 @@ fail_checkBound:
 	/* Some other error? */
 	return sjme_error_vmError(inFrame, error);
 }
+#pragma endregion(stringInitchars)
 
+#pragma region(stringInitemptyOrThis)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringInit, emptyOrThis)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(stringInitemptyOrThis)
 
+#pragma region(stringInitstring)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringInit, string)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(stringInitstring)
 
+#pragma region(stringIsIntern)
 SJME_NVM_MLE_FUNCTION_DECL(stringIsIntern)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(stringIsIntern)
 
+#pragma region(stringLength)
 SJME_NVM_MLE_FUNCTION_DECL(stringLength)
 {
 	sjme_errorCode error;
@@ -222,7 +237,9 @@ SJME_NVM_MLE_FUNCTION_DECL(stringLength)
 	argR->v.i = result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(stringLength)
 
+#pragma region(stringToChar)
 SJME_NVM_MLE_FUNCTION_DECL(stringToChar)
 {
 	sjme_errorCode error;
@@ -292,7 +309,9 @@ fail_arrayCheck:
 	/* Some other error? */
 	return sjme_error_vmError(inFrame, error);
 }
+#pragma endregion(stringToChar)
 
+#pragma region(stringValueOfchars)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringValueOf, chars)
 {
 	sjme_errorCode error;
@@ -343,7 +362,9 @@ fail_arrayCheck:
 	/* Some other error? */
 	return sjme_error_vmError(inFrame, error);
 }
+#pragma endregion(stringValueOfchars)
 
+#pragma region(stringValueOfstring)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(stringValueOf, string)
 {
 	sjme_errorCode error;
@@ -377,6 +398,7 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(stringValueOf, string)
 	argR->v.l = (sjme_jobject)result;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(stringValueOfstring)
 
 SJME_NVM_MLE_SHELF_DECLARE(StringShelf) =
 {

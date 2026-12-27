@@ -65,54 +65,71 @@ static sjme_errorCode sjme_test_makeArrayPrimitive(
 	return SJME_ERROR_NONE;
 }
 
+#pragma region(makeArrayByte)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayByte)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_BOOLEAN, argR, argC, argV);
 }
+#pragma endregion(makeArrayByte)
 
+#pragma region(makeArrayChar)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayChar)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_CHARACTER, argR, argC, argV);
 }
+#pragma endregion(makeArrayChar)
 
+#pragma region(makeArrayDouble)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayDouble)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_DOUBLE, argR, argC, argV);
 }
+#pragma endregion(makeArrayDouble)
 
+#pragma region(makeArrayFloat)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayFloat)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_FLOAT, argR, argC, argV);
 }
+#pragma endregion(makeArrayFloat)
 
+#pragma region(makeArrayInt)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayInt)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_INTEGER, argR, argC, argV);
 }
+#pragma endregion(makeArrayInt)
 
+#pragma region(makeArrayLong)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayLong)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_LONG, argR, argC, argV);
 }
+#pragma endregion(makeArrayLong)
 
+#pragma region(makeArrayShort)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayShort)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_SHORT, argR, argC, argV);
 }
+#pragma endregion(makeArrayShort)
 
+#pragma region(makeArrayBoolean)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayBoolean)
 {
 	return sjme_test_makeArrayPrimitive(inFrame,
 		SJME_BASIC_TYPE_ID_BOOLEAN, argR, argC, argV);
 }
+#pragma endregion(makeArrayBoolean)
 
+#pragma region(makeArrayNull)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayNull)
 {
 	/* Just return null. */
@@ -120,7 +137,9 @@ SJME_NVM_MLE_FUNCTION_DECL(makeArrayNull)
 	argR->v.l = NULL;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(makeArrayNull)
 
+#pragma region(makeArrayString)
 SJME_NVM_MLE_FUNCTION_DECL(makeArrayString)
 {
 #define BUF_SIZE 32
@@ -184,7 +203,9 @@ fail_allocArray:
 	return sjme_error_vmError(inFrame, error);
 #undef BUF_SIZE
 }
+#pragma endregion(makeArrayString)
 
+#pragma region(resultprimitive)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(result, primitive)
 {
 	sjme_test_nano_result* result;
@@ -206,7 +227,9 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(result, primitive)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(resultprimitive)
 
+#pragma region(resultstring)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(result, string)
 {
 	sjme_errorCode error;
@@ -241,13 +264,17 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(result, string)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(resultstring)
 
+#pragma region(resultprimitives)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(result, primitives)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(resultprimitives)
 
+#pragma region(resultstrings)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(result, strings)
 {
 	sjme_errorCode error;
@@ -330,7 +357,9 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(result, strings)
 	return SJME_ERROR_NONE;
 #endif
 }
+#pragma endregion(resultstrings)
 
+#pragma region(resultvoid)
 SJME_NVM_MLE_FUNCTION_DECL_ALT(result, void)
 {
 	sjme_test_nano_result* result;
@@ -351,6 +380,7 @@ SJME_NVM_MLE_FUNCTION_DECL_ALT(result, void)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(resultvoid)
 
 SJME_NVM_MLE_SHELF_DECLARE(NanoShelf) =
 {

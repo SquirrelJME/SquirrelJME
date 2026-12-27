@@ -19,6 +19,7 @@
 	#define SJME_NVM_MLE_SHELF RuntimeShelf
 #pragma endregion(mleInfo)
 
+#pragma region(byteOrder)
 SJME_NVM_MLE_FUNCTION_DECL(byteOrder)
 {
 #if defined(SJME_CONFIG_HAS_LITTLE_ENDIAN)
@@ -31,13 +32,17 @@ SJME_NVM_MLE_FUNCTION_DECL(byteOrder)
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(byteOrder)
 
+#pragma region(currentTimeMillis)
 SJME_NVM_MLE_FUNCTION_DECL(currentTimeMillis)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(currentTimeMillis)
 
+#pragma region(encoding)
 SJME_NVM_MLE_FUNCTION_DECL(encoding)
 {
 	sjme_nvm inState;
@@ -53,7 +58,9 @@ SJME_NVM_MLE_FUNCTION_DECL(encoding)
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(encoding)
 
+#pragma region(exit)
 SJME_NVM_MLE_FUNCTION_DECL(exit)
 {
 	sjme_nvm_task inTask;
@@ -75,13 +82,17 @@ SJME_NVM_MLE_FUNCTION_DECL(exit)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(exit)
 
+#pragma region(garbageCollect)
 SJME_NVM_MLE_FUNCTION_DECL(garbageCollect)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(garbageCollect)
 
+#pragma region(lineEnding)
 SJME_NVM_MLE_FUNCTION_DECL(lineEnding)
 {
 	const sjme_nal* nal;
@@ -97,7 +108,9 @@ SJME_NVM_MLE_FUNCTION_DECL(lineEnding)
 
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(lineEnding)
 
+#pragma region(locale)
 SJME_NVM_MLE_FUNCTION_DECL(locale)
 {
 	sjme_nvm inState;
@@ -113,7 +126,9 @@ SJME_NVM_MLE_FUNCTION_DECL(locale)
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(locale)
 
+#pragma region(memoryProfile)
 SJME_NVM_MLE_FUNCTION_DECL(memoryProfile)
 {
 	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
@@ -124,19 +139,25 @@ SJME_NVM_MLE_FUNCTION_DECL(memoryProfile)
 #endif
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(memoryProfile)
 
+#pragma region(nanoTime)
 SJME_NVM_MLE_FUNCTION_DECL(nanoTime)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(nanoTime)
 
+#pragma region(systemEnv)
 SJME_NVM_MLE_FUNCTION_DECL(systemEnv)
 {
 	sjme_todo("Impl?");
 	return sjme_error_notImplemented(0);
 }
+#pragma endregion(systemEnv)
 
+#pragma region(systemProperty)
 SJME_NVM_MLE_FUNCTION_DECL(systemProperty)
 {
 	sjme_errorCode error;
@@ -196,7 +217,9 @@ SJME_NVM_MLE_FUNCTION_DECL(systemProperty)
 	argR->v.l = NULL;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(systemProperty)
 
+#pragma region(vmDescription)
 SJME_NVM_MLE_FUNCTION_DECL(vmDescription)
 {
 	sjme_errorCode error;
@@ -348,7 +371,9 @@ SJME_NVM_MLE_FUNCTION_DECL(vmDescription)
 	argR->v.l = SJME_AS_JOBJECT(result);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmDescription)
 
+#pragma region(vmStatistic)
 SJME_NVM_MLE_FUNCTION_DECL(vmStatistic)
 {
 	sjme_errorCode error;
@@ -419,7 +444,9 @@ SJME_NVM_MLE_FUNCTION_DECL(vmStatistic)
 	argR->v.j = value;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmStatistic)
 
+#pragma region(vmType)
 SJME_NVM_MLE_FUNCTION_DECL(vmType)
 {
 	/* Always returns this constant value of NanoCoat. */
@@ -433,6 +460,7 @@ SJME_NVM_MLE_FUNCTION_DECL(vmType)
 
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(vmType)
 
 SJME_NVM_MLE_SHELF_DECLARE(RuntimeShelf) =
 {

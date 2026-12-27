@@ -212,6 +212,15 @@ modems in a way. No programmer, software engineer, nor software developer will
 be left behind not using AI, because at the end of the day, companies that
 sell products to humans want products made by humans.
 
+### Regarding Boilerplate
+
+SquirrelJME has a large number of boilerplate code in it. This was solved with
+a combination of shell scripts, singular Java programs, `grep`, `sed`, RegExp,
+LibreOffice Calc (formerly StarOffice then OpenOffice), multi-cursor editing
+mode (more than one cursor at a time), IDE templates, and other adhoc
+solutions. Boilerplate can also be solved by not writing the same code for
+a third time and having a common API for it.
+
 ## Developing for SquirrelJME
 
  * [building.mkd](building.mkd)

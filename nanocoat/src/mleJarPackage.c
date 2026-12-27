@@ -64,6 +64,7 @@ static sjme_errorCode sjme_nvm_mleFunc_librariesToArray(
 	return SJME_ERROR_NONE;
 }
 
+#pragma region(classPath)
 SJME_NVM_MLE_FUNCTION_DECL(classPath)
 {
 	sjme_errorCode error;
@@ -89,7 +90,9 @@ SJME_NVM_MLE_FUNCTION_DECL(classPath)
 	argR->v.l = SJME_AS_JOBJECT(result);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(classPath)
 
+#pragma region(equals)
 SJME_NVM_MLE_FUNCTION_DECL(equals)
 {
 	sjme_jbracketJarPackage a, b;
@@ -110,7 +113,9 @@ SJME_NVM_MLE_FUNCTION_DECL(equals)
 	argR->v.i = (a->library == b->library ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(equals)
 
+#pragma region(libraries)
 SJME_NVM_MLE_FUNCTION_DECL(libraries)
 {
 	sjme_errorCode error;
@@ -136,7 +141,9 @@ SJME_NVM_MLE_FUNCTION_DECL(libraries)
 	argR->v.l = SJME_AS_JOBJECT(result);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(libraries)
 
+#pragma region(libraryPath)
 SJME_NVM_MLE_FUNCTION_DECL(libraryPath)
 {
 	sjme_errorCode error;
@@ -188,7 +195,9 @@ SJME_NVM_MLE_FUNCTION_DECL(libraryPath)
 	argR->v.l = SJME_AS_JOBJECT(string);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(libraryPath)
 
+#pragma region(openResourcePipe)
 SJME_NVM_MLE_FUNCTION_DECL(openResourcePipe)
 {
 	sjme_errorCode error;
@@ -257,7 +266,9 @@ SJME_NVM_MLE_FUNCTION_DECL(openResourcePipe)
 	argR->v.l = SJME_AS_JOBJECT(result);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(openResourcePipe)
 
+#pragma region(prefixCode)
 SJME_NVM_MLE_FUNCTION_DECL(prefixCode)
 {
 	sjme_errorCode error;
@@ -316,7 +327,9 @@ SJME_NVM_MLE_FUNCTION_DECL(prefixCode)
 	argR->v.i = prefixCode;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(prefixCode)
 
+#pragma region(rawSize)
 SJME_NVM_MLE_FUNCTION_DECL(rawSize)
 {
 	sjme_errorCode error;
@@ -353,6 +366,7 @@ SJME_NVM_MLE_FUNCTION_DECL(rawSize)
 	argR->v.i = rawSize;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(rawSize)
 
 SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf) =
 {
@@ -365,11 +379,9 @@ SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf) =
 	SJME_NVM_MLE_DEFINE(libraries,
 		SJME_MD(SJME_MD_A(SJME_MD_BRACKET(JarPackage)), SJME_MDMP___NO_ARGS__),
 		SJME_MP(SJME_MP_L, SJME_MDMP___NO_ARGS__)),
-#if 0
 	SJME_NVM_MLE_DEFINE(libraryId,
-		SJME_MD(),
-		SJME_MP()),
-#endif
+		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(JarPackage)),
+		SJME_MP(SJME_MP_I, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(libraryPath,
 		SJME_MD(SJME_MD_STRING, SJME_MD_BRACKET(JarPackage)),
 		SJME_MP(SJME_MP_L, SJME_MP_L)),

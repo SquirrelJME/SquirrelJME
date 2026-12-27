@@ -16,6 +16,7 @@
 	#define SJME_NVM_MLE_SHELF TypeShelf
 #pragma endregion(mleInfo)
 
+#pragma region(binaryName)
 SJME_NVM_MLE_FUNCTION_DECL(binaryName)
 {
 	sjme_errorCode error;
@@ -37,7 +38,9 @@ SJME_NVM_MLE_FUNCTION_DECL(binaryName)
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(binaryName)
 
+#pragma region(binaryPackageName)
 SJME_NVM_MLE_FUNCTION_DECL(binaryPackageName)
 {
 	sjme_errorCode error;
@@ -59,7 +62,9 @@ SJME_NVM_MLE_FUNCTION_DECL(binaryPackageName)
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(binaryPackageName)
 
+#pragma region(classToType)
 SJME_NVM_MLE_FUNCTION_DECL(classToType)
 {
 	sjme_jclass inType;
@@ -74,7 +79,9 @@ SJME_NVM_MLE_FUNCTION_DECL(classToType)
 	argR->v.l = (sjme_jobject)inType;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(classToType)
 
+#pragma region(component)
 SJME_NVM_MLE_FUNCTION_DECL(component)
 {
 	sjme_jclass inType;
@@ -90,7 +97,9 @@ SJME_NVM_MLE_FUNCTION_DECL(component)
 		sjme_atomic_g(sjme_jclass, &inType->componentType));
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(component)
 
+#pragma region(findType)
 SJME_NVM_MLE_FUNCTION_DECL(findType)
 {
 	sjme_errorCode error;
@@ -153,7 +162,9 @@ SJME_NVM_MLE_FUNCTION_DECL(findType)
 	argR->v.l = SJME_AS_JOBJECT(foundClass);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(findType)
 
+#pragma region(initClass)
 SJME_NVM_MLE_FUNCTION_DECL(initClass)
 {
 	sjme_errorCode error;
@@ -173,7 +184,9 @@ SJME_NVM_MLE_FUNCTION_DECL(initClass)
 	argR->t = SJME_BASIC_TYPE_ID_VOID;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(initClass)
 
+#pragma region(inJar)
 SJME_NVM_MLE_FUNCTION_DECL(inJar)
 {
 	sjme_errorCode error;
@@ -204,7 +217,9 @@ SJME_NVM_MLE_FUNCTION_DECL(inJar)
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(inJar)
 
+#pragma region(interfaces)
 SJME_NVM_MLE_FUNCTION_DECL(interfaces)
 {
 	sjme_errorCode error;
@@ -243,7 +258,9 @@ SJME_NVM_MLE_FUNCTION_DECL(interfaces)
 	argR->v.l = SJME_AS_JOBJECT(result);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(interfaces)
 
+#pragma region(isArray)
 SJME_NVM_MLE_FUNCTION_DECL(isArray)
 {
 	sjme_jclass inType;
@@ -262,7 +279,9 @@ SJME_NVM_MLE_FUNCTION_DECL(isArray)
 	argR->v.i = ((info != NULL && info->isArray) ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(isArray)
 
+#pragma region(isAssignableFrom)
 SJME_NVM_MLE_FUNCTION_DECL(isAssignableFrom)
 {
 	sjme_errorCode error;
@@ -295,7 +314,9 @@ SJME_NVM_MLE_FUNCTION_DECL(isAssignableFrom)
 	/* Success! */
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(isAssignableFrom)
 
+#pragma region(isClassInit)
 SJME_NVM_MLE_FUNCTION_DECL(isClassInit)
 {
 	sjme_jclass inType;
@@ -311,7 +332,9 @@ SJME_NVM_MLE_FUNCTION_DECL(isClassInit)
 		&inType->isInitialized) == SJME_VM_CLASS_INIT_LOAD_DONE ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(isClassInit)
 
+#pragma region(isEnum)
 SJME_NVM_MLE_FUNCTION_DECL(isEnum)
 {
 	sjme_jclass inType;
@@ -331,7 +354,9 @@ SJME_NVM_MLE_FUNCTION_DECL(isEnum)
 		SJME_NVM_ACC_IS(info->flags, ENUM)) ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(isEnum)
 
+#pragma region(isInterface)
 SJME_NVM_MLE_FUNCTION_DECL(isInterface)
 {
 	sjme_jclass inType;
@@ -351,7 +376,9 @@ SJME_NVM_MLE_FUNCTION_DECL(isInterface)
 		SJME_NVM_ACC_IS(info->flags, INTERFACE)) ? 1 : 0);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(isInterface)
 
+#pragma region(isPrimitive)
 SJME_NVM_MLE_FUNCTION_DECL(isPrimitive)
 {
 	sjme_jclass inType;
@@ -366,7 +393,9 @@ SJME_NVM_MLE_FUNCTION_DECL(isPrimitive)
 	argR->v.i = (inType->typeId != SJME_JAVA_TYPE_ID_OBJECT);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(isPrimitive)
 
+#pragma region(objectType)
 SJME_NVM_MLE_FUNCTION_DECL(objectType)
 {
 	sjme_jobject object;
@@ -381,7 +410,9 @@ SJME_NVM_MLE_FUNCTION_DECL(objectType)
 	argR->v.l = SJME_AS_JOBJECT(sjme_atomic_g(sjme_jclass, &object->isClass));
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(objectType)
 
+#pragma region(runtimeName)
 SJME_NVM_MLE_FUNCTION_DECL(runtimeName)
 {
 	sjme_errorCode error;
@@ -405,7 +436,9 @@ SJME_NVM_MLE_FUNCTION_DECL(runtimeName)
 	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(runtimeName)
 
+#pragma region(superClass)
 SJME_NVM_MLE_FUNCTION_DECL(superClass)
 {
 	sjme_jclass inType;
@@ -421,7 +454,9 @@ SJME_NVM_MLE_FUNCTION_DECL(superClass)
 		sjme_atomic_g(sjme_jclass, &inType->superClass));
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(superClass)
 
+#pragma region(typeOfBoolean)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfBoolean)
 {
 	/* Direct get of class type. */
@@ -430,7 +465,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfBoolean)
 		SJME_NVM_COMMON_PRIMITIVE_BOOLEAN);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfBoolean)
 
+#pragma region(typeOfByte)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfByte)
 {
 	/* Direct get of class type. */
@@ -439,7 +476,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfByte)
 		SJME_NVM_COMMON_PRIMITIVE_BYTE);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfByte)
 
+#pragma region(typeOfCharacter)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfCharacter)
 {
 	/* Direct get of class type. */
@@ -448,7 +487,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfCharacter)
 		SJME_NVM_COMMON_PRIMITIVE_CHARACTER);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfCharacter)
 
+#pragma region(typeOfFloat)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfFloat)
 {
 	/* Direct get of class type. */
@@ -457,7 +498,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfFloat)
 		SJME_NVM_COMMON_PRIMITIVE_FLOAT);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfFloat)
 
+#pragma region(typeOfDouble)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfDouble)
 {
 	/* Direct get of class type. */
@@ -466,7 +509,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfDouble)
 		SJME_NVM_COMMON_PRIMITIVE_DOUBLE);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfDouble)
 
+#pragma region(typeOfInteger)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfInteger)
 {
 	/* Direct get of class type. */
@@ -475,7 +520,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfInteger)
 		SJME_NVM_COMMON_PRIMITIVE_INTEGER);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfInteger)
 
+#pragma region(typeOfLong)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfLong)
 {
 	/* Direct get of class type. */
@@ -484,7 +531,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfLong)
 		SJME_NVM_COMMON_PRIMITIVE_LONG);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfLong)
 
+#pragma region(typeOfShort)
 SJME_NVM_MLE_FUNCTION_DECL(typeOfShort)
 {
 	/* Direct get of class type. */
@@ -493,7 +542,9 @@ SJME_NVM_MLE_FUNCTION_DECL(typeOfShort)
 		SJME_NVM_COMMON_PRIMITIVE_SHORT);
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeOfShort)
 
+#pragma region(typeToClass)
 SJME_NVM_MLE_FUNCTION_DECL(typeToClass)
 {
 	sjme_jobject inType;
@@ -508,6 +559,7 @@ SJME_NVM_MLE_FUNCTION_DECL(typeToClass)
 	argR->v.l = inType;
 	return SJME_ERROR_NONE;
 }
+#pragma endregion(typeToClass)
 
 SJME_NVM_MLE_SHELF_DECLARE(TypeShelf) =
 {
