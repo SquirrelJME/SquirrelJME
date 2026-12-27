@@ -160,6 +160,9 @@ WhitespaceSensitiveMacros:
   - SDU_VAR
   - SDU_VARP
   - sjme_error_is
+  - SJME_NVM_MLE_DEFINE
+  - SJME_MD
+  - SJME_MP
 BitFieldColonSpacing: Both
 MaxEmptyLinesToKeep: 3
 IndentPPDirectives: Leave

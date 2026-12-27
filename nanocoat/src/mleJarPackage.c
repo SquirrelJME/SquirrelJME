@@ -205,6 +205,14 @@ SJME_NVM_MLE_FUNCTION_DECL(libraryPath)
 }
 #pragma endregion(libraryPath)
 
+#pragma region(list)
+SJME_NVM_MLE_FUNCTION_DECL(list)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(list)
+
 #pragma region(openResourcePipe)
 SJME_NVM_MLE_FUNCTION_DECL(openResourcePipe)
 {
@@ -337,6 +345,14 @@ SJME_NVM_MLE_FUNCTION_DECL(prefixCode)
 }
 #pragma endregion(prefixCode)
 
+#pragma region(rawData)
+SJME_NVM_MLE_FUNCTION_DECL(rawData)
+{
+	sjme_todo("Impl?");
+	return sjme_error_notImplemented(0);
+}
+#pragma endregion(rawData)
+
 #pragma region(rawSize)
 SJME_NVM_MLE_FUNCTION_DECL(rawSize)
 {
@@ -379,13 +395,16 @@ SJME_NVM_MLE_FUNCTION_DECL(rawSize)
 SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf) =
 {
 	SJME_NVM_MLE_DEFINE(classPath,
-		SJME_MD(SJME_MD_A(SJME_MD_BRACKET(JarPackage)), SJME_MDMP___NO_ARGS__),
+		SJME_MD(SJME_MD_A(SJME_MD_BRACKET(JarPackage)), 
+			SJME_MDMP___NO_ARGS__),
 		SJME_MP(SJME_MP_L, SJME_MDMP___NO_ARGS__)),
 	SJME_NVM_MLE_DEFINE(equals,
-		SJME_MD(SJME_MD_Z, SJME_MD_BRACKET(JarPackage) SJME_MD_BRACKET(JarPackage)),
+		SJME_MD(SJME_MD_Z, SJME_MD_BRACKET(JarPackage) 
+			SJME_MD_BRACKET(JarPackage)),
 		SJME_MP(SJME_MP_I, SJME_MP_I SJME_MP_I)),
 	SJME_NVM_MLE_DEFINE(libraries,
-		SJME_MD(SJME_MD_A(SJME_MD_BRACKET(JarPackage)), SJME_MDMP___NO_ARGS__),
+		SJME_MD(SJME_MD_A(SJME_MD_BRACKET(JarPackage)), 
+			SJME_MDMP___NO_ARGS__),
 		SJME_MP(SJME_MP_L, SJME_MDMP___NO_ARGS__)),
 	SJME_NVM_MLE_DEFINE(libraryId,
 		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(JarPackage)),
@@ -393,22 +412,28 @@ SJME_NVM_MLE_SHELF_DECLARE(JarPackageShelf) =
 	SJME_NVM_MLE_DEFINE(libraryPath,
 		SJME_MD(SJME_MD_STRING, SJME_MD_BRACKET(JarPackage)),
 		SJME_MP(SJME_MP_L, SJME_MP_L)),
-#if 0
 	SJME_NVM_MLE_DEFINE(list,
-		SJME_MD(),
-		SJME_MP()),
-#endif
+		SJME_MD(SJME_MD_A(SJME_MD_STRING), SJME_MD_BRACKET(JarPackage)),
+		SJME_MP(SJME_MP_L, SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(openResourcePipe,
-		SJME_MD(SJME_MD_BRACKET(Pipe), SJME_MD_BRACKET(JarPackage) SJME_MD_STRING),
+		SJME_MD(SJME_MD_BRACKET(Pipe), SJME_MD_BRACKET(JarPackage) 
+			SJME_MD_STRING),
 		SJME_MP(SJME_MP_L, SJME_MP_L SJME_MP_L)),
 	SJME_NVM_MLE_DEFINE(prefixCode,
 		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(JarPackage)),
 		SJME_MP(SJME_MP_I, SJME_MP_L)),
-#if 0
 	SJME_NVM_MLE_DEFINE(rawData,
-		SJME_MD(),
-		SJME_MP()),
-#endif
+		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(JarPackage)
+			SJME_MD_I 
+			SJME_MD_A(SJME_MD_B) 
+			SJME_MD_I
+			SJME_MD_I),
+		SJME_MP(SJME_MP_L,
+			SJME_MP_L
+			SJME_MP_I
+			SJME_MP_L
+			SJME_MP_I
+			SJME_MP_I)),
 	SJME_NVM_MLE_DEFINE(rawSize,
 		SJME_MD(SJME_MD_I, SJME_MD_BRACKET(JarPackage)),
 		SJME_MP(SJME_MP_I, SJME_MP_L)),
