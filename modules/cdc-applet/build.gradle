@@ -6,13 +6,13 @@ plugins
 }
 
 version = "1.8.$squirreljmeVMVersion"
-description = "Reserved for CDC Applets."
+description = "Reserved for Java Applets."
 
 squirreljme
 {
 	javaDocErrorCode = "ZE"
 	swmType = JavaMEMidletType.API
-	swmName = "Connected Device Configuration (Applets)"
+	swmName = "Applets"
 	swmVendor = "Stephanie Gawroriski"
 }
 

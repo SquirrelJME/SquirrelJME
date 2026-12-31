@@ -186,6 +186,9 @@ sjme_errorCode sjme_nvm_vmMethod_idByNameType(
 	sjme_list(sjme_jmethodID)* methods;
 	sjme_jmethodID method;
 	sjme_jint wantHash;
+	sjme_nvm_class_info info;
+	sjme_list(sjme_atomic(sjme_jclass_phantom))* isClasses;
+	sjme_jclass subClass;
 	
 	if (inClass == NULL || contextThread == NULL || inName == NULL ||
 		inType == NULL || outID == NULL)
@@ -241,7 +244,72 @@ sjme_errorCode sjme_nvm_vmMethod_idByNameType(
 			return SJME_ERROR_NONE;
 		}
 	}
+	
+	/* Not found, do not look for static methods found in interfaces. */
+	if (instanceType == SJME_NVM_CLASS_MEMBER_STATIC)
+		goto skip_static;
+	
+	/* Since this was not found, we need the info. */
+	/* Note that if there is no actual info, then this is a purely virtual */
+	/* class. */
+	info = sjme_atomic_g(sjme_nvm_class_info, &inClass->info);
+	if (info == NULL)
+		goto skip_noInfo;
+	
+	/* If this class is abstract, it is possible that this is implements an */
+	/* interface which has the method, while this abstract class itself */
+	/* does not. That is, it is purely an interface method. */
+	/* Do not consider interfaces for this call however, as they only */
+	/* obtain their declared methods. */
+	if (SJME_NVM_ACC_IS(info->flags, ABSTRACT) &&
+		!SJME_NVM_ACC_IS(info->flags, INTERFACE))
+	{
+		/* Obtain all the possible classes this implements. */
+		isClasses = NULL;
+		if (sjme_error_is(error = sjme_nvm_vmClass_isClasses(contextThread,
+			inClass, &isClasses)))
+			return sjme_error_default(error);
+		
+		/* Go through every implemented class. */
+		for (i = 0, n = isClasses->length; i < n; i++)
+		{
+			/* Ignore blank slots. */
+			subClass = sjme_atomic_g(sjme_jclass, &isClasses->elements[i]);
+			if (subClass == NULL)
+				continue;
+			
+			/* Ignore classes with no info. */
+			info = sjme_atomic_g(sjme_nvm_class_info, &subClass->info);
+			if (info == NULL)
+				continue;
+			
+			/* Only consider interfaces. */
+			if (!SJME_NVM_ACC_IS(info->flags, INTERFACE))
+				continue;
+			
+			/* Does this interface have this method? */
+			method = NULL;
+			if (sjme_error_is(error = sjme_nvm_vmMethod_idByNameType(
+				subClass, contextThread, instanceType,
+				SJME_JNI_FALSE, inName, inType, &method)) ||
+				method == NULL)
+			{
+				/* Some other error? */
+				if (error != SJME_ERROR_NO_METHOD)
+					return sjme_error_default(error);
+				
+				/* Not here. */
+				continue;
+			}
+			
+			/* Consider this the selected method. */
+			*outID = method;
+			return SJME_ERROR_NONE;
+		}
+	}
 
+skip_noInfo:
+skip_static:
 	/* Not found. */
 	if (!required)
 		return SJME_ERROR_NO_METHOD;
