@@ -439,7 +439,7 @@ SJME_NVM_BYTECODE_SLOW(InvokeInterface)
 	/* Read in the reference. */
 	memset(&depthRef, 0, sizeof(depthRef));
 	if (sjme_error_is(error = sjme_nvm_task_frameStackTop(inFrame, depth - 1,
-		&depthRef, NULL)))
+		SJME_JNI_TRUE, &depthRef, NULL)))
 		return sjme_error_vmError(inFrame, error);
 
 	/* It must be an object type. */
@@ -555,7 +555,7 @@ SJME_NVM_BYTECODE_SLOW(InvokeSpecial)
 	/* Read in the reference. */
 	memset(&rawOnThis, 0, sizeof(rawOnThis));
 	if (sjme_error_is(error = sjme_nvm_task_frameStackTop(inFrame,
-		entry->member.staticArgSlots,
+		entry->member.staticArgSlots, SJME_JNI_TRUE,
 		&rawOnThis, NULL)))
 		return sjme_error_vmError(inFrame, error);
 

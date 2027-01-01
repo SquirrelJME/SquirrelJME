@@ -150,7 +150,8 @@ sjme_errorCode sjme_nvm_task_frameHandler(
 	sjme_attrInNotNull sjme_nvm_frame inFrame,
 	sjme_attrInNotNull sjme_jobject tossed,
 	sjme_attrInOutNotNull sjme_jboolean* handled,
-	sjme_attrInOutNotNull sjme_nvm_byteCode_pcNew* pcNew)
+	sjme_attrInOutNotNull sjme_nvm_byteCode_pcNew* pcNew,
+	sjme_attrInOutNullable sjme_nvm_frame_gcCommit* commit)
 {
 	sjme_errorCode error;
 	sjme_list(sjme_nvm_class_exceptionHandler)* handlers;
@@ -159,8 +160,10 @@ sjme_errorCode sjme_nvm_task_frameHandler(
 	sjme_nvm_vmClass_loader loader;
 	sjme_jclass checkClass, tossedClass;
 	sjme_jint i, n, pc;
+	sjme_jvalueTyped push;
 
-	if (inFrame == NULL || tossed == NULL || handled == NULL || pcNew == NULL)
+	if (inFrame == NULL || tossed == NULL || handled == NULL ||
+		pcNew == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 
 	/* Are there no exceptions to actually handle? */
@@ -210,6 +213,25 @@ sjme_errorCode sjme_nvm_task_frameHandler(
 			pcNew->type = SJME_NVM_BYTECODE_PC_ABSOLUTE;
 			pcNew->popFrame = SJME_JNI_FALSE;
 			pcNew->adjust = handler->handlerPc;
+			
+			/* Clear the stack. */
+			if (sjme_error_is(error = sjme_nvm_task_frameStackClear(
+				inFrame, commit)))
+				return sjme_error_vmError(inFrame, error);
+
+			/* Push the exception to the stack. */
+			memset(&push, 0, sizeof(push));
+			push.t = SJME_JAVA_TYPE_ID_OBJECT;
+			push.v.l = tossed;
+			if (sjme_error_is(error = sjme_nvm_task_frameStackPush(
+				inFrame, commit, &push)))
+				return sjme_error_vmError(inFrame, error);
+				
+			/* Commit GC, if passed. */
+			if (commit != NULL)
+				if (sjme_error_is(error = sjme_nvm_task_frameCommit(
+					inFrame, commit)))
+					return sjme_error_vmError(inFrame, error);
 
 			/* Success! */
 			return SJME_ERROR_NONE;
@@ -500,7 +522,7 @@ sjme_errorCode sjme_nvm_task_frameStackClear(
 		/* Peek top value. */
 		memset(&temp, 0, sizeof(temp));
 		if (sjme_error_is(error = sjme_nvm_task_frameStackTop(inFrame,
-			0, &temp, NULL)))
+			0, SJME_JNI_FALSE, &temp, NULL)))
 			return sjme_error_vmError(inFrame, error);
 
 		/* Pop it. */
@@ -524,7 +546,7 @@ sjme_errorCode sjme_nvm_task_frameStackPeek(
 	/* Peek top value. */
 	memset(&temp, 0, sizeof(temp));
 	if (sjme_error_is(error = sjme_nvm_task_frameStackTop(inFrame,
-		0, &temp, NULL)))
+		0, SJME_JNI_FALSE, &temp, NULL)))
 		return sjme_error_vmError(inFrame, error);
 
 	/* Must be the same type. */
@@ -565,7 +587,7 @@ sjme_errorCode sjme_nvm_task_frameStackPop(
 	memset(&temp, 0, sizeof(temp));
 	memset(&info, 0, sizeof(info));
 	if (sjme_error_is(error = sjme_nvm_task_frameStackTop(inFrame,
-		0, &temp, &info)))
+		0, SJME_JNI_FALSE, &temp, &info)))
 		return sjme_error_vmError(inFrame, error);
 
 	/* Must be the same type. */
@@ -748,6 +770,7 @@ sjme_errorCode sjme_nvm_task_frameStackPushStringP(
 sjme_errorCode sjme_nvm_task_frameStackTop(
 	sjme_attrInNotNull sjme_nvm_frame inFrame,
 	sjme_attrInPositive sjme_jint depth,
+	sjme_attrInValue sjme_jboolean bySlots,
 	sjme_attrOutNotNull sjme_jvalueTyped* outValue,
 	sjme_attrOutNullable sjme_nvm_store_slotInfo* outInfo)
 {
@@ -784,8 +807,8 @@ sjme_errorCode sjme_nvm_task_frameStackTop(
 			desiredAt, SJME_NVM_STORE_SLOT_TYPE_STACK)))
 			return sjme_error_default(error);
 
-		/* Skip wide. */
-		if (info.type == SJME_NVM_STORE_SLOT_MARKER_WIDE)
+		/* Skip wide, but only if going by type and not by slot. */
+		if (!bySlots && info.type == SJME_NVM_STORE_SLOT_MARKER_WIDE)
 			desiredAt--;
 	}
 
@@ -797,6 +820,10 @@ sjme_errorCode sjme_nvm_task_frameStackTop(
 		SJME_NVM_STORE_READ,
 		SJME_NUM_JAVA_TYPE_IDS)))
 		return sjme_error_default(error);
+	
+	/* If going by slot, we cannot read a wide marker. */
+	if (bySlots && info.type == SJME_NVM_STORE_SLOT_MARKER_WIDE)
+		return SJME_ERROR_STACK_INVALID_READ;
 
 	/* Read out the value. */
 	if (sjme_error_is(error = sjme_nvm_vmField_cisGet(info.storage, info.type,

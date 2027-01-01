@@ -1281,21 +1281,24 @@ sjme_errorCode sjme_nvm_task_frameEmitE(
 	...) sjme_attrFormatOuter(3, 4);
 	
 /**
- * Locates the exception handler to use for exceptions.
+ * Locates the exception handler to use for exceptions, if one is found then
+ * the stack is cleared nad the exception is placed onto the stack.
  * 
  * @param inFrame The frame to find the handler for.
  * @param tossed The tossed throwable.
  * @param handled If this is handled.
  * @param pcNew The PC handler.
+ * @param commit The garbage collect commit.
  * @return Any resultant error, if any.
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
  * @since 2025/06/29
  */
 sjme_errorCode sjme_nvm_task_frameHandler(
 	sjme_attrInNotNull sjme_nvm_frame inFrame,
 	sjme_attrInNotNull sjme_jobject tossed,
 	sjme_attrInOutNotNull sjme_jboolean* handled,
-	sjme_attrInOutNotNull sjme_nvm_byteCode_pcNew* pcNew);
+	sjme_attrInOutNotNull sjme_nvm_byteCode_pcNew* pcNew,
+	sjme_attrInOutNullable sjme_nvm_frame_gcCommit* commit);
 
 /**
  * Clears the entire set of locals for a frame.
@@ -1517,18 +1520,25 @@ sjme_errorCode sjme_nvm_task_frameStackPushStringP(
  * 
  * @param inFrame The frame to get the top of.
  * @param depth The depth from the stack top.
+ * @param bySlots If @link SJME_JNI_TRUE @endlink , then the depth will be
+ * by slots rather than by types, that is @c long and @c double count
+ * as @c 2 depth rather than @c 1 . Otherwise, this will go by type.
  * @param outValue The resultant value.
  * @param outInfo Optional copy of the found slot's storage information, this
  * may be @code NULL @endcode.
  * @return Any resultant error, if any.
- * @throws SJME_ERROR_INVALID_ARGUMENT ...?
- * @throws SJME_ERROR_NULL_ARGUMENTS ...?
- * @throws SJME_ERROR_STACK_UNDERFLOW ...?
+ * @throws SJME_ERROR_INVALID_ARGUMENT If the depth is negative.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @throws SJME_ERROR_STACK_INVALID_READ If depth is by slot and the resultant
+ * slot is a wide marker.
+ * @throws SJME_ERROR_STACK_UNDERFLOW If the depth goes past the bottom of the
+ * stack.
  * @since 2025/02/24
  */
 sjme_errorCode sjme_nvm_task_frameStackTop(
 	sjme_attrInNotNull sjme_nvm_frame inFrame,
 	sjme_attrInPositive sjme_jint depth,
+	sjme_attrInValue sjme_jboolean bySlots,
 	sjme_attrOutNotNull sjme_jvalueTyped* outValue,
 	sjme_attrOutNullable sjme_nvm_store_slotInfo* outInfo);
 

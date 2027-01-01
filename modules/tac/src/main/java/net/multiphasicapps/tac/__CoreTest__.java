@@ -141,7 +141,7 @@ abstract class __CoreTest__
 			int systemVmType = RuntimeShelf.vmType();
 			if (vmType == __CoreTest__._ANYCOAT &&
 				systemVmType != VMType.SPRINGCOAT &&
-				systemVmType != VMType.SUMMERCOAT)
+				systemVmType != VMType.NANOCOAT)
 				throw new UntestableException("BU0k " + vmType + " " +
 					systemVmType);
 			

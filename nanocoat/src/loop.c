@@ -66,9 +66,6 @@ typedef struct sjme_nvm_loopTickState
 	/** Is this an explicit thread? */
 	sjme_jboolean isExplicit;
 	
-	/** The pushed exception and/or return value. */
-	sjme_jvalueTyped push;
-	
 	/** The task this is in. */
 	sjme_nvm_task inTask;
 	
@@ -825,8 +822,10 @@ skip_thrown:
 			
 			/* Find exception handler to jump to. */
 			lts.handled = SJME_JNI_FALSE;
+			memset(&lts.commit, 0, sizeof(lts.commit));
 			if (sjme_error_is(error = sjme_nvm_task_frameHandler(
-				lts.currentFrame, lts.tossed, &lts.handled, &lts.pcNew)))
+				lts.currentFrame, lts.tossed, &lts.handled, &lts.pcNew,
+				&lts.commit)))
 				goto fail_any;
 
 			/* If handled, we need to prepare for the handler. */
@@ -839,34 +838,15 @@ skip_thrown:
 
 				/* Clear the tossed level. */
 				sjme_atomic_s(sjme_jint, &inThread->tossedLevel, -1);
-
-				/* Clear the stack. */
-				memset(&lts.commit, 0, sizeof(lts.commit));
-				if (sjme_error_is(error = sjme_nvm_task_frameStackClear(
-					lts.currentFrame, &lts.commit)))
-					goto fail_any;
-
-				/* Push the exception to the stack. */
-				memset(&lts.push, 0, sizeof(lts.push));
-				lts.push.t = SJME_JAVA_TYPE_ID_OBJECT;
-				lts.push.v.l = lts.tossed;
-				if (sjme_error_is(error = sjme_nvm_task_frameStackPush(
-					lts.currentFrame, &lts.commit, &lts.push)))
-					goto fail_any;
-
+				
 				/* Lower the count as it is now on the stack and will now be */
 				/* gone from tossed. */
 				if (sjme_error_is(error = sjme_nvm_instance_countDown(
 					lts.tossed)))
-					goto fail_any;
+					return sjme_error_vmError(lts.currentFrame, error);
 				
 				/* Clear tossed. */
 				lts.tossed = NULL;
-				
-				/* Commit GC. */
-				if (sjme_error_is(error = sjme_nvm_task_frameCommit(
-					lts.currentFrame, &lts.commit)))
-					return sjme_error_vmError(lts.currentFrame, error);
 			}
 
 			/* If not handled, pop the frame so we put the exception onto */
