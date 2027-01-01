@@ -677,8 +677,11 @@ typedef enum sjme_errorCode
 	/** Breakpoint hit. */
 	SJME_ERROR_BREAKPOINT = -209,
 	
+	/** String is not initialized. */
+	SJME_ERROR_STRING_NOT_INITIALIZED = -210,
+	
 	/** The number of error codes. */
-	SJME_NUM_ERROR_CODES = -210,
+	SJME_NUM_ERROR_CODES = -211,
 } sjme_errorCode;
 
 /**

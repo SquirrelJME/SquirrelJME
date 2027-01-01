@@ -91,6 +91,18 @@ sjme_errorCode sjme_nvm_instance_arrayCheckI(
 		requireType)))
 		return sjme_error_default(error);
 	
+	/* If the span is zero, then this is only an index check to see if it */
+	/* is valid. */
+	if (requireSpan == 0)
+	{
+		/* Index is purely out of bounds. */
+		if (requireIndex < 0 || requireIndex > inArray->e.length)
+			return SJME_ERROR_ARRAY_INDEX_OUT_OF_BOUNDS;
+		
+		/* This index is valid. */
+		return SJME_ERROR_NONE;
+	}
+	
 	/* Index overflow/underflow? */
 	if (requireIndex < 0 || requireSpan < 0 ||
 		(requireIndex + requireSpan) < 0)

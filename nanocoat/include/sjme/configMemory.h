@@ -81,6 +81,20 @@ extern "C"
 	#define SJME_DEBUG_BUF_SIZE 512
 #endif
 
+#if defined(SJME_CONFIG_HAS_SDCC)
+	/** Sufficient number of bytes to store an environment variable. */
+	#define SJME_BUF_SIZE_ENV 32 
+#elif defined(SJME_CONFIG_HAS_LOW_MEMORY)
+	/** Sufficient number of bytes to store an environment variable. */
+	#define SJME_BUF_SIZE_ENV 256
+#elif defined(SJME_CONFIG_HAS_OS_WINDOWS)
+	/** Sufficient number of bytes to store an environment variable. */
+	#define SJME_BUF_SIZE_ENV 2048
+#else
+	/** Sufficient number of bytes to store an environment variable. */
+	#define SJME_BUF_SIZE_ENV 4096
+#endif
+
 /* Note that SDCC runs on microcontrollers and is not that likely to use */
 /* a filesystem with such large paths or otherwise. */
 #if defined(SJME_CONFIG_HAS_SDCC)

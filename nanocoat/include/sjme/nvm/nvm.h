@@ -501,6 +501,17 @@ typedef struct sjme_nvm_stateGlobals
 	
 	/** Current snapshot state. */
 	sjme_atomic(sjme_nvm_snapshot) snapshot;
+	
+#if defined(SJME_CONFIG_HAS_JLONG_ATOMIC)
+	/** The number of instructions which have been executed. */
+	sjme_atomic(sjme_jlongNative) instructionClock;
+#else
+	/** The number of instructions which have been executed (high value). */
+	sjme_atomic(sjme_jint) instructionClockHi;
+	
+	/** The number of instructions which have been executed. */
+	sjme_atomic(sjme_int) instructionClock;
+#endif
 } sjme_nvm_stateGlobals;
 	
 struct sjme_nvm_stateBase

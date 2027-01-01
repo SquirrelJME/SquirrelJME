@@ -193,8 +193,8 @@ SJME_NVM_MLE_FUNCTION_DECL(pointJavaAddress)
 		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
 	
 	/* Directly get the requested value. */
-	argR->t = SJME_JAVA_TYPE_ID_LONG;
-	argR->v.j.full = trace->capture.lastPc;
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = trace->capture.lastPc;
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(pointJavaAddress)
@@ -211,8 +211,8 @@ SJME_NVM_MLE_FUNCTION_DECL(pointJavaOperation)
 		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
 	
 	/* Directly get the requested value. */
-	argR->t = SJME_JAVA_TYPE_ID_LONG;
-	argR->v.j.full = trace->capture.lastIv;
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = trace->capture.lastIv;
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(pointJavaOperation)
@@ -229,8 +229,8 @@ SJME_NVM_MLE_FUNCTION_DECL(pointLine)
 		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
 	
 	/* Directly get the requested value. */
-	argR->t = SJME_JAVA_TYPE_ID_LONG;
-	argR->v.j.full = trace->capture.sourceLine;
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = trace->capture.sourceLine;
 	return SJME_ERROR_NONE;
 }
 #pragma endregion(pointJavaLine)

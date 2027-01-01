@@ -579,12 +579,16 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 {
 	sjme_errorCode error, success;
 	sjme_nvm_loopTickState lts;
+	sjme_nvm inState;
 	
 	if (inThread == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 
 	if ((maxTics < -1 && maxTics != INT32_MIN) || minFrameLevel < -1)
 		return SJME_ERROR_INVALID_ARGUMENT;
+	
+	/* Recover state. */
+	inState = SJME_T_S(inThread);
 	
 	/* Reset the tick state. */
 	memset(&lts, 0, sizeof(lts));
@@ -734,6 +738,21 @@ sjme_errorCode sjme_nvm_loop_tickThread(
 			error = SJME_ERROR_INVALID_INSTRUCTION;
 			goto fail_any;
 		}
+		
+		/* Increment the global instruction clock. */
+		/* This is generally used to detect total stalls/deadlocks. */
+#if defined(SJME_CONFIG_HAS_JLONG_ATOMIC)
+		sjme_atomic_ga(sjme_jlongNative, 
+			&inState->globals.instructionClock, 1);
+#else
+		/* -1 is the highest unsigned integer value, hence if we are the one */
+		/* who incremented at this value then we know we are the one to */
+		/* overflow the clock. */
+		if (-1 == sjme_atomic_ga(sjme_jint,
+			&inState->globals.instructionClock, 1))
+			sjme_atomic_ga(sjme_jint, 
+				&inState->globals.instructionClockHi, 1);
+#endif
 
 		/* The instruction should be valid for the LUT. */
 		lts.lutFunc = (*lts.lut)[lts.iv];

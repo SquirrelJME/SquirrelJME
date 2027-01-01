@@ -8,6 +8,7 @@
 // -------------------------------------------------------------------------*/
 
 #include "sjme/config.h"
+#include "sjme/softLong.h"
 #include "sjme/intern/nal.h"
 #include "sjme/nvm/cleanup.h"
 #include "sjme/nvm/misc.h"
@@ -45,16 +46,51 @@ SJME_NVM_MLE_FUNCTION_DECL(byteOrder)
 #pragma region(compatibilityId)
 SJME_NVM_MLE_FUNCTION_DECL(compatibilityId)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	/* Currently all compatibility flags are zero. */
+	argR->t = SJME_JAVA_TYPE_ID_INTEGER;
+	argR->v.i = 0;
+	return SJME_ERROR_NONE;
 }
 #pragma endregion(compatibilityId)
 
 #pragma region(currentTimeMillis)
+SJME_NVM_MLE_FUNCTION_DECL(nanoTime);
+
 SJME_NVM_MLE_FUNCTION_DECL(currentTimeMillis)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	const sjme_nal* nal;
+	sjme_jlong nsToMs;
+	
+	/* Initialize result. */
+	memset(argR, 0, sizeof(*argR));
+	argR->t = SJME_JAVA_TYPE_ID_LONG;
+	
+	/* Obtain the time from the NAL, if available. */
+	nal = SJME_F_S(inFrame)->nal;
+	if (nal != NULL && nal->currentTimeMillis != NULL)
+	{
+		if (sjme_error_is(error = nal->currentTimeMillis(&argR->v.j)))
+			return sjme_error_default(error);
+	}
+	
+	/* Otherwise, derive from nanoTime which is the second-best alternative. */
+	else
+	{
+		/* Grab from nanotime. */
+		if (sjme_error_is(error = sjme_nvm_mleFunc_nanoTime_noneRuntimeShelf(
+			inFrame, argR, 0, NULL)))
+			return sjme_error_default(error);
+		
+		/* Convert nanos to millis. */
+		memset(&nsToMs, 0, sizeof(nsToMs));
+		nsToMs.part.lo = UINT32_C(1000000);
+		sjme_softLong_div(&argR->v.j, &argR->v.j,
+			&nsToMs);
+	}
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 #pragma endregion(currentTimeMillis)
 
@@ -160,16 +196,93 @@ SJME_NVM_MLE_FUNCTION_DECL(memoryProfile)
 #pragma region(nanoTime)
 SJME_NVM_MLE_FUNCTION_DECL(nanoTime)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	const sjme_nal* nal;
+	
+	/* Initialize result. */
+	memset(argR, 0, sizeof(*argR));
+	argR->t = SJME_JAVA_TYPE_ID_LONG;
+	
+	/* Obtain the time from the NAL, if available. */
+	nal = SJME_F_S(inFrame)->nal;
+	if (nal != NULL && nal->nanoTime != NULL)
+	{
+		if (sjme_error_is(error = nal->nanoTime(&argR->v.j)))
+			return sjme_error_default(error);
+	}
+	
+	/* Otherwise, we have no other time source available... so the only */
+	/* thing we can do is use our global instruction clock. */
+	else
+	{
+#if defined(SJME_CONFIG_HAS_JLONG_ATOMIC)
+		argR->v.j.full = sjme_atomic_g(sjme_jlongNative, 
+			&SJME_F_S(inFrame)->globals.instructionClock);
+#else
+		argR->v.j.part.hi = sjme_atomic_g(sjme_jint,
+			&SJME_F_S(inFrame)->globals.instructionClockHi);
+		argR->v.j.part.lo = sjme_atomic_g(sjme_jint,
+			&SJME_F_S(inFrame)->globals.instructionClock);
+#endif
+	}
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 #pragma endregion(nanoTime)
 
 #pragma region(systemEnv)
 SJME_NVM_MLE_FUNCTION_DECL(systemEnv)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	const sjme_nal* nal;
+	sjme_jstring env;
+	sjme_charSeq seq;
+	sjme_cchar buf[SJME_BUF_SIZE_ENV];
+	
+	/* The environment string is needed. */
+	env = (sjme_jstring)argV[0].v.l;
+	if (!sjme_nvm_isAR(env, SJME_NVM_STRUCT_STRING_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Recover the sequence. */
+	seq = sjme_atomic_g(sjme_charSeq, &env->seq);
+	if (seq == NULL)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_STRING_NOT_INITIALIZED);
+	
+	/* Initialize result. */
+	memset(argR, 0, sizeof(*argR));
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	
+	/* Environment variables always come from the NAL. */
+	/* Naturally if this is not implemented, we cannot do much. */
+	nal = SJME_F_S(inFrame)->nal;
+	if (nal == NULL || nal->getEnv == NULL)
+		return SJME_ERROR_NONE;
+	
+	/* Obtain the value. */
+	memset(buf, 0, sizeof(buf));
+	if (sjme_error_is(error = nal->getEnv(buf, SJME_BUF_SIZE_ENV - 1,
+		sjme_charSeq_tempUtf(seq))))
+	{
+		/* Some other error? */
+		if (error != SJME_ERROR_NO_SUCH_ELEMENT)
+			return sjme_error_default(error);
+		
+		/* No value here. */
+		return SJME_ERROR_NONE;
+	}
+	
+	/* Make a string from it. */
+	/* Note the string is not interned, in the event a password or otherwise */
+	/* is stored in an environment variable. */
+	if (sjme_error_is(error = sjme_nvm_task_threadStringValueOfUtf(
+		SJME_F_T(inFrame), (sjme_jstring*)&argR->v.l,
+		SJME_JNI_FALSE, buf)) || argR->v.l == NULL)
+		return sjme_error_default(error);
+	
+	/* Success! */
+	return SJME_ERROR_NONE;
 }
 #pragma endregion(systemEnv)
 
