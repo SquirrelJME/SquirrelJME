@@ -256,8 +256,54 @@ SJME_NVM_MLE_FUNCTION_DECL(arrayLength)
 #pragma region(arrayNew)
 SJME_NVM_MLE_FUNCTION_DECL(arrayNew)
 {
-	sjme_todo("Impl?");
-	return sjme_error_notImplemented(0);
+	sjme_errorCode error;
+	sjme_jclass arrayType, componentType;
+	sjme_jint length;
+	sjme_jarray result;
+	
+	/* The class must be valid. */
+	arrayType = (sjme_jclass)argV[0].v.l;
+	if (!sjme_nvm_isAR(arrayType, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Array cannot be negative. */
+	length = argV[1].v.i;
+	if (length < 0)
+		return sjme_error_mleCall(inFrame, SJME_ERROR_NEGATIVE_ARRAY_SIZE);
+	
+	/* Make sure the actual array type is initialized. */
+	if (sjme_error_is(error = sjme_nvm_vmClass_checkInit(arrayType,
+		SJME_F_T(inFrame))))
+		return sjme_error_vmError(inFrame, error);
+	
+	/* Not an actual array type? */
+	componentType = sjme_atomic_g(sjme_jclass, &arrayType->componentType);
+	if (sjme_atomic_g(sjme_jint, &arrayType->numDimensions) <= 0 ||
+		!sjme_nvm_isAR(componentType, SJME_NVM_STRUCT_CLASS_INSTANCE))
+		return sjme_error_mleCall(inFrame, SJME_ERROR_CLASS_CAST);
+	
+	/* Initialize the array. */
+	result = NULL;
+	if (sjme_error_is(error = sjme_nvm_instance_objectArrayNew(
+		SJME_F_T(inFrame), &result, componentType, length)) || result == NULL)
+	{
+		/* Some other error? */
+		if (!sjme_error_isOneOf(error,
+			SJME_ERROR_INVALID_ARGUMENT,
+			SJME_ERROR_NEGATIVE_ARRAY_SIZE,
+			SJME_ERROR_TOO_LARGE,
+			SJME_ERROR_OUT_OF_MEMORY,
+			0))
+			return sjme_error_vmError(inFrame, error);
+		
+		/* Normal MLE failure. */
+		return sjme_error_mleCall(inFrame, error);
+	}
+	
+	/* Return the resultant array. */
+	argR->t = SJME_JAVA_TYPE_ID_OBJECT;
+	argR->v.l = (sjme_jobject)result;
+	return SJME_ERROR_NONE;
 }
 #pragma endregion(arrayNew)
 

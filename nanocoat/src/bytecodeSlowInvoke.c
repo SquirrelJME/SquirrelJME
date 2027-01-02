@@ -589,14 +589,31 @@ SJME_NVM_BYTECODE_SLOW(InvokeSpecial)
 	/* Call superclass method instead? */
 	if ((!isPrivate && !isPackagePrivate) && inSuper && !isInit)
 	{
+		/* Resolve the super-class method first. */
 		if (sjme_error_is(error = sjme_nvm_vmMethod_idByNameType(
-			SJME_C_SU(refClass),
+			SJME_C_SU(currentClass),
 			SJME_F_T(inFrame),
 			SJME_NVM_CLASS_MEMBER_INSTANCE,
 			SJME_JNI_TRUE, SJME_P_M_N(entry)->seq,
 			SJME_P_M_T(entry)->seq, &refMethod)) ||
 			refMethod == NULL)
 			return sjme_error_vmError(inFrame, error);
+		
+#if 0
+		/* Then we have to re-resolve it for the super-class, as it is */
+		/* possible for it to be overridden. */
+		/* This is the case for TestLinkedListDeque, which extends */
+		/* __TestDeque__, which extends TestRunnable. */
+		/* An invokespecial call on TestRunnable resolves */
+		/* to that test()V and not __TestDeque__'s test()V. */
+		/* Note that because of this, it is always the super class of the */
+		/* current class. */
+		if (sjme_error_is(error = sjme_nvm_vmMethod_idById(
+			SJME_C_SU(currentClass),
+			SJME_F_T(inFrame),
+			refMethod, &refMethod)) || refMethod == NULL)
+			return sjme_error_vmError(inFrame, error);
+#endif
 	}
 	
 	/* Cannot call a private method that is in another class */
