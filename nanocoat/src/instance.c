@@ -24,14 +24,15 @@ sjme_jint sjme_nvm_fieldValueSize(
 		return -1;
 	
 	if (extendedType == SJME_JAVA_TYPE_ID_OBJECT)
-		baseSize = sizeof(sjme_nvm_valueObject);
+		baseSize = (sjme_jint)sjme_util_alignTo(
+			sizeof(sjme_nvm_valueObject), SJME_POINTER_BYTES);
 	else
 		baseSize = sjme_nvm_typeMul[extendedType];
 	
 	/* Base size is the offset of where values start */
-	return (baseSize * n) +
+	return (sjme_jint)sjme_util_alignTo((baseSize * n) +
 		offsetof(sjme_nvm_valueSet, values) +
-		offsetof(sjme_nvm_valueSetRaw, l);
+		offsetof(sjme_nvm_valueSetRaw, l), SJME_POINTER_BYTES);
 }
 
 sjme_errorCode sjme_nvm_instance_defaultInit(
@@ -368,6 +369,7 @@ sjme_errorCode sjme_nvm_instance_objectNewR(
 	
 	/* Setup object. */
 	sjme_atomic_s(sjme_jclass, &result->isClass, sjme_weakUp(inClass));
+	result->allocSize = allocSize;
 	result->identityHash = sjme_nvm_instance_calcIdentityHash(
 		SJME_T_K(contextThread), result);
 

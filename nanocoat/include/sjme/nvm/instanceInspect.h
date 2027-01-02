@@ -296,13 +296,29 @@ sjme_errorCode sjme_nvm_instance_arraySetO(
 	sjme_attrInPositive sjme_jint index,
 	sjme_attrInNullable sjme_nvm_frame_gcCommit* commit,
 	sjme_attrOutNotNull sjme_jobject inValue);
+	
+/**
+ * Checks if accessing this specific field is valid for the given instance.
+ * 
+ * @param instance The instance to check.
+ * @param fieldId The field identifier.
+ * @return Any resultant error, if any.
+ * @throws SJME_ERROR_ILLEGAL_OBJECT_ACCESS If the object is being accessed
+ * outside of bounds via this field, or if this is a static read and this
+ * is not a class type.
+ * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
+ * @since 2027/01/01
+ */
+sjme_errorCode sjme_nvm_instance_checkAccess(
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId);
 
 /**
  * Gets the value of a given field in an object.
  * 
  * @param contextThread The thread this is operating under.
- * @param inObject The object to get the value of.
- * @param inField The field to get.
+ * @param instance The object to get the value of.
+ * @param fieldId The field to get.
  * @param outValue The resultant value.
  * @return Any resultant error, if any.
  * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
@@ -311,16 +327,16 @@ sjme_errorCode sjme_nvm_instance_arraySetO(
  */
 sjme_errorCode sjme_nvm_instance_fieldGet(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrOutNotNull sjme_jvalueTyped* outValue);
 	
 /**
  * Gets the value of a given field in an object.
  * 
  * @param contextThread The thread this is operating under.
- * @param inObject The object to get the value of.
- * @param inField The field to get.
+ * @param instance The object to get the value of.
+ * @param fieldId The field to get.
  * @param inStructType The input structure type, which must be matched.
  * @param outValue The resultant value.
  * @return Any resultant error, if any.
@@ -334,8 +350,8 @@ sjme_errorCode sjme_nvm_instance_fieldGet(
  */
 sjme_errorCode sjme_nvm_instance_fieldGetO(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInValue sjme_nvm_structType inStructType,
 	sjme_attrOutNotNull sjme_pointer* outValue);
 	
@@ -343,8 +359,8 @@ sjme_errorCode sjme_nvm_instance_fieldGetO(
  * Sets the field in the object to the given value.
  * 
  * @param contextThread The thread this is operating under.
- * @param inObject The object to set the value of.
- * @param inField The field to set.
+ * @param instance The object to set the value of.
+ * @param fieldId The field to set.
  * @param commit The GC commit, this is optional.
  * @param inValue The value to set.
  * @return Any resultant error, if any.
@@ -354,8 +370,8 @@ sjme_errorCode sjme_nvm_instance_fieldGetO(
  */
 sjme_errorCode sjme_nvm_instance_fieldSet(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInNullable sjme_nvm_frame_gcCommit* commit,
 	sjme_attrInNotNull sjme_jvalueTyped* inValue);
 
@@ -363,8 +379,8 @@ sjme_errorCode sjme_nvm_instance_fieldSet(
  * Sets the field in the object to the given value.
  * 
  * @param contextThread The thread this is operating under.
- * @param inObject The object to set the value of.
- * @param inField The field to set.
+ * @param instance The object to set the value of.
+ * @param fieldId The field to set.
  * @param inValue The value to set.
  * @return Any resultant error, if any.
  * @throws SJME_ERROR_NULL_ARGUMENTS On null arguments.
@@ -373,16 +389,16 @@ sjme_errorCode sjme_nvm_instance_fieldSet(
  */
 sjme_errorCode sjme_nvm_instance_fieldSetI(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInNotNull sjme_jint inValue);
 	
 /**
  * Sets the field in the object to the given value.
  * 
  * @param contextThread The thread this is operating under.
- * @param inObject The object to set the value of.
- * @param inField The field to set.
+ * @param instance The object to set the value of.
+ * @param fieldId The field to set.
  * @param commit The GC commit, this is optional.
  * @param inValue The value to set.
  * @return Any resultant error, if any.
@@ -392,8 +408,8 @@ sjme_errorCode sjme_nvm_instance_fieldSetI(
  */
 sjme_errorCode sjme_nvm_instance_fieldSetO(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInNullable sjme_nvm_frame_gcCommit* commit,
 	sjme_attrInNotNull sjme_jobject inValue);
 	

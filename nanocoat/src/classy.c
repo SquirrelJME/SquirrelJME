@@ -1065,6 +1065,12 @@ sjme_errorCode sjme_nvm_class_parseField(
 		&result->javaType, &result->basicType, &result->extendedType)))
 		goto fail_determineType;
 	
+	/* Calculate a proper extended type. */
+	/* If a field is volatile, then it must always be promoted. */
+	if (SJME_NVM_ACC_IS(result->flags, VOLATILE) &&
+		result->javaType == SJME_JAVA_TYPE_ID_INTEGER)
+		result->extendedType = SJME_JAVA_TYPE_ID_INTEGER;
+	
 	/* Initialize constant value to an invalid type. */
 	result->constVal.type = SJME_NUM_JAVA_TYPE_IDS;
 

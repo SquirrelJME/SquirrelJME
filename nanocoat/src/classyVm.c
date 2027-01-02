@@ -127,7 +127,7 @@ static sjme_errorCode sjme_nvm_vmClass_checkInitFieldBinds(
 	sjme_list(sjme_nvm_class_fieldInfo)* fields;
 	sjme_jboolean isStatic;
 	sjme_nvm_jclass_fields* placements;
-	sjme_javaTypeId extendedType;
+	sjme_extendedTypeId extendedType;
 	sjme_jclass objectType;
 	sjme_jint typedOffset[SJME_NUM_EXTENDED_JAVA_TYPE_IDS];
 	
@@ -182,12 +182,15 @@ static sjme_errorCode sjme_nvm_vmClass_checkInitFieldBinds(
 
 		/* Store into the result. */
 		result->elements[at++] = sjme_weakUpR(sjme_jfieldID, id);
+		
+		/* Calculate a proper extended type. */
+		extendedType = field->extendedType;
 
 		/* Set ID info. */
 		id->info = sjme_weakUpR(sjme_nvm_class_fieldInfo, field);
 		id->javaType = field->javaType;
 		id->basicType = field->basicType;
-		id->extendedType = field->extendedType;
+		id->extendedType = extendedType;
 		id->flags = field->flags;
 		id->member.idHash = field->idHash;
 		sjme_atomic_s(sjme_jclass, &id->member.inClass, inClass);
@@ -197,10 +200,10 @@ static sjme_errorCode sjme_nvm_vmClass_checkInitFieldBinds(
 			field->type);
 
 		/* Objects get a wider type multiplier for their check value. */
-		extendedType = field->extendedType;
 		if (extendedType == SJME_JAVA_TYPE_ID_OBJECT ||
 			field->javaType == SJME_JAVA_TYPE_ID_OBJECT)
-			typeMul = sizeof(sjme_nvm_valueObject);
+			typeMul = (sjme_jint)sjme_util_alignTo(
+				sizeof(sjme_nvm_valueObject), SJME_POINTER_BYTES);
 		else
 			typeMul = sjme_nvm_typeMul[extendedType];
 		
@@ -279,6 +282,7 @@ static sjme_errorCode sjme_nvm_instance_initStaticFieldValues(
 			continue;
 		
 		/* Get direct pointer to the data. */
+		memset(&volatileStorage, 0, sizeof(volatileStorage));
 		direct = accessor(instance, field, &volatileStorage);
 		if (direct == NULL)
 			return SJME_ERROR_FIELD_NOT_DIRECT;
@@ -344,6 +348,7 @@ static sjme_errorCode sjme_nvm_vmClass_checkInitFieldStatics(
 
 	/* Set chunk. */
 	inClass->staticChunk = chunk;
+	inClass->staticChunkLen = placements->allocSize;
 
 	/* Forward to normal field initialization. */
 	return sjme_nvm_instance_initStaticFieldValues(contextThread,
@@ -978,6 +983,9 @@ static sjme_errorCode sjme_nvm_vmClass_loaderLoadFSubAlloc(
 		sizeof(*result), SJME_NVM_STRUCT_CLASS_INSTANCE,
 		SJME_AS_NVM_COMMONP(&result))) || result == NULL)
 		goto fail_allocResult;
+	
+	/* Set object details. */
+	result->object.allocSize = sizeof(*result);
 	
 	/* Allocate class instance of check storage. */
 	isClasses = NULL;

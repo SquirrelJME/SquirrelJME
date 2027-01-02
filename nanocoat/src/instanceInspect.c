@@ -407,19 +407,57 @@ sjme_errorCode sjme_nvm_instance_arraySetO(
 		commit, &value);
 }
 
+sjme_errorCode sjme_nvm_instance_checkAccess(
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId)
+{
+	sjme_jclass classy;
+	
+	if (instance == NULL || fieldId == NULL)
+		return SJME_ERROR_NULL_ARGUMENTS;
+	
+	/* Accessing object memory out of bounds? */
+	/* Static must be a class type. */
+	if (SJME_NVM_ACC_IS(fieldId->flags, STATIC))
+	{
+		/* Not a class instance. */
+		classy = (sjme_jclass)instance;
+		if (!sjme_nvm_isAR(classy, SJME_NVM_STRUCT_CLASS_INSTANCE))
+			return SJME_ERROR_NOT_CLASS_INSTANCE;
+		
+		/* Outside the static chunk allocation. */
+		if (fieldId->pointerOffset < 0 || (fieldId->pointerOffset + 
+			sjme_nvm_typeMul[fieldId->extendedType]) > classy->staticChunkLen)
+			return SJME_ERROR_ILLEGAL_OBJECT_ACCESS;
+	}
+	
+	/* Instance is based on object allocation size. */
+	else
+	{
+		/* Outside the object allocation. */
+		if (fieldId->pointerOffset < sizeof(sjme_jobject) ||
+			(fieldId->pointerOffset + 
+				sjme_nvm_typeMul[fieldId->extendedType]) > instance->allocSize)
+			return SJME_ERROR_ILLEGAL_OBJECT_ACCESS;
+	}
+	
+	/* Access is okay! */
+	return SJME_ERROR_NONE;
+}
+
 sjme_errorCode sjme_nvm_instance_fieldGet(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrOutNotNull sjme_jvalueTyped* outValue)
 {
 	sjme_errorCode error;
 	sjme_jvalueTyped value;
 	
-	if (contextThread == NULL || inField == NULL || outValue == NULL)
+	if (contextThread == NULL || fieldId == NULL || outValue == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	if (inObject == NULL)
+	if (instance == NULL)
 		return SJME_ERROR_NULL_STACK_POINTER;
 
 	/* Read/write promotion is performed through this call. */
@@ -428,7 +466,7 @@ sjme_errorCode sjme_nvm_instance_fieldGet(
 	/* the class this field truly exists in. */
 	memset(&value, 0, sizeof(value));
 	if (sjme_error_is(error = sjme_nvm_instance_fieldAccessStack(
-		contextThread, NULL, inField, inObject, &value,
+		contextThread, NULL, fieldId, instance, &value,
 		SJME_JNI_FALSE)))
 		return sjme_error_vmError(contextThread, error);
 	
@@ -439,18 +477,18 @@ sjme_errorCode sjme_nvm_instance_fieldGet(
 
 sjme_errorCode sjme_nvm_instance_fieldGetO(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInValue sjme_nvm_structType inStructType,
 	sjme_attrOutNotNull sjme_pointer* outValue)
 {
 	sjme_errorCode error;
 	sjme_jvalueTyped value;
 	
-	if (contextThread == NULL || inField == NULL || outValue == NULL)
+	if (contextThread == NULL || fieldId == NULL || outValue == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	if (inObject == NULL)
+	if (instance == NULL)
 		return SJME_ERROR_NULL_STACK_POINTER;
 	
 	if (inStructType != SJME_NVM_STRUCT_ANY_OBJECT_INSTANCE &&
@@ -460,7 +498,7 @@ sjme_errorCode sjme_nvm_instance_fieldGetO(
 	/* Read in the value. */
 	memset(&value, 0, sizeof(value));
 	if (sjme_error_is(error = sjme_nvm_instance_fieldGet(contextThread,
-		inObject, inField, &value)))
+		instance, fieldId, &value)))
 		return sjme_error_default(error);
 	
 	/* If not null, check the type. */
@@ -475,15 +513,15 @@ sjme_errorCode sjme_nvm_instance_fieldGetO(
 
 sjme_errorCode sjme_nvm_instance_fieldSet(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInNullable sjme_nvm_frame_gcCommit* commit,
 	sjme_attrInNotNull sjme_jvalueTyped* inValue)
 {
-	if (contextThread == NULL || inField == NULL || inValue == NULL)
+	if (contextThread == NULL || fieldId == NULL || inValue == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	if (inObject == NULL)
+	if (instance == NULL)
 		return SJME_ERROR_NULL_STACK_POINTER;
 	
 	sjme_todo("Impl?");
@@ -517,14 +555,14 @@ sjme_errorCode sjme_nvm_instance_fieldSet(
 
 sjme_errorCode sjme_nvm_instance_fieldSetI(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInNotNull sjme_jint inValue)
 {
-	if (contextThread == NULL || inField == NULL)
+	if (contextThread == NULL || fieldId == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	if (inObject == NULL)
+	if (instance == NULL)
 		return SJME_ERROR_NULL_STACK_POINTER;
 	
 	sjme_todo("Impl?");
@@ -533,15 +571,15 @@ sjme_errorCode sjme_nvm_instance_fieldSetI(
 
 sjme_errorCode sjme_nvm_instance_fieldSetO(
 	sjme_attrInNotNull sjme_nvm_thread contextThread,
-	sjme_attrInNotNull sjme_jobject inObject,
-	sjme_attrInNotNull sjme_jfieldID inField,
+	sjme_attrInNotNull sjme_jobject instance,
+	sjme_attrInNotNull sjme_jfieldID fieldId,
 	sjme_attrInNullable sjme_nvm_frame_gcCommit* commit,
 	sjme_attrInNotNull sjme_jobject inValue)
 {
-	if (contextThread == NULL || inField == NULL)
+	if (contextThread == NULL || fieldId == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
 	
-	if (inObject == NULL)
+	if (instance == NULL)
 		return SJME_ERROR_NULL_STACK_POINTER;
 	
 	sjme_todo("Impl?");

@@ -62,6 +62,9 @@ struct sjme_jobjectBase
 	/** The identity hashcode. */
 	sjme_jint identityHash;
 	
+	/** The allocation size of this object. */
+	sjme_jint allocSize;
+	
 	/** The current class that this is. */
 	sjme_nonCyclic(sjme_jclass) isClass;
 
@@ -316,6 +319,9 @@ struct sjme_jclassBase
 
 	/** Static field data chunk. */
 	sjme_pointer staticChunk;
+	
+	/** The length of the static chunk. */
+	sjme_jint staticChunkLen;
 
 	/** The number of dimensions for this array type. */
 	sjme_atomic(sjme_jint) numDimensions;

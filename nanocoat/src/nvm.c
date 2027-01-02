@@ -22,7 +22,7 @@ const sjme_jint sjme_nvm_typeMul[SJME_NUM_BASIC_TYPE_IDS] =
 	sizeof(sjme_jlong),
 	sizeof(sjme_jfloat),
 	sizeof(sjme_jdouble),
-	sizeof(sjme_jobject),
+	sizeof(sjme_nvm_valueObject),
 
 	/* Either or types. */
 	0,

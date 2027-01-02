@@ -865,6 +865,7 @@ sjme_errorCode sjme_nvm_task_threadNew(
 {
 	sjme_errorCode error;
 	sjme_nvm_thread result;
+	sjme_jint allocSize;
 	
 	if (inTask == NULL || outThread == NULL || threadName == NULL)
 		return SJME_ERROR_NULL_ARGUMENTS;
@@ -881,6 +882,9 @@ sjme_errorCode sjme_nvm_task_threadNew(
 		SJME_NVM_STRUCT_THREAD_INSTANCE,
 		SJME_AS_NVM_COMMONP(&result))) || result == NULL)
 		goto fail_allocResult;
+	
+	/* Set object properties. */
+	result->object.allocSize = sizeof(*result);
 
 	/* Set main thread. */
 	result->isMain = isMain;

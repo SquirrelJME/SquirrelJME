@@ -11,7 +11,7 @@
 #include "sjme/nvm/instance.h"
 #include "sjme/nvm/cleanup.h"
 #include "sjme/nvm/task.h"
-#include "lib/scritchui/scritchuiConst.h"
+#include "sjme/nvm/instanceInspect.h"
 
 static sjme_nvm_value* sjme_nvm_instance_fieldAccessorZZ(
 	sjme_attrInNotNull sjme_jobject instance,
@@ -148,6 +148,7 @@ static sjme_nvm_value* sjme_nvm_instance_fieldAccessorVV(
 fail_voidless:
 	return sjme_nvm_instance_fieldAccessorZZ(NULL, NULL, NULL);
 }
+
 static sjme_nvm_value* sjme_nvm_instance_fieldAccessorVC(
 	sjme_attrInNotNull sjme_jobject instance,
 	sjme_attrInNotNull sjme_jfieldID field,
@@ -312,6 +313,11 @@ sjme_errorCode sjme_nvm_instance_fieldAccessStack(
 
 	if (instance == NULL)
 		return SJME_ERROR_NULL_STACK_POINTER;
+	
+	/* Check field access. */
+	if (sjme_error_is(error = sjme_nvm_instance_checkAccess(instance,
+		fieldId)))
+		return sjme_error_default(error);
 	
 	/* Obtain accessor for this field. */
 	if (fieldId->accessor != NULL)

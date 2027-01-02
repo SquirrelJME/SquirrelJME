@@ -680,8 +680,14 @@ typedef enum sjme_errorCode
 	/** String is not initialized. */
 	SJME_ERROR_STRING_NOT_INITIALIZED = -210,
 	
+	/** Attempt to access illegal memory within an object. */
+	SJME_ERROR_ILLEGAL_OBJECT_ACCESS = -211,
+	
+	/** This is not a class instance. */
+	SJME_ERROR_NOT_CLASS_INSTANCE = -212,
+	
 	/** The number of error codes. */
-	SJME_NUM_ERROR_CODES = -211,
+	SJME_NUM_ERROR_CODES = -213,
 } sjme_errorCode;
 
 /**

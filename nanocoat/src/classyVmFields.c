@@ -681,7 +681,8 @@ sjme_errorCode sjme_nvm_vmField_sizeValueSet(
 	
 	/* Note that objects use a different storage size. */
 	if (type == SJME_JAVA_TYPE_ID_OBJECT)
-		baseMul = sjme_util_sizeToInt(sizeof(sjme_nvm_valueObject));
+		baseMul = (sjme_jint)sjme_util_alignTo(
+			sizeof(sjme_nvm_valueObject), SJME_POINTER_BYTES);
 	else
 		baseMul = sjme_nvm_typeMul[type];
 	
