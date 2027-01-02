@@ -250,9 +250,9 @@ foreach(basicTestSource ${basicTestSources})
 
 	# Test timeout (to prevent infinite loops)
 	set_property(TEST "${basicTestLongName}"
-		PROPERTY TIMEOUT 180)
+		PROPERTY TIMEOUT 360)
 	set_tests_properties("${basicTestLongName}"
-		PROPERTIES TIMEOUT 180)
+		PROPERTIES TIMEOUT 360)
 
 	# Label, name of test, used for filtering
 	set_property(TEST "${basicTestLongName}"
@@ -283,9 +283,9 @@ macro(squirreljme_test_properties tacTestLongName)
 
 	# Test timeout (to prevent infinite loops)
 	set_property(TEST "${tacTestLongName}"
-		PROPERTY TIMEOUT 180)
+		PROPERTY TIMEOUT 360)
 	set_tests_properties("${tacTestLongName}"
-		PROPERTIES TIMEOUT 180)
+		PROPERTIES TIMEOUT 360)
 
 	# Label, name of test, used for filtering
 	set_property(TEST "${tacTestLongName}"

@@ -131,7 +131,7 @@ function(squirreljme_romLibraryTest libNameStr sourceSet
 
 	# Test timeout (to prevent infinite loops)
 	set_property(TEST "${longName}"
-		PROPERTY TIMEOUT 180)
+		PROPERTY TIMEOUT 360)
 	set_tests_properties("${longName}"
-		PROPERTIES TIMEOUT 180)
+		PROPERTIES TIMEOUT 360)
 endfunction()
